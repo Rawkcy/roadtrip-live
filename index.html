@@ -29,16 +29,22 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;position:relative;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:0 0 env(safe-area-inset-bottom);transition:background-color .6s ease,color .6s ease;overflow-x:hidden}
 .wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:0 14px 40px}
 h1,h2,h3,.chip b,.stamp{font-family:Fredoka,Nunito,system-ui,sans-serif;margin:0;font-weight:600}
-header{padding:calc(env(safe-area-inset-top,0px) + 14px) 96px 0 0}
-h1{font-size:25px;line-height:1.15}
-.sub{color:var(--mute);font-size:14px;margin-top:2px}
+header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 8px) 0 0}
+@supports (backdrop-filter:blur(1px)){header{background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
+.hin{max-width:640px;margin:0 auto;padding:0 14px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
+.dcount{font-weight:800;font-size:15px;color:var(--ink)}
+h1{font-size:21px;line-height:1.15}
+.sub{color:var(--mute);font-size:14px;margin-top:14px}
+.strip{margin:10px 0 14px}
+.strip .note{margin:0 0 8px}
 .scene{display:block;width:100%;height:auto;margin:8px 0 0;border-radius:16px}
 .scene *{transition:fill .6s ease,stroke .6s ease}
-.jump{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px);min-height:44px;padding:6px 12px;border-radius:999px;border:2px solid var(--accent);background:var(--card);color:var(--ink);font:600 13px/1.1 Fredoka,system-ui,sans-serif;cursor:pointer}
+.jump{flex:0 0 auto;min-height:44px;padding:6px 12px;border-radius:999px;border:2px solid var(--accent);background:var(--card);color:var(--ink);font:600 13px/1.1 Fredoka,system-ui,sans-serif;cursor:pointer}
 .jump[hidden]{display:none}
-.days{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .days::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;min-width:68px;min-height:56px;padding:6px 10px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;font:inherit;font-size:12.5px;text-align:center;cursor:pointer;line-height:1.2;transition:background-color .3s,border-color .3s}
+.chip{flex:0 0 auto;min-width:68px;min-height:50px;padding:3px 10px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;font:inherit;font-size:12.5px;text-align:center;cursor:pointer;line-height:1.2;transition:background-color .3s,border-color .3s}
 .chip b{display:block;font-size:17px}
 .chip.sel{border-color:var(--accent);background:var(--accent);color:var(--onacc)}
 .chip.today:not(.sel){border-color:var(--accent)}
@@ -58,7 +64,7 @@ h1{font-size:25px;line-height:1.15}
 ul.tips{margin:4px 0 2px;padding-left:20px}
 ul.tips li{margin:5px 0;font-size:15.5px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-.pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:999px;font:700 14px/1.1 Nunito,system-ui;border:1.5px solid transparent;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:999px;font:700 14px/1.1 Nunito,system-ui;border:1.5px solid transparent;max-width:100%}
 .pill.ok{background:var(--okbg);color:var(--ok)}
 .pill.warn{background:var(--warnbg);color:var(--warn)}
 .pill.bad{background:var(--badbg);color:var(--bad)}
@@ -129,23 +135,31 @@ html[data-theme="snow"] #snow{opacity:1}
 </head>
 <body>
 <div id="snow" aria-hidden="true"></div>
-<button class="jump" id="jump" hidden>Jump to today</button>
-<div class="wrap">
 <header>
+ <div class="hin">
   <h1>SF to Toronto Road Atlas</h1>
-  <div class="sub">Live weather, alerts and road links for a 2WD minivan on M+S tires, no chains.</div>
+  <div class="hrow"><span class="dcount" id="daycount"></span><button class="jump" id="jump" hidden>Jump to today</button></div>
+  <nav class="days" id="days" aria-label="Pick a day"></nav>
+ </div>
 </header>
+<div class="wrap">
+<div class="sub">Live weather, alerts and road links for a 2WD minivan on M+S tires, no chains.</div>
 <svg class="scene" viewBox="0 0 400 80" role="img" aria-label="Illustrated hills and road"><rect width="400" height="80" rx="0" fill="none"/><circle cx="318" cy="30" r="15" style="fill:var(--sun)"/><path d="M0 62 Q50 28 110 54 T230 46 T400 52 V80 H0Z" style="fill:var(--hill1)"/><path d="M0 70 Q70 44 150 64 T290 60 T400 66 V80 H0Z" style="fill:var(--hill2)"/><path d="M-5 76 Q100 62 200 72 T405 70" fill="none" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round" style="stroke:var(--roadc)"/></svg>
-<nav class="days" id="days" aria-label="Pick a day"></nav>
+<section class="strip" id="status">
 <div id="lastseen" class="note" style="display:none"></div>
+<div class="wp"><div class="status" id="stWx"></div><div class="status" id="stLoc"></div>
+<div class="row"><button class="btn fill" id="rf">Refresh weather and location now</button></div><div class="small">Re-fetches this day's forecast and alerts and the latest location ping, ignoring saved copies.</div></div>
+</section>
 <section id="card"></section>
+<section id="nowcard"></section>
+<section id="tips"></section>
 <section id="journal"></section>
-<section class="card" id="playlist" style="padding-top:20px"><h3 style="font-size:19px">Road trip playlist</h3><div class="small" style="margin:2px 0 10px">Made for us by our friends</div><iframe title="Road trip playlist" style="border-radius:12px;border:0;width:100%;display:block" src="https://open.spotify.com/embed/playlist/5eNXsOG83mOkcU5B3yiGV1?utm_source=generator" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="small" style="margin-top:8px"><a href="https://open.spotify.com/playlist/5eNXsOG83mOkcU5B3yiGV1" target="_blank" rel="noopener" style="color:var(--info);font-weight:700">Open the playlist in Spotify</a></div></section>
 <div id="map" role="img" aria-label="Route map"></div>
 <section id="alerts"></section>
 <section id="wx"></section>
 <section id="chains"></section>
 <section id="links"></section>
+<section class="card" id="playlist" style="padding-top:20px"><h3 style="font-size:19px">Road trip playlist</h3><div class="small" style="margin:2px 0 10px">Made for us by our friends</div><iframe title="Road trip playlist" style="border-radius:12px;border:0;width:100%;display:block" src="https://open.spotify.com/embed/playlist/5eNXsOG83mOkcU5B3yiGV1?utm_source=generator" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="small" style="margin-top:8px"><a href="https://open.spotify.com/playlist/5eNXsOG83mOkcU5B3yiGV1" target="_blank" rel="noopener" style="color:var(--info);font-weight:700">Open the playlist in Spotify</a></div></section>
 <footer>Forecasts come from the National Weather Service and Open-Meteo and are advisory only. Always confirm road status and chain or traction requirements on the official state page before driving. Forecasts more than about 6 days out are low confidence.</footer>
 <div id="jadmin" class="small"></div>
 </div>
@@ -449,6 +463,7 @@ function renderDays(){
  $("#days").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{SEL=+b.dataset.i;go(false)});
  const s=$("#days .sel");if(s&&s.scrollIntoView)s.scrollIntoView({inline:"center",block:"nearest"});
  $("#jump").hidden=(SEL===t);
+ $("#daycount").textContent="Day "+(SEL+1)+" of "+LEGS.length+" \u00b7 "+fmtDate(LEGS[SEL].date);
 }
 function flagPill(an,k,nm){const w=worst(an,k);return (w===0&&an.some(a=>!a))?pill("warn",nm+": no data"):pill(LV[w],LBL[k][w])}
 function tzAbbr(tz){return {"-8":"PST","-7":"MST","-6":"CST","-5":"EST"}[tz]||("UTC"+tz)}
@@ -474,6 +489,7 @@ function legAlerts(d,leg){
 }
 function updateStatus(){
  const w=$("#stWx"),l=$("#stLoc");if(!w||!l)return;
+ const rb=$("#rf");if(rb)rb.disabled=!!LOADING;
  w.textContent=LOADING?"Weather: updating...":(DATA?"Weather: updated "+new Date(DATA.ts).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+", refreshes every hour":"Weather: not loaded, refreshes every hour");
  const p=PINGS[PINGS.length-1];
  l.textContent=p?"Location: last ping "+ageTxt(Date.now()-p.t)+", checks every 10 min":"Location: no pings yet, checks every 10 min"+(PERR?" ("+PERR+")":"");
@@ -487,7 +503,6 @@ function renderAll(){
  const isToday=ymd(new Date())===leg.date;
  let h='<div class="card"><div class="dayhead"><div class="stamp"><small>DAY</small><span>'+dayN+'</span></div><div><h2>'+(leg.rest?"Rest day in Estes Park CO":esc(leg.from)+" to "+esc(leg.to))+'</h2><div class="date">'+esc(fmtDate(leg.date))+(isToday?'<span class="badge">Today</span>':leg.date<ymd(new Date())?'<span class="badge view">Past</span>':'')+'</div></div></div>';
  h+='<div class="route">'+esc(leg.route)+(leg.miles?" - about "+miKm(leg.miles):"")+(leg.alt?"<br>"+esc(leg.alt):"")+'</div>';
- h+='<div class="tipbox"><b>Driving tips</b><ul class="tips">'+(TIPS[leg.date]||[]).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>';
  if(d&&!LOADING){
   const flagAn=an.filter(Boolean);
   const cv=chainVerdict(leg,an,al,(d.alerts&&d.alerts.fails)||0);
@@ -502,10 +517,11 @@ function renderAll(){
   for(let m=360;m<=660;m+=30){h+='<option value="'+m/60+'"'+(m/60===depTime(leg)?" selected":"")+'>'+fmtMin(m)+'</option>'}
   h+='</select> est. arrival <b>'+fmtMin(arr.arr)+'</b> local, sunset <b>'+(arr.ss!=null?fmtMin(arr.ss):"n/a")+'</b> at '+esc(dest.n)+'. '+(arr.dark?"Arrival is after sunset.":arr.near?"Arrival is close to sunset.":"Arrival is in daylight.")+'</div></details>';
  }
- h+=nowBlock();
- h+='<div class="status" id="stWx"></div><div class="status" id="stLoc"></div>';
- h+='<div class="row"><button class="btn fill" id="rf"'+(LOADING?" disabled":"")+'>Refresh weather and location now</button></div><div class="small">Re-fetches this day\'s forecast and alerts and the latest location ping, ignoring saved copies.</div></div>';
+ h+='</div>';
  $("#card").innerHTML=h;
+ $("#nowcard").innerHTML=nowBlock();
+ const tl=TIPS[leg.date]||[];
+ $("#tips").innerHTML=(isToday&&tl.length)?'<div class="card"><h3 class="sec" style="margin-top:6px">Driving tips for today</h3><ul class="tips">'+tl.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>':"";
  updateStatus();
  $("#rf").onclick=()=>{fetchPings(true);go(true)};
  $("#jump").onclick=()=>{SEL=todayIdx();go(false)};
@@ -527,7 +543,9 @@ function renderAll(){
  }
  $("#alerts").innerHTML=a;
  // WEATHER
- let w='<h3 class="sec">Weather along the route, 8 AM to 6 PM</h3>';
+ const ahead=daysBetween(ymd(new Date()),leg.date);
+ let w='<h3 class="sec">Weather for Day '+dayN+' \u00b7 '+esc(fmtDate(leg.date))+'</h3><div class="small">Along the route, 8 AM to 6 PM.</div>';
+ if(ahead>=3)w+='<div class="note warn"><b>Weather subject to change as days get closer.</b></div>';
  if(!d||LOADING)w+='<div class="spin">Loading...</div>';
  else{
   let wyWind=false;
@@ -665,9 +683,9 @@ function renderLast(){
 function nowBlock(){
  if(!PINGS.length)return "";
  const p=PINGS[PINGS.length-1],w=where(p.la,p.lo);
- let h='<div class="note" style="margin-top:10px"><b>Where they are now</b><br>'+esc(w.txt.charAt(0).toUpperCase()+w.txt.slice(1))+" - "+esc(ageTxt(Date.now()-p.t));
+ let h='<div class="card"><h3 class="sec" style="margin-top:6px">Where they are now</h3><div>'+esc(w.txt.charAt(0).toUpperCase()+w.txt.slice(1))+" - "+esc(ageTxt(Date.now()-p.t));
  h+=NOW?'<br>'+esc(tF(NOW.temp)+", "+NOW.text+", gusts "+mphKm(NOW.gust,NOW.est)):'<br><span class="small">Weather there unavailable right now.</span>';
- return h+'</div>';
+ return h+'</div></div>';
 }
 function drawCar(){
  if(!MAP)return;
