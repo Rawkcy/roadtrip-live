@@ -5,92 +5,151 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SF to Toronto Road Atlas</title>
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>
-:root{--bg:#f3eee1;--card:#fbf8ef;--ink:#23302b;--mute:#66705f;--line:#d9d0b8;--route:#8a7f63;--accent:#b4501f;--ok:#2f7d4f;--okbg:#dcefe2;--warn:#8a5a00;--warnbg:#fbe8b8;--bad:#a4201d;--badbg:#f6d0cc;--info:#2c5d86;--infobg:#d8e6f2;}
-@media (prefers-color-scheme:dark){:root{--bg:#14191a;--card:#1d2425;--ink:#e8e6dc;--mute:#9aa497;--line:#35403f;--route:#6e7a74;--accent:#e08a55;--ok:#7fd1a0;--okbg:#1d3a2b;--warn:#f0c15c;--warnbg:#47380f;--bad:#ff9a92;--badbg:#4a1f1d;--info:#8fc1ec;--infobg:#1d3347;}}
+:root{--ok:#1f6b3f;--okbg:#d5ecdd;--warn:#7a4e00;--warnbg:#fbe6b0;--bad:#9b1c1a;--badbg:#f6d0cc;--info:#1f5379;--infobg:#d6e6f3;--onacc:#fff;--flake:rgba(90,130,180,.55)}
+html[data-theme="sand"]{--bg:#f8e1c4;--card:#fffaf1;--ink:#2b2118;--mute:#5c4a39;--line:#e3c8a0;--route:#8a6f4d;--accent:#a63e16;--sun:#f2a65a;--hill1:#e5b88a;--hill2:#d89d68;--roadc:#7a5a3a}
+html[data-theme="dust"]{--bg:#ead6cd;--card:#fdf8f5;--ink:#2a2220;--mute:#58483f;--line:#d9bfb4;--route:#7d6a5d;--accent:#a63e16;--sun:#e8a58c;--hill1:#c9a99f;--hill2:#a9b69b;--roadc:#6b5a50}
+html[data-theme="cool"]{--bg:#d6dee7;--card:#f6f9fb;--ink:#1d2831;--mute:#42525e;--line:#b9c6d2;--route:#5f7487;--accent:#a63e16;--sun:#e9eef3;--hill1:#9fb3c4;--hill2:#7f97ab;--roadc:#4b5c6a}
+html[data-theme="ice"]{--bg:#dfeef7;--card:#f8fcff;--ink:#16252e;--mute:#42576a;--line:#b8d0e0;--route:#5b7f99;--accent:#a63e16;--sun:#f4f9fd;--hill1:#b7d2e4;--hill2:#97bad3;--roadc:#4d6b80}
+html[data-theme="snow"]{--bg:#eef4fb;--card:#ffffff;--ink:#14222d;--mute:#43566a;--line:#c6d6e6;--route:#5a7896;--accent:#a63e16;--sun:#ffffff;--hill1:#d4e3f1;--hill2:#bcd2e6;--roadc:#53708c}
+@media (prefers-color-scheme:dark){
+:root{--ok:#86dba7;--okbg:#1c3a2b;--warn:#f3c969;--warnbg:#463708;--bad:#ffa59d;--badbg:#4d2220;--info:#98c8f0;--infobg:#1d3347;--onacc:#2a1810;--flake:rgba(255,255,255,.8)}
+html[data-theme="sand"]{--bg:#2a1f18;--card:#3a2c23;--ink:#f6ece0;--mute:#d0bba8;--line:#56443a;--route:#b79a7d;--accent:#f0a074;--sun:#c98a4a;--hill1:#4d3a2c;--hill2:#5f4632;--roadc:#d0bba8}
+html[data-theme="dust"]{--bg:#2a2227;--card:#3a3036;--ink:#f5ecef;--mute:#cfbfc6;--line:#55464d;--route:#b8a0a8;--accent:#f0a074;--sun:#b9788c;--hill1:#4f3d46;--hill2:#3f4a3e;--roadc:#cfbfc6}
+html[data-theme="cool"]{--bg:#1b232b;--card:#27323c;--ink:#eef2f5;--mute:#bac6cf;--line:#3b4956;--route:#8fa3b3;--accent:#f0a074;--sun:#7f8e9b;--hill1:#33424f;--hill2:#2b3945;--roadc:#bac6cf}
+html[data-theme="ice"]{--bg:#16242e;--card:#213340;--ink:#eef4f8;--mute:#b8c8d4;--line:#365063;--route:#8eaec5;--accent:#f0a074;--sun:#9db6c8;--hill1:#2c4558;--hill2:#243a4a;--roadc:#b8c8d4}
+html[data-theme="snow"]{--bg:#1a2733;--card:#243444;--ink:#f1f6fa;--mute:#bccbd9;--line:#3b4f63;--route:#93afc9;--accent:#f0a074;--sun:#cfdde9;--hill1:#32465a;--hill2:#2a3b4d;--roadc:#bccbd9}
+.leaflet-tile{filter:brightness(.8) contrast(1.05) saturate(.8)}
+}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:0 0 env(safe-area-inset-bottom)}
-.wrap{max-width:640px;margin:0 auto;padding:0 14px 40px}
-h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0;font-weight:700}
-header{padding:16px 0 8px}
-h1{font-size:24px;letter-spacing:.2px}
-.sub{color:var(--mute);font-size:14px}
-.days{display:flex;gap:8px;overflow-x:auto;padding:8px 0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+body{margin:0;position:relative;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:0 0 env(safe-area-inset-bottom);transition:background-color .6s ease,color .6s ease;overflow-x:hidden}
+.wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:0 14px 40px}
+h1,h2,h3,.chip b,.stamp{font-family:Fredoka,Nunito,system-ui,sans-serif;margin:0;font-weight:600}
+header{padding:calc(env(safe-area-inset-top,0px) + 14px) 96px 0 0}
+h1{font-size:25px;line-height:1.15}
+.sub{color:var(--mute);font-size:14px;margin-top:2px}
+.scene{display:block;width:100%;height:auto;margin:8px 0 0;border-radius:16px}
+.scene *{transition:fill .6s ease,stroke .6s ease}
+.jump{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px);min-height:44px;padding:6px 12px;border-radius:999px;border:2px solid var(--accent);background:var(--card);color:var(--ink);font:600 13px/1.1 Fredoka,system-ui,sans-serif;cursor:pointer}
+.jump[hidden]{display:none}
+.days{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .days::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;min-width:64px;min-height:52px;padding:6px 10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-size:13px;text-align:center;cursor:pointer;line-height:1.2}
-.chip b{display:block;font-size:16px}
-.chip.sel{border-color:var(--accent);background:var(--accent);color:#fff}
+.chip{flex:0 0 auto;min-width:68px;min-height:56px;padding:6px 10px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;font:inherit;font-size:12.5px;text-align:center;cursor:pointer;line-height:1.2;transition:background-color .3s,border-color .3s}
+.chip b{display:block;font-size:17px}
+.chip.sel{border-color:var(--accent);background:var(--accent);color:var(--onacc)}
 .chip.today:not(.sel){border-color:var(--accent)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px}
-.card h2{font-size:20px}
-.badge{display:inline-block;font:700 12px/1 system-ui;letter-spacing:.8px;text-transform:uppercase;padding:5px 8px;border-radius:6px;background:var(--accent);color:#fff;margin-right:6px;vertical-align:middle}
-.badge.view{background:var(--mute)}
-.route{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.card{position:relative;overflow:hidden;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px 16px 16px;margin:0 0 14px;transition:background-color .6s,border-color .6s}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:repeating-linear-gradient(135deg,#c8372d 0 14px,transparent 14px 20px,#2d5fa8 20px 34px,transparent 34px 40px)}
+.dayhead{display:flex;gap:12px;align-items:center}
+.stamp{flex:0 0 auto;width:62px;padding:6px 0 7px;text-align:center;border:2.5px dashed var(--accent);border-radius:8px;background:var(--bg);color:var(--ink);line-height:1;transform:rotate(-3deg);transition:background-color .6s}
+.stamp small{display:block;font-size:11px;letter-spacing:1.5px;color:var(--mute);font-family:Nunito,sans-serif;font-weight:700}
+.stamp span{font-size:30px}
+.dayhead h2{font-size:20px;line-height:1.2}
+.date{color:var(--mute);font-size:14px;font-weight:600}
+.badge{display:inline-block;font:700 11px/1 Nunito,system-ui;letter-spacing:.8px;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--accent);color:var(--onacc);margin-left:6px;vertical-align:middle}
+.badge.view{background:var(--mute);color:var(--card)}
+.route{color:var(--mute);font-size:14px;margin:8px 0}
+.tipbox{background:var(--bg);border-radius:14px;padding:8px 12px;margin:10px 0;transition:background-color .6s}
+.tipbox b{font-family:Fredoka,sans-serif;font-weight:600}
+ul.tips{margin:4px 0 2px;padding-left:20px}
+ul.tips li{margin:5px 0;font-size:15.5px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-.pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 11px;border-radius:999px;font:600 14px/1.1 system-ui;border:1.5px solid transparent;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:999px;font:700 14px/1.1 Nunito,system-ui;border:1.5px solid transparent;white-space:nowrap}
 .pill.ok{background:var(--okbg);color:var(--ok)}
 .pill.warn{background:var(--warnbg);color:var(--warn)}
 .pill.bad{background:var(--badbg);color:var(--bad)}
 .pill.info{background:var(--infobg);color:var(--info)}
 .pill.na{background:transparent;color:var(--mute);border-color:var(--line)}
-.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.btn{min-height:48px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font:600 16px system-ui;cursor:pointer}
-.btn.fill{background:var(--accent);color:#fff}
-.btn:disabled{opacity:.5}
-select{min-height:44px;font:inherit;font-size:16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:4px 8px}
-#map{height:320px;border-radius:14px;border:1px solid var(--line);margin:0 0 14px;z-index:0}
-.sec{margin:20px 0 8px;font-size:18px;color:var(--ink);border-bottom:2px solid var(--line);padding-bottom:4px}
-.alert{border-left:6px solid var(--info);background:var(--card);border-radius:10px;padding:10px 12px;margin:8px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.btn{min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--accent);background:transparent;color:var(--ink);font:600 16px Fredoka,system-ui;cursor:pointer}
+.btn.fill{background:var(--accent);color:var(--onacc)}
+.btn:disabled{opacity:.55}
+select{min-height:44px;font:inherit;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:4px 8px}
+#map{height:320px;border-radius:20px;border:2px solid var(--line);margin:0 0 14px;z-index:0}
+.sec{margin:22px 0 8px;font-size:19px;color:var(--ink);border-bottom:3px dotted var(--line);padding-bottom:4px}
+.alert{border-left:7px solid var(--info);background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .alert.Extreme,.alert.Severe{border-left-color:var(--bad);background:var(--badbg)}
 .alert.Moderate{border-left-color:var(--warn);background:var(--warnbg)}
 .alert b{font-size:16px}
-.alert small,.small{color:var(--mute);font-size:13px}
-details summary{cursor:pointer;min-height:32px;padding:4px 0}
-.wp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.alert small,.small{color:var(--mute);font-size:13.5px}
+.alert.Extreme small,.alert.Severe small,.alert.Moderate small,.alert.Extreme .small,.alert.Severe .small,.alert.Moderate .small{color:var(--ink)}
+details summary{cursor:pointer;min-height:36px;padding:6px 0;font-weight:700}
+details.calc{border:2px dashed var(--line);border-radius:14px;padding:0 12px;margin:8px 0}
+.wp{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;margin:8px 0;transition:background-color .6s}
 .wp .nm{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.wp .nm b{font-family:Georgia,serif;font-size:17px}
+.wp .nm b{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px}
 .wp .src{font-size:12px;color:var(--mute);text-align:right}
-.wp .tmp{font-size:22px;font-weight:700;margin:2px 0}
+.wp .tmp{font-size:21px;font-weight:800;margin:2px 0}
 .wp .txt{color:var(--mute);font-size:15px}
-.wp.dest{border-color:var(--accent);border-width:2px}
-.note{background:var(--infobg);color:var(--ink);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px}
+.wp.dest{border-color:var(--accent)}
+.note{background:var(--infobg);color:var(--ink);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:15px}
 .note.warn{background:var(--warnbg)}
 .note.bad{background:var(--badbg)}
+.status{font-size:14px;color:var(--ink);margin:3px 0}
+.status b{color:var(--ink)}
 .links{display:grid;grid-template-columns:1fr;gap:8px}
-.links a{display:flex;align-items:center;min-height:48px;padding:8px 14px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;color:var(--info);text-decoration:none;font-weight:600}
-.links a small{margin-left:auto;color:var(--mute);font-weight:400}
-ul.tips{margin:6px 0;padding-left:20px}
-ul.tips li{margin:6px 0}
-.pin{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font:700 13px/26px system-ui;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
-.pin.dim{background:#6d7a74;width:24px;height:24px;line-height:20px;font-size:11px}
-.wpdot{border-radius:50%;border:2px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.6)}
-.car{width:30px;height:30px;border-radius:50%;background:#1d5fa8;color:#fff;font:700 11px/26px system-ui;text-align:center;border:3px solid #fff;box-shadow:0 0 0 3px rgba(29,95,168,.4)}
-.car.old{background:#b07a00}.car.stale{background:#7a8082}
+.links a{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 14px;border:2px solid var(--line);background:var(--card);border-radius:16px;color:var(--info);text-decoration:none;font-weight:700}
+.links a small{margin-left:auto;color:var(--mute);font-weight:400;text-align:right}
+.wp a{color:var(--info)}
+.pin{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--onacc);font:700 13px/24px system-ui;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.pin.dim{background:#6d7a74;color:#fff;width:24px;height:24px;line-height:20px;font-size:11px}
+.car{width:30px;height:30px;border-radius:50%;background:#1d5fa8;color:#fff;font:700 11px/24px system-ui;text-align:center;border:3px solid #fff;box-shadow:0 0 0 3px rgba(29,95,168,.4)}
+.car.old{background:#8a5a00}.car.stale{background:#6a7274}
 .spin{color:var(--mute);padding:10px 0}
 footer{color:var(--mute);font-size:13px;margin-top:24px}
-@media (prefers-color-scheme:dark){.leaflet-tile{filter:brightness(.8) contrast(1.05) saturate(.8)}}
+#snow{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s ease;z-index:0;
+ background-image:radial-gradient(2.5px 2.5px at 20px 30px,var(--flake),transparent),radial-gradient(2px 2px at 90px 120px,var(--flake),transparent),radial-gradient(3px 3px at 160px 60px,var(--flake),transparent),radial-gradient(2px 2px at 60px 180px,var(--flake),transparent);
+ background-size:200px 200px,230px 230px,260px 260px,170px 170px;animation:fall 14s linear infinite}
+html[data-theme="snow"] #snow{opacity:1}
+@keyframes fall{to{background-position:0 200px,0 230px,0 260px,0 170px}}
+@media (prefers-reduced-motion:reduce){#snow{animation:none}body,.card,.chip,.scene *{transition:none}}
+@media (prefers-color-scheme:light){.leaflet-tile{filter:none}}
+.jtext{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:8px 0}
+.jcell{display:flex;flex-direction:column;gap:6px}
+.jph{display:block;width:100%;aspect-ratio:1;padding:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);cursor:pointer}
+.jph img{display:block;width:100%;height:100%;object-fit:cover}
+.jbtn{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--accent);background:transparent;color:var(--ink);font:600 15px Fredoka,system-ui;cursor:pointer}
+.jbtn.fill{background:var(--accent);color:var(--onacc)}
+.jbtn:disabled{opacity:.55}
+.jconf{font-size:13.5px;color:var(--ink);display:flex;flex-direction:column;gap:6px}
+#journal textarea,#jadmin input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px}
+#journal textarea{min-height:150px;resize:vertical}
+.linkbtn{min-height:44px;padding:4px 0;background:none;border:0;color:var(--ink);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+#lb{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;touch-action:pan-y}
+#lb img{max-width:100%;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);object-fit:contain}
+#lb .lbc{color:#fff;font-size:14px;margin:8px 0;text-align:center}
+#lb .lbrow{display:flex;gap:10px}
+#lb button{min-width:76px;min-height:48px;border-radius:999px;border:2px solid #fff;background:rgba(255,255,255,.14);color:#fff;font:600 16px Fredoka,system-ui;cursor:pointer}
 </style>
 </head>
 <body>
+<div id="snow" aria-hidden="true"></div>
+<button class="jump" id="jump" hidden>Jump to today</button>
 <div class="wrap">
 <header>
   <h1>SF to Toronto Road Atlas</h1>
-  <div class="sub">Live weather, alerts and road links. 2WD minivan, M+S tires, no chains.</div>
+  <div class="sub">Live weather, alerts and road links for a 2WD minivan on M+S tires, no chains.</div>
 </header>
+<svg class="scene" viewBox="0 0 400 80" role="img" aria-label="Illustrated hills and road"><rect width="400" height="80" rx="0" fill="none"/><circle cx="318" cy="30" r="15" style="fill:var(--sun)"/><path d="M0 62 Q50 28 110 54 T230 46 T400 52 V80 H0Z" style="fill:var(--hill1)"/><path d="M0 70 Q70 44 150 64 T290 60 T400 66 V80 H0Z" style="fill:var(--hill2)"/><path d="M-5 76 Q100 62 200 72 T405 70" fill="none" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round" style="stroke:var(--roadc)"/></svg>
 <nav class="days" id="days" aria-label="Pick a day"></nav>
 <div id="lastseen" class="note" style="display:none"></div>
 <section id="card"></section>
+<section id="journal"></section>
+<section class="card" id="playlist" style="padding-top:20px"><h3 style="font-size:19px">Road trip playlist</h3><div class="small" style="margin:2px 0 10px">Made for us by our friends</div><iframe title="Road trip playlist" style="border-radius:12px;border:0;width:100%;display:block" src="https://open.spotify.com/embed/playlist/5eNXsOG83mOkcU5B3yiGV1?utm_source=generator" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="small" style="margin-top:8px"><a href="https://open.spotify.com/playlist/5eNXsOG83mOkcU5B3yiGV1" target="_blank" rel="noopener" style="color:var(--info);font-weight:700">Open the playlist in Spotify</a></div></section>
 <div id="map" role="img" aria-label="Route map"></div>
 <section id="alerts"></section>
 <section id="wx"></section>
 <section id="chains"></section>
 <section id="links"></section>
-<section id="tips"></section>
 <footer>Forecasts come from the National Weather Service and Open-Meteo and are advisory only. Always confirm road status and chain or traction requirements on the official state page before driving. Forecasts more than about 6 days out are low confidence.</footer>
+<div id="jadmin" class="small"></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 "use strict";
 /* ---------- DATA ---------- */
@@ -117,23 +176,23 @@ const LEGS=[
 {date:"2026-12-06",from:"Winterset IA",to:"North Utica IL",miles:300,route:"I-80 E",pts:[
  P("Winterset",41.33,-94.01,"IA",-6),P("Des Moines",41.59,-93.62,"IA",-6),P("Grinnell",41.74,-92.72,"IA",-6),P("Iowa City",41.66,-91.53,"IA",-6),P("Davenport",41.52,-90.58,"IA",-6),P("Geneseo IL",41.45,-90.15,"IL",-6),P("Princeton IL",41.37,-89.46,"IL",-6),P("North Utica",41.35,-89.02,"IL",-6)]},
 {date:"2026-12-07",from:"North Utica IL",to:"Flint MI",miles:395,extraH:1.5,dep:9,route:"I-80/I-55 to Chicago O'Hare drop-off (leave 9 AM), then I-94 E around Lake Michigan, I-69 N",pts:[
- P("North Utica",41.35,-89.02,"IL",-6),P("Joliet",41.52,-88.08,"IL",-6),P("Chicago O'Hare (drop-off)",41.98,-87.90,"IL",-6,"drop"),P("Gary IN (I-94)",41.59,-87.35,"IN",-5),P("Michigan City IN",41.71,-86.90,"IN",-5),P("Benton Harbor MI",42.12,-86.45,"MI",-5),P("Kalamazoo",42.29,-85.59,"MI",-5),P("Marshall (I-69)",42.27,-84.96,"MI",-5),P("Lansing",42.73,-84.55,"MI",-5),P("Flint",43.01,-83.69,"MI",-5)]},
+ P("North Utica",41.35,-89.02,"IL",-6),P("Joliet",41.52,-88.08,"IL",-6),P("Chicago O'Hare (drop-off)",41.98,-87.90,"IL",-6,"drop"),P("Gary IN (I-94)",41.59,-87.35,"IN",-6),P("Michigan City IN",41.71,-86.90,"IN",-6),P("Benton Harbor MI",42.12,-86.45,"MI",-5),P("Kalamazoo",42.29,-85.59,"MI",-5),P("Marshall (I-69)",42.27,-84.96,"MI",-5),P("Lansing",42.73,-84.55,"MI",-5),P("Flint",43.01,-83.69,"MI",-5)]},
 {date:"2026-12-08",from:"Flint MI",to:"Toronto ON",miles:200,extraH:0.75,route:"I-69 E, Blue Water Bridge Port Huron/Sarnia, ON-402 E, ON-401 E",alt:"Alt: ON-40 S to Chatham then 401",pts:[
  P("Flint",43.01,-83.69,"MI",-5),P("Lapeer",43.05,-83.32,"MI",-5),P("Port Huron / Blue Water Bridge",42.97,-82.45,"MI",-5),P("Sarnia",42.97,-82.31,"ON",-5),P("London ON (ON-402/401)",42.98,-81.25,"ON",-5),P("Woodstock ON",43.13,-80.75,"ON",-5),P("Milton ON",43.52,-79.88,"ON",-5),P("Toronto",43.65,-79.38,"ON",-5)]}
 ];
 const TIPS={
-"2026-11-27":["Central Valley tule fog is common in late Nov mornings on I-5 and CA-20: low beams, slow down, leave extra gap.","Tonight's stop is in the Sierra foothills: roads can be wet and dark after sunset. Plan to arrive before dark.","Dog: stop every 2 to 3 hours; fog and cool air are fine, but never leave the dog in a parked car in sun."],
-"2026-11-28":["Donner Pass: shaded grades and bridges ice first and thaw last. Leave after 9 AM once the sun is on the road.","Check chain control before Auburn. R-1 is OK with M+S. R-2 means chains are required for a 2WD van even with M+S: do not go; wait or reroute (US-50 Echo Summit, CA-70 Beckwourth Pass, both can also have chain control).","Fill the tank in Reno or Truckee. Winnemucca is dark early and I-80 has long empty stretches.","Dog: summit air is well below freezing; no long waits in a parked car, and bring a coat for walks."],
-"2026-11-29":["Wells to Wendover is about 70 miles of nothing. Fuel up in Elko or Wells.","Salt Flats and Skull Valley crosswinds can be strong; hold the wheel with both hands near semis.","Salt Lake valley can have winter inversion fog and slick on-ramps: take I-215 and watch bridge decks.","Dog: Salt Flats rest area is a good walk stop; ground is cold, keep walks short."],
-"2026-11-30":["Parleys Summit (7,120 ft) and Echo Canyon: steep, shaded, and icy early. Utah traction law: M+S with at least 3/16 in tread is OK.","I-80 in Wyoming is exposed: crosswinds and blowing snow are common. Keep fuel above half; stations are far apart.","WYDOT closes I-80 to light high-profile vehicles in high wind, which can include a minivan. Check wyoroad.info before leaving Evanston.","Dog: wind chill is severe at Wyoming stops; keep stops short."],
-"2026-12-01":["Wyoming I-80 from Rock Springs to Laramie crosses the Continental Divide and Elk Mountain: high wind, ground blizzards and sudden closures. Keep fuel above half.","Gates close I-80 quickly. If closed, stay put; do not detour on unplowed county roads.","Big Thompson Canyon (US-34): narrow, shaded curves ice over and hold ice all day. Slow down, watch for rockfall and elk.","Colorado Code 15 traction law: M+S with at least 3/16 in tread is OK. Code 16 chain law: do not go.","Dog: Estes Park is about 7,500 ft and cold at night. Plan a warm place for the dog."],
-"2026-12-02":["Rest day. Estes Park sits at about 7,500 ft: expect cold nights and ice on shaded streets.","Dog: short walks, watch for ice melt chemicals on sidewalks and wildlife (elk) near town."],
-"2026-12-03":["Down Big Thompson Canyon first: icy shaded curves, leave after the sun is on the canyon.","I-76 and I-80 across the plains are open to wind and ground blizzards. Keep fuel above half.","Deer are active at dawn and dusk across Nebraska.","Dog: plains rest areas are exposed; short, frequent stops."],
-"2026-12-04":["Flat and fast, but bridge decks and overpasses ice first. Watch NE-2 curves near the sandhills.","Deer are most active at dusk; arrive before dark if possible.","Dog: a good day for a longer walk at Grand Island."],
+"2026-11-27":["Central Valley tule fog is common in late Nov mornings on I-5 and CA-20: low beams, slow down, leave extra gap.","Tonight's stop is in the Sierra foothills: roads can be wet and dark after sunset. Plan to arrive before dark."],
+"2026-11-28":["Donner Pass: shaded grades and bridges ice first and thaw last. Leave after 9 AM once the sun is on the road.","Check chain control before Auburn. R-1 is OK with M+S. R-2 means chains are required for a 2WD van even with M+S: do not go; wait or reroute (US-50 Echo Summit, CA-70 Beckwourth Pass, both can also have chain control).","Fill the tank in Reno or Truckee. Winnemucca is dark early and I-80 has long empty stretches."],
+"2026-11-29":["Wells to Wendover is about 70 miles / 113 km of nothing. Fuel up in Elko or Wells.","Salt Flats and Skull Valley crosswinds can be strong; hold the wheel with both hands near semis.","Salt Lake valley can have winter inversion fog and slick on-ramps: take I-215 and watch bridge decks."],
+"2026-11-30":["Parleys Summit (7,120 ft) and Echo Canyon: steep, shaded, and icy early. Utah traction law: M+S with at least 3/16 in tread is OK.","I-80 in Wyoming is exposed: crosswinds and blowing snow are common. Keep fuel above half; stations are far apart.","WYDOT closes I-80 to light high-profile vehicles in high wind, which can include a minivan. Check wyoroad.info before leaving Evanston."],
+"2026-12-01":["Wyoming I-80 from Rock Springs to Laramie crosses the Continental Divide and Elk Mountain: high wind, ground blizzards and sudden closures. Keep fuel above half.","Gates close I-80 quickly. If closed, stay put; do not detour on unplowed county roads.","Big Thompson Canyon (US-34): narrow, shaded curves ice over and hold ice all day. Slow down, watch for rockfall and elk.","Colorado Code 15 traction law: M+S with at least 3/16 in tread is OK. Code 16 chain law: do not go."],
+"2026-12-02":["Rest day. Estes Park sits at about 7,500 ft: expect cold nights and ice on shaded streets."],
+"2026-12-03":["Down Big Thompson Canyon first: icy shaded curves, leave after the sun is on the canyon.","I-76 and I-80 across the plains are open to wind and ground blizzards. Keep fuel above half.","Deer are active at dawn and dusk across Nebraska."],
+"2026-12-04":["Flat and fast, but bridge decks and overpasses ice first. Watch NE-2 curves near the sandhills.","Deer are most active at dusk; arrive before dark if possible."],
 "2026-12-05":["Omaha I-80 and the I-480/I-680 split get heavy traffic; the Missouri River bridge deck ices first.","Iowa county roads and US-169 can be slick after freezing drizzle. Slow down for the last leg."],
-"2026-12-06":["I-80 across Iowa and Illinois carries heavy truck traffic; keep gap in slush and spray.","Mississippi River bridge at Davenport: windy and icy deck.","Dog: rest areas along I-80 are frequent; use them."],
-"2026-12-07":["Leave 9 AM for the O'Hare drop-off; allow time for terminal traffic. Chicago I-80/I-294 can jam.","I-94 around the south end of Lake Michigan (Gary to Benton Harbor): lake-effect snow squalls can drop visibility to zero in seconds. In a whiteout slow down, lights on, increase gap, do not stop in the lane.","Sunset in Flint is about 5:00 PM: expect to drive the last hour or more in the dark. Fuel and eat before Kalamazoo.","Dog: curbside drop-off is brief; keep the dog with the driver. Walk the dog before Gary."],
-"2026-12-08":["Border: carry passports and the dog's rabies vaccination certificate. Expect a wait at Blue Water Bridge.","ON-402 from Sarnia to London runs along Lake Huron snowbelt: squalls can cause sudden whiteouts. Slow down and use lights.","ON-401 is very busy near Toronto; plan extra time.","Alt: ON-40 S to Chatham then 401 if 402 is closed.","Winter tires are recommended in Ontario but not required.","Dog: confirm rest stops (ONroute) are pet friendly; keep dog on lead."]
+"2026-12-06":["I-80 across Iowa and Illinois carries heavy truck traffic; keep gap in slush and spray.","Mississippi River bridge at Davenport: windy and icy deck."],
+"2026-12-07":["Leave 9 AM for the O'Hare drop-off; allow time for terminal traffic. Chicago I-80/I-294 can jam.","I-94 around the south end of Lake Michigan (Gary to Benton Harbor): lake-effect snow squalls can drop visibility to zero in seconds. In a whiteout slow down, lights on, increase gap, do not stop in the lane.","Sunset in Flint is about 5:00 PM: expect to drive the last hour or more in the dark. Fuel and eat before Kalamazoo."],
+"2026-12-08":["Border: carry passports. Expect a wait at Blue Water Bridge.","ON-402 from Sarnia to London runs along Lake Huron snowbelt: squalls can cause sudden whiteouts. Slow down and use lights.","ON-401 is very busy near Toronto; plan extra time.","Alt: ON-40 S to Chatham then 401 if 402 is closed.","Winter tires are recommended in Ontario but not required."]
 };
 const STATES={
 CA:{n:"California",rule:"R-1: chains or snow tires, M+S is OK. R-2: chains REQUIRED for 2WD even with M+S: do not go, wait or reroute. R-3: everyone needs chains, usually closed.",chain:true,
@@ -202,28 +261,47 @@ async function pool(items,n,fn){
 const WMO=c=>c===0?"Clear":c<=3?"Partly cloudy":c<=48?"Fog":c<=57?"Drizzle":c<=67?"Rain":c<=77?"Snow":c<=82?"Rain showers":c<=86?"Snow showers":"Thunderstorms";
 function tagHour(h){
  const x=h.text.toLowerCase();
- h.snowy=h.snowy||/snow|flurr|sleet|wintry/.test(x);
+ h.snowy=h.snowy||/snow|flurr|sleet|wintry|freezing/.test(x);
  h.rainy=h.rainy||/rain|shower|drizzle|storm/.test(x);
  h.foggy=h.foggy||/fog|mist|haze?\b.*dense/.test(x);
- h.frz=h.frz||/freezing|ice|sleet/.test(x);
+ h.frz=h.frz||/freezing|\bice\b|sleet/.test(x);
  return h;
 }
 function trim(hours,date){
  const a=addDays(date,-1)+"T12",b=addDays(date,1)+"T09";
  return hours.filter(h=>h.t.slice(0,13)>=a&&h.t.slice(0,13)<=b);
 }
+function expandGrid(layer,conv){
+ const m={};if(!layer||!layer.values)return m;
+ layer.values.forEach(v=>{
+  if(v.value==null||!v.validTime)return;
+  const [a,d]=v.validTime.split("/");const st=Date.parse(a);if(isNaN(st))return;
+  const mm=/P(?:(\d+)D)?T?(?:(\d+)H)?/.exec(d||"")||[];
+  const n=Math.min(240,Math.max(1,(+mm[1]||0)*24+(+mm[2]||0)));
+  for(let k=0;k<n;k++){const key=Math.floor(st/36e5)+k;m[key]=conv(v.value,n)}
+ });return m;
+}
 async function nws(p,date){
- const key="rt1grid:"+p.la+","+p.lo;let url=lsGet(key);
- if(!url){const j=await getJSON("https://api.weather.gov/points/"+p.la+","+p.lo);url=j.properties.forecastHourly;lsSet(key,url)}
+ const key="rt3grid:"+p.la+","+p.lo;let g=lsGet(key);
+ if(!g||!g.h){const j=await getJSON("https://api.weather.gov/points/"+p.la+","+p.lo);g={h:j.properties.forecastHourly,g:j.properties.forecastGridData};lsSet(key,g)}
  let j;
- try{j=await getJSON(url)}catch(e){try{localStorage.removeItem(key)}catch(_){}throw e}
+ try{j=await getJSON(g.h)}catch(e){try{localStorage.removeItem(key)}catch(_){}throw e}
+ let snowM={},gustM={},gridOk=false;
+ if(g.g){try{const gj=await getJSON(g.g,2);const pr=gj.properties||{};
+  snowM=expandGrid(pr.snowfallAmount,(v,n)=>v/25.4/n);
+  gustM=expandGrid(pr.windGust,v=>v/1.609);gridOk=true}catch(e){}}
  const hours=j.properties.periods.map(q=>{
   let temp=q.temperature;if(q.temperatureUnit==="C")temp=temp*9/5+32;
   const nums=String(q.windSpeed||"").match(/\d+/g)||["0"];const up=Math.max(...nums.map(Number));
+  const hk=Math.floor(Date.parse(q.startTime)/36e5);
   let gust=null,est=true;
-  if(q.windGust){const g=String(q.windGust.value!=null?q.windGust.value:q.windGust).match(/\d+/g);if(g){gust=Math.max(...g.map(Number));est=false}}
+  if(q.windGust){const gg=String(q.windGust.value!=null?q.windGust.value:q.windGust).match(/\d+/g);if(gg){gust=Math.max(...gg.map(Number));est=false}}
+  if(gridOk&&gustM[hk]!=null){gust=Math.max(Math.round(gustM[hk]),up);est=false}
   if(gust==null)gust=Math.round(up*1.3);
-  return tagHour({t:q.startTime.slice(0,16),temp,pop:(q.probabilityOfPrecipitation&&q.probabilityOfPrecipitation.value)||0,snowIn:0,precipIn:0,gust,gustEst:est,wind:up,text:q.shortForecast||""});
+  const snowIn=gridOk?(snowM[hk]||0):0;
+  const o=tagHour({t:q.startTime.slice(0,16),temp,pop:(q.probabilityOfPrecipitation&&q.probabilityOfPrecipitation.value)||0,snowIn,precipIn:0,gust,gustEst:est,wind:up,text:q.shortForecast||""});
+  if(snowIn>0.004)o.snowy=true;
+  return o;
  });
  return trim(hours,date);
 }
@@ -240,18 +318,22 @@ async function openmeteo(p,date){
  });
  return trim(hours,date);
 }
-function analyze(hours,date,lowConf){
+function hrOff(t,date){const d=t.slice(0,10);return (d===date?0:d<date?-24:24)+ +t.slice(11,13)}
+function analyze(hours,date,lowConf,endH){
  if(!hours)return null;
  const win=hours.filter(h=>h.t.slice(0,10)===date&&+h.t.slice(11,13)>=8&&+h.t.slice(11,13)<=18);
  if(win.length<4)return null;
  const night=hours.filter(h=>h.t.slice(0,13)>=date+"T18"&&h.t.slice(0,13)<=addDays(date,1)+"T08");
+ const iceEnd=Math.max(18,endH||0);
  const wetHr=h=>h.rainy||h.snowy||h.precipIn>0.004||h.pop>=50;
  let ice=0,iceWhy="";
  hours.forEach((h,i)=>{
-  if(!(h.t.slice(0,10)===date&&+h.t.slice(11,13)>=8&&+h.t.slice(11,13)<=18))return;
-  if(h.temp<=34&&(wetHr(h)||h.foggy)){const l=(h.temp<=32||h.frz)?2:1;if(l>ice){ice=l;iceWhy="temp "+Math.round(h.temp)+"F with "+(h.foggy?"fog":"precip")}}
+  const o=hrOff(h.t,date);if(o<8||o>iceEnd)return;
+  if(h.temp<=34&&(wetHr(h)||h.foggy)){const l=(h.temp<=32||h.frz)?2:1;if(l>ice){ice=l;iceWhy="temp "+Math.round(h.temp)+"F with "+(h.foggy?"fog":"precip")+(o>18?" near arrival":"")}}
   if(h.temp<=32){for(let k=Math.max(0,i-12);k<i;k++){const q=hours[k];if((q.rainy||q.precipIn>0.004)&&!q.snowy&&q.temp>32){if(ice<1){ice=1;iceWhy="freezing after rain"}break}}}
  });
+ const pre=hours.filter(h=>{const o=hrOff(h.t,date);return o>=-4&&o<8});
+ const preSnow=pre.some(h=>h.snowy||h.snowIn>0||h.frz);
  const temps=win.map(h=>h.temp);
  const gust=Math.max(...win.map(h=>h.gust));
  const snowIn=win.reduce((s,h)=>s+(h.snowIn||0),0);
@@ -260,7 +342,7 @@ function analyze(hours,date,lowConf){
  const wind=gust>=40?2:gust>=30?1:0;
  const worst=win.find(h=>h.snowy||h.frz)||win.find(h=>h.rainy)||win[Math.floor(win.length/2)];
  const low=night.length?Math.min(...night.map(h=>h.temp)):null;
- return {tmin:Math.min(...temps),tmax:Math.max(...temps),gust,gustEst:win.some(h=>h.gustEst),snowIn,snowHrs,ice,iceWhy,snow,wind,text:worst.text,low,lowConf};
+ return {tmin:Math.min(...temps),tmax:Math.max(...temps),gust,gustEst:win.some(h=>h.gustEst),snowIn,snowHrs,ice,iceWhy,snow,wind,preSnow,text:worst.text,low,lowConf};
 }
 async function fetchPoint(p,date,daysAhead){
  const lowConf=daysAhead>6;
@@ -278,27 +360,27 @@ async function fetchPoint(p,date,daysAhead){
 async function fetchAlerts(leg){
  const us=leg.pts.filter(p=>p.st!=="ON");
  const res=await pool(us,4,async p=>{const j=await getJSON("https://api.weather.gov/alerts/active?point="+p.la+","+p.lo,3);return {p,f:j.features||[]}});
- const map={};let fails=0;
- res.forEach(r=>{
-  if(!r||r.err){fails++;return}
+ const map={};let fails=0;const failed=[];
+ res.forEach((r,ri)=>{
+  if(!r||r.err){fails++;failed.push(us[ri].n);return}
   r.f.forEach(ft=>{const a=ft.properties;const id=a.id||ft.id;
-   if(!map[id])map[id]={id,event:a.event,sev:a.severity,headline:a.headline,desc:a.description,instr:a.instruction,exp:a.expires||a.ends,area:a.areaDesc,at:[]};
-   map[id].at.push(r.p.n)});
+   if(!map[id])map[id]={id,event:a.event,sev:a.severity,headline:a.headline,desc:a.description,instr:a.instruction,start:a.onset||a.effective||a.sent,end:a.ends||a.expires,at:[]};
+   map[id].at.push({n:r.p.n,tz:r.p.tz})});
  });
- return {list:Object.values(map),fails,total:us.length};
+ return {list:Object.values(map),fails,total:us.length,failed};
 }
 async function loadLeg(i,force){
- const leg=LEGS[i],key="rt1leg:"+leg.date;
+ const leg=LEGS[i],key="rt3leg:"+leg.date;
  const c=lsGet(key);
- if(!force&&c&&Date.now()-c.ts<30*60*1000)return c;
+ if(!force&&c&&c.date===leg.date&&c.alerts&&!c.alerts.fails&&Date.now()-c.ts<60*60*1000)return c;
  const daysAhead=daysBetween(ymd(new Date()),leg.date);
  const [pts,al]=await Promise.all([
   pool(leg.pts,4,p=>fetchPoint(p,leg.date,daysAhead)),
-  fetchAlerts(leg).catch(e=>({list:[],fails:99,total:1,err:e.message}))
+  fetchAlerts(leg).catch(e=>({list:[],fails:99,total:1,failed:["all points"],err:e.message}))
  ]);
- const out={ts:Date.now(),pts:pts.map(x=>x&&!x.err?{hours:x.hours,src:x.src,lowConf:x.lowConf,nwsErr:x.nwsErr}:{err:(x&&x.err)||"failed"}),alerts:al};
- // avoid caching total failure
- if(out.pts.some(p=>!p.err))lsSet(key,out);
+ const out={ts:Date.now(),date:leg.date,pts:pts.map(x=>x&&!x.err?{hours:x.hours,src:x.src,lowConf:x.lowConf,nwsErr:x.nwsErr}:{err:(x&&x.err)||"failed"}),alerts:al};
+ // never cache a failure: any failed point, NWS fallback or failed alert lookup
+ if(!out.alerts.fails&&out.pts.every(p=>!p.err&&!p.nwsErr))lsSet(key,out);
  return out;
 }
 
@@ -315,26 +397,41 @@ function arrival(leg){
  const ss=sunsetMin(d.la,d.lo,leg.date,d.tz);
  return {arr,ss,dark:ss!=null&&arr>ss,near:ss!=null&&arr>ss-45&&arr<=ss};
 }
-function chainVerdict(leg,an,alerts){
+function pageFor(st){const S=STATES[st];if(!S)return st;const k=S.links.find(x=>/chain/i.test(x[2]))||S.links[0];return k[0]}
+function chainVerdict(leg,an,alerts,alFails){
  const sev=/blizzard|winter storm warning|ice storm|winter storm watch|heavy snow/i;
  const chainSt=leg.pts.some(p=>CHAIN_ST.includes(p.st));
- let level=0,why=[];
- leg.pts.forEach((p,i)=>{const a=an[i];if(!a)return;
+ let level=0,why=[],whySt=[],miss=[],missSt=[];
+ leg.pts.forEach((p,i)=>{const a=an[i];
+  if(!a){if(chainSt){miss.push(p.n.replace(/ [\d,]+ ft$/,"").replace(/ \(.*\)$/,""));if(CHAIN_ST.includes(p.st)&&!missSt.includes(p.st))missSt.push(p.st)}return}
   if(CHAIN_ST.includes(p.st)){
-   if(a.snow>=1||a.ice>=1){level=Math.max(level,1);why.push(p.n)}
+   if(a.snow>=1||a.ice>=1||a.preSnow){level=Math.max(level,1);why.push(p.n.replace(/ [\d,]+ ft$/,"").replace(/ \(.*\)$/,""));if(!whySt.includes(p.st))whySt.push(p.st)}
    if(a.snowIn>=4||(a.snow===2&&a.tmax<=32&&a.wind>=2)){level=2}
   }});
  const sa=(alerts||[]).filter(x=>sev.test(x.event||""));
  if(sa.length&&(chainSt||/blizzard|ice storm|warning/i.test(sa.map(x=>x.event).join())))level=2;
- const t=["Chains: not needed","Chains: possibly","Chains: don't drive"][level];
- let note=level===0?(chainSt?"No snow or ice signal at the waypoints.":"No chain rules on this leg."):
-  level===1?"Snow or ice signal near "+why.slice(0,3).join(", ")+". Check the state page for R-1/R-2 or traction law before climbing.":
-  "Heavy snow, blizzard or winter storm signal. A 2WD van with M+S can be turned back at chain control: wait or reroute.";
- return {level,t,note};
+ const legSt=[...new Set(leg.pts.filter(p=>CHAIN_ST.includes(p.st)).map(p=>p.st))];
+ const pages=a=>[...new Set((a.length?a:legSt).map(pageFor))].slice(0,2).join(" / ");
+ const alUnk=level===0&&alFails>0;
+ const unknown=level===0&&(miss.length>0||alUnk);
+ let t,note;
+ if(level===2){t="Chains: don't drive";note="Heavy snow, blizzard or winter storm signal. A 2WD van with M+S can be turned back at chain control: wait or reroute."}
+ else if(level===1){t="Chains: possibly, check "+pages(whySt)+" before you go";note="Snow or ice signal near "+why.slice(0,3).join(", ")+" (including the 12 hours before the drive). Check the state page for R-1/R-2 or traction law before climbing."+(miss.length?" No forecast for "+miss.slice(0,3).join(", ")+".":"")}
+ else if(unknown){t="Chains: unknown, check "+pages(missSt);note=(miss.length?"No usable forecast for "+miss.slice(0,3).join(", ")+(miss.length>3?" +"+(miss.length-3):"")+".":"Couldn't check weather alerts for part of this leg.")+" Do not assume the road is clear: check the state page before you climb."}
+ else{t="Chains: not needed";note=chainSt?"No snow or ice signal at the waypoints.":"No chain rules on this leg."}
+ return {level:unknown?1:level,unknown,t,note};
 }
 
 /* ---------- RENDER ---------- */
-let SEL=0,DATA=null,MAP=null,LAYERS=null,LOADING=false;
+const THEMES=["sand","dust","dust","dust","cool","cool","ice","ice","ice","ice","snow","snow"];
+const C=f=>Math.round((f-32)*5/9);
+const tF=f=>Math.round(f)+"°F / "+C(f)+"°C";
+const tRange=(a,b)=>Math.round(a)+" to "+Math.round(b)+"°F / "+C(a)+" to "+C(b)+"°C";
+const mphKm=(m,est)=>(est?"~":"")+Math.round(m)+" mph / "+(est?"~":"")+Math.round(m*1.609)+" km/h";
+const miKm=m=>m+" mi / "+Math.round(m*1.609)+" km";
+const inCm=i=>i.toFixed(1)+" in / "+(i*2.54).toFixed(1)+" cm";
+let SEL=0,DATA=null,MAP=null,LAYERS=null,LOADING=false,CALC_OPEN=false,FITTED=-1;
+function setTheme(i){const t=THEMES[i]||"sand";document.documentElement.dataset.theme=t}
 function todayIdx(){
  const t=ymd(new Date());
  let i=LEGS.findIndex(l=>l.date===t);
@@ -347,52 +444,86 @@ function renderDays(){
  const t=todayIdx();
  $("#days").innerHTML=LEGS.map((l,i)=>{
   const d=fmtDate(l.date).split(", ");
-  return '<button class="chip'+(i===SEL?" sel":"")+(i===t?" today":"")+'" data-i="'+i+'"><b>'+esc(d[1])+'</b>'+(l.rest?"Rest":esc(l.to.replace(/ [A-Z]{2}$/,"")))+'</button>';
+  return '<button class="chip'+(i===SEL?" sel":"")+(i===t?" today":"")+'" data-i="'+i+'" aria-label="Day '+(i+1)+', '+esc(d[1])+'"><b>Day '+(i+1)+'</b>'+esc(d[1])+'</button>';
  }).join("");
  $("#days").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{SEL=+b.dataset.i;go(false)});
  const s=$("#days .sel");if(s&&s.scrollIntoView)s.scrollIntoView({inline:"center",block:"nearest"});
+ $("#jump").hidden=(SEL===t);
+}
+function flagPill(an,k,nm){const w=worst(an,k);return (w===0&&an.some(a=>!a))?pill("warn",nm+": no data"):pill(LV[w],LBL[k][w])}
+function tzAbbr(tz){return {"-8":"PST","-7":"MST","-6":"CST","-5":"EST"}[tz]||("UTC"+tz)}
+function fmtAt(ms,tz){return new Date(ms+tz*36e5).toLocaleString("en-US",{timeZone:"UTC",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" "+tzAbbr(tz)}
+function alertPill(d,dayN,al,leg){
+ const f=d.alerts.fails||0,fl=d.alerts.failed||[];
+ const nm=fl.length?fl.slice(0,2).map(cleanName).join(", ")+(fl.length>2?" +"+(fl.length-2):""):"some points";
+ let o=al.length?pill("bad",al.length+" alert"+(al.length>1?"s":"")+" for Day "+dayN):"";
+ if(f)o+=pill("warn","Couldn't check alerts for "+nm);
+ else if(!al.length)o=leg.pts.every(p=>p.st==="ON")?pill("na","Alerts: US only"):pill("ok","No alerts for Day "+dayN);
+ return o;
 }
 function worst(an,k){return Math.max(0,...an.map(a=>a?a[k]:0))}
+function legAlerts(d,leg){
+ if(!d||!d.alerts||!d.alerts.list)return [];
+ const [y,m,dd]=leg.date.split("-").map(Number);
+ return d.alerts.list.filter(a=>{
+  let s=a.start?new Date(a.start).getTime():NaN,e=a.end?new Date(a.end).getTime():NaN;
+  if(isNaN(s)&&isNaN(e))return false;
+  if(isNaN(s))s=e-864e5;if(isNaN(e))e=s+864e5;
+  return (a.at||[]).some(p=>{const ds=Date.UTC(y,m-1,dd)-p.tz*36e5;return s<ds+864e5&&e>ds});
+ });
+}
+function updateStatus(){
+ const w=$("#stWx"),l=$("#stLoc");if(!w||!l)return;
+ w.textContent=LOADING?"Weather: updating...":(DATA?"Weather: updated "+new Date(DATA.ts).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+", refreshes every hour":"Weather: not loaded, refreshes every hour");
+ const p=PINGS[PINGS.length-1];
+ l.textContent=p?"Location: last ping "+ageTxt(Date.now()-p.t)+", checks every 10 min":"Location: no pings yet, checks every 10 min"+(PERR?" ("+PERR+")":"");
+}
 function renderAll(){
- const leg=LEGS[SEL],t=todayIdx();
- renderDays();
- const d=DATA,an=d?d.pts.map(p=>p.err?null:analyze(p.hours,leg.date,p.lowConf)):[];
- const arr=arrival(leg);
- const dest=leg.pts[leg.pts.length-1];
- // CARD
- let h='<div class="card"><div>'+(SEL===t&&ymd(new Date())===leg.date?'<span class="badge">Today</span>':'<span class="badge view">'+(leg.date<ymd(new Date())?"Past":"Viewing")+'</span>')+'<h2 style="display:inline">'+esc(fmtDate(leg.date))+'</h2></div>';
- h+='<h2 style="margin-top:8px">'+(leg.rest?"Rest day in Estes Park CO":esc(leg.from)+" to "+esc(leg.to))+'</h2>';
- h+='<div class="route">'+esc(leg.route)+(leg.miles?" - about "+leg.miles+" mi":"")+(leg.alt?"<br>"+esc(leg.alt):"")+'</div>';
- if(SEL!==t)h+='<div class="row"><button class="btn" id="jt">Jump to today\'s leg</button></div>';
+ const leg=LEGS[SEL],t=todayIdx(),dayN=SEL+1;
+ setTheme(SEL);renderDays();
+ const arr=arrival(leg),dest=leg.pts[leg.pts.length-1];
+ const d=DATA,an=d?d.pts.map((p,i)=>p.err?null:analyze(p.hours,leg.date,p.lowConf,i===leg.pts.length-1&&arr?Math.ceil(arr.arr/60)+2:0)):[];
+ const al=legAlerts(d,leg);
+ const isToday=ymd(new Date())===leg.date;
+ let h='<div class="card"><div class="dayhead"><div class="stamp"><small>DAY</small><span>'+dayN+'</span></div><div><h2>'+(leg.rest?"Rest day in Estes Park CO":esc(leg.from)+" to "+esc(leg.to))+'</h2><div class="date">'+esc(fmtDate(leg.date))+(isToday?'<span class="badge">Today</span>':leg.date<ymd(new Date())?'<span class="badge view">Past</span>':'')+'</div></div></div>';
+ h+='<div class="route">'+esc(leg.route)+(leg.miles?" - about "+miKm(leg.miles):"")+(leg.alt?"<br>"+esc(leg.alt):"")+'</div>';
+ h+='<div class="tipbox"><b>Driving tips</b><ul class="tips">'+(TIPS[leg.date]||[]).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>';
  if(d&&!LOADING){
   const flagAn=an.filter(Boolean);
-  const cv=chainVerdict(leg,an,d.alerts.list);
+  const cv=chainVerdict(leg,an,al,(d.alerts&&d.alerts.fails)||0);
   h+='<div class="row">'+(flagAn.length?
-    pill(LV[worst(an,"ice")],LBL.ice[worst(an,"ice")])+pill(LV[worst(an,"snow")],LBL.snow[worst(an,"snow")])+pill(LV[worst(an,"wind")],LBL.wind[worst(an,"wind")]):pill("na","No forecast data"))+
+    flagPill(an,"ice","Ice")+flagPill(an,"snow","Snow")+flagPill(an,"wind","Wind"):pill("warn","Ice: no data")+pill("warn","Snow: no data")+pill("warn","Wind: no data"))+
     (arr?pill(arr.dark?"bad":arr.near?"warn":"ok",arr.dark?"Dark on arrival":arr.near?"Near sunset":"Daylight arrival"):"")+'</div>';
-  h+='<div class="row">'+pill(LV[cv.level],cv.t)+(d.alerts.list.length?pill("bad",d.alerts.list.length+" active alert"+(d.alerts.list.length>1?"s":"")):pill("ok","No active alerts"))+'</div>';
+  h+='<div class="row">'+pill(LV[cv.level],cv.t)+alertPill(d,dayN,al,leg)+'</div>';
   h+='<div class="small">'+esc(cv.note)+'</div>';
  }else h+='<div class="spin">Loading live weather...</div>';
  if(arr){
-  h+='<div class="row small" style="margin-top:10px">Depart <select id="dep" aria-label="Departure time">';
+  h+='<details class="calc" id="calc"'+(CALC_OPEN?" open":"")+'><summary>Calculate arrival time and conditions</summary><div class="row small">Depart <select id="dep" aria-label="Departure time">';
   for(let m=360;m<=660;m+=30){h+='<option value="'+m/60+'"'+(m/60===depTime(leg)?" selected":"")+'>'+fmtMin(m)+'</option>'}
-  h+='</select> est. arrival <b>'+fmtMin(arr.arr)+'</b> local, sunset <b>'+(arr.ss!=null?fmtMin(arr.ss):"n/a")+'</b> at '+esc(dest.n)+'</div>';
+  h+='</select> est. arrival <b>'+fmtMin(arr.arr)+'</b> local, sunset <b>'+(arr.ss!=null?fmtMin(arr.ss):"n/a")+'</b> at '+esc(dest.n)+'. '+(arr.dark?"Arrival is after sunset.":arr.near?"Arrival is close to sunset.":"Arrival is in daylight.")+'</div></details>';
  }
  h+=nowBlock();
- h+='<div class="row"><button class="btn fill" id="rf"'+(LOADING?" disabled":"")+'>Refresh</button><span class="small" id="upd">'+(d?"Updated "+new Date(d.ts).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"")+'</span></div></div>';
+ h+='<div class="status" id="stWx"></div><div class="status" id="stLoc"></div>';
+ h+='<div class="row"><button class="btn fill" id="rf"'+(LOADING?" disabled":"")+'>Refresh weather and location now</button></div><div class="small">Re-fetches this day\'s forecast and alerts and the latest location ping, ignoring saved copies.</div></div>';
  $("#card").innerHTML=h;
- $("#rf").onclick=()=>go(true);
- const jt=$("#jt");if(jt)jt.onclick=()=>{SEL=todayIdx();go(false)};
+ updateStatus();
+ $("#rf").onclick=()=>{fetchPings(true);go(true)};
+ $("#jump").onclick=()=>{SEL=todayIdx();go(false)};
  const ds=$("#dep");if(ds)ds.onchange=()=>{lsSet("rt1dep:"+leg.date,+ds.value);renderAll()};
+ const cd=$("#calc");if(cd)cd.ontoggle=()=>{CALC_OPEN=cd.open};
  // ALERTS
- let a='<h3 class="sec">Active alerts</h3>';
+ let a='<h3 class="sec">NWS alerts for Day '+dayN+'</h3>';
  if(!d||LOADING)a+='<div class="spin">Checking alerts...</div>';
  else{
-  const L=d.alerts.list.slice().sort((x,y)=>["Extreme","Severe","Moderate","Minor","Unknown"].indexOf(x.sev)-["Extreme","Severe","Moderate","Minor","Unknown"].indexOf(y.sev));
-  if(!L.length)a+='<div class="small">'+(d.alerts.fails>=d.alerts.total?"Alert service unavailable right now. Try Refresh.":"No active NWS alerts at the US waypoints.")+'</div>';
-  L.forEach(x=>{a+='<div class="alert '+esc(x.sev)+'"><b>'+esc(x.event)+'</b> <small>'+esc(x.sev)+(x.exp?" - until "+esc(new Date(x.exp).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})):"")+'</small><div class="small">Near '+esc(x.at.slice(0,4).join(", "))+(x.at.length>4?" +"+(x.at.length-4):"")+'</div><details><summary>Details</summary><div class="small">'+esc(x.headline||"")+'</div><div style="white-space:pre-wrap;font-size:14px">'+esc((x.instr||x.desc||"").slice(0,900))+'</div></details></div>'});
-  if(d.alerts.fails&&d.alerts.fails<d.alerts.total)a+='<div class="small">Alerts failed for '+d.alerts.fails+' point(s).</div>';
-  if(daysBetween(ymd(new Date()),leg.date)>1)a+='<div class="small">Alerts shown are active now and may not apply on this travel date.</div>';
+  const L=al.slice().sort((x,y)=>["Extreme","Severe","Moderate","Minor","Unknown"].indexOf(x.sev)-["Extreme","Severe","Moderate","Minor","Unknown"].indexOf(y.sev));
+  const noUS=leg.pts.every(p=>p.st==="ON");
+  if(!L.length){
+   if(noUS)a+='<div class="small">NWS alerts cover the US only. For Ontario check Environment Canada.</div>';
+   else if(d.alerts.fails)a+='<div class="note warn">Couldn\'t check alerts for '+esc((d.alerts.failed||["some points"]).map(cleanName).join(", "))+'. This is not an all-clear: check weather.gov and the state road page, or try the refresh button.</div>';
+   else a+='<div class="small">'+(leg.date<ymd(new Date())?"No NWS alerts were active for Day "+dayN+".":isToday?"No active NWS alerts for Day "+dayN+".":"No NWS alerts for Day "+dayN+" yet. NWS usually issues them 1 to 3 days ahead.")+'</div>';
+  }
+  L.forEach(x=>{a+='<div class="alert '+esc(x.sev)+'"><b>'+esc(x.event)+'</b> <small>'+esc(x.sev)+(x.end&&!isNaN(Date.parse(x.end))?" - until "+esc(fmtAt(Date.parse(x.end),(x.at[0]||{tz:leg.pts[0].tz}).tz)):"")+'</small><div class="small">Near '+esc(x.at.slice(0,4).map(p=>p.n).join(", "))+(x.at.length>4?" +"+(x.at.length-4):"")+'</div><details><summary>Details</summary><div class="small">'+esc(x.headline||"")+'</div><div style="white-space:pre-wrap;font-size:14px">'+esc((x.instr||x.desc||"").slice(0,900))+'</div></details></div>'});
+  if(L.length&&d.alerts.fails)a+='<div class="note warn">Couldn\'t check alerts for '+esc((d.alerts.failed||["some points"]).map(cleanName).join(", "))+'. The list above may be incomplete.</div>';
  }
  $("#alerts").innerHTML=a;
  // WEATHER
@@ -401,32 +532,33 @@ function renderAll(){
  else{
   let wyWind=false;
   leg.pts.forEach((p,i)=>{
-   const x=d.pts[i],A=an[i],isDest=i===leg.pts.length-1&&!leg.rest||leg.rest;
+   const x=d.pts[i],A=an[i],isDest=i===leg.pts.length-1||leg.rest;
    w+='<div class="wp'+(isDest?" dest":"")+'"><div class="nm"><b>'+(i+1)+'. '+esc(p.n)+(isDest&&!leg.rest?" (tonight)":"")+'</b><span class="src">'+(x.err?"":esc(x.src))+'</span></div>';
-   if(x.err||!A){w+='<div class="txt">'+(x.err?"Forecast unavailable ("+esc(x.err)+"). Try Refresh.":"No forecast data for this date yet.")+'</div>'}
+   if(x.err||!A){w+='<div class="txt">'+(x.err?"Forecast unavailable ("+esc(x.err)+"). Try the refresh button.":"No forecast data for this date yet.")+'</div>'}
    else{
     if(p.st==="WY"&&A.gust>=30)wyWind=true;
-    w+='<div class="tmp">'+Math.round(A.tmin)+" to "+Math.round(A.tmax)+'&deg;F</div><div class="txt">'+esc(A.text)+" - gusts "+(A.gustEst?"~":"")+Math.round(A.gust)+" mph"+(A.snowIn>0?" - snow "+A.snowIn.toFixed(1)+" in":"")+'</div>';
+    w+='<div class="tmp">'+esc(tRange(A.tmin,A.tmax))+'</div><div class="txt">'+esc(A.text)+" - gusts "+esc(mphKm(A.gust,A.gustEst))+(A.snowIn>0?" - snow "+esc(inCm(A.snowIn)):"")+'</div>';
     w+='<div class="row">'+pill(LV[A.ice],A.ice?LBL.ice[A.ice]:"No ice")+pill(LV[A.snow],A.snow?LBL.snow[A.snow]:"No snow")+pill(LV[A.wind],A.wind?LBL.wind[A.wind]:"Wind OK");
     if(isDest&&arr)w+=pill(arr.dark?"bad":arr.near?"warn":"ok",arr.dark?"Dark":arr.near?"Dusk":"Daylight");
     w+='</div>';
+    if(A.preSnow)w+='<div class="small">Snow or freezing rain in the 12 hours before 8 AM: shaded grades may still be icy.</div>';
     if(A.iceWhy)w+='<div class="small">Ice basis: '+esc(A.iceWhy)+'</div>';
-    if(isDest&&A.low!=null)w+='<div class="small"><b>Overnight low '+Math.round(A.low)+'&deg;F</b>'+(A.low<=20?" - too cold to leave the dog in the car":"")+'</div>';
+    if(isDest&&A.low!=null)w+='<div class="small"><b>Overnight low '+esc(tF(A.low))+'</b></div>';
     if(isDest&&arr&&arr.ss!=null)w+='<div class="small">Sunset '+fmtMin(arr.ss)+'</div>';
    }
    const wl=p.st==="ON"?"https://weather.gc.ca/":"https://forecast.weather.gov/MapClick.php?lat="+p.la+"&lon="+p.lo;
-   w+='<div class="small"><a href="'+wl+'" target="_blank" rel="noopener" style="color:var(--info)">'+(p.st==="ON"?"Environment Canada":"NWS forecast page")+'</a></div></div>';
+   w+='<div class="small"><a href="'+wl+'" target="_blank" rel="noopener">'+(p.st==="ON"?"Environment Canada":"NWS forecast page")+'</a></div></div>';
   });
   if(wyWind)w+='<div class="note bad"><b>Wyoming wind.</b> WYDOT closes I-80 to light, high-profile vehicles in high wind, which can include a minivan. Check wyoroad.info before driving.</div>';
-  if(d.pts.some(p=>p.nwsErr))w+='<div class="note warn">The NWS service was busy or returned an error for some points (retried). Open-Meteo filled in. Hit Refresh in a minute for NWS data.</div>';
+  if(d.pts.some(p=>p.nwsErr))w+='<div class="note warn">The NWS service was busy or returned an error for some points (retried). Open-Meteo filled in. Refresh in a minute for NWS data.</div>';
   if(d.pts.some(p=>p.lowConf))w+='<div class="note warn"><b>Low confidence, outlook.</b> This date is beyond the reliable forecast range. Treat flags as a rough hint and check again closer to the day.</div>';
-  w+='<div class="small">Ice rule: temp 34F or below with precip or fog, or 32F or below within 12 hours after rain. Snow: any snow in forecast. Wind: gusts 40 mph or more (NWS gusts marked ~ are estimated from sustained wind).</div>';
+  w+='<div class="small">Ice rule: temp 34°F / 1°C or below with precip or fog, or 32°F / 0°C or below within 12 hours after rain. Snow: any snow in forecast. Wind: gusts 40 mph / 64 km/h or more (gusts marked ~ are estimated from sustained wind).</div>';
  }
  $("#wx").innerHTML=w;
  // CHAINS
  const sts=[...new Set(leg.pts.map(p=>p.st))];
  let c='<h3 class="sec">Chains and traction rules</h3>';
- if(d&&!LOADING){const cv=chainVerdict(leg,an,d.alerts.list);c+='<div class="row">'+pill(LV[cv.level],cv.t)+'</div><div class="small">'+esc(cv.note)+' This is a forecast-based hint: the state page always wins.</div>'}
+ if(d&&!LOADING){const cv=chainVerdict(leg,an,al,(d.alerts&&d.alerts.fails)||0);c+='<div class="row">'+pill(LV[cv.level],cv.t)+'</div><div class="small">'+esc(cv.note)+' This is a forecast-based hint: the state page always wins.</div>'}
  sts.forEach(s=>{const S=STATES[s];if(!S)return;c+='<div class="wp"><b>'+esc(S.n)+'</b><div class="txt">'+esc(S.rule)+'</div></div>'});
  $("#chains").innerHTML=c;
  // LINKS
@@ -434,8 +566,6 @@ function renderAll(){
  sts.forEach(s=>{(STATES[s]?STATES[s].links:[]).forEach(k=>{l+='<a href="'+k[1]+'" target="_blank" rel="noopener">'+esc(k[0])+'<small>'+esc(k[2])+'</small></a>'})});
  l+='<a href="https://forecast.weather.gov/MapClick.php?lat='+dest.la+'&lon='+dest.lo+'" target="_blank" rel="noopener">NWS forecast, '+esc(dest.n)+'<small>tonight\'s stop</small></a></div>';
  $("#links").innerHTML=l;
- // TIPS
- $("#tips").innerHTML='<h3 class="sec">Driving tips</h3><ul class="tips">'+(TIPS[leg.date]||[]).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>';
  drawMap(an);
 }
 
@@ -460,14 +590,14 @@ function drawMap(an){
  leg.pts.forEach((p,i)=>{
   if(i===0||i===leg.pts.length-1)return;
   const A=an&&an[i],lv=A?Math.max(A.ice,A.snow,A.wind):-1;
-  L.circleMarker([p.la,p.lo],{radius:7,color:"#fff",weight:2,fillColor:lv<0?"#8a8f90":lvCol[lv],fillOpacity:1}).bindPopup("<b>"+esc(p.n)+"</b>"+(A?"<br>"+Math.round(A.tmin)+" to "+Math.round(A.tmax)+"F, gusts "+Math.round(A.gust)+" mph<br>"+esc(A.text):"")).addTo(LAYERS);
+  L.circleMarker([p.la,p.lo],{radius:7,color:"#fff",weight:2,fillColor:lv<0?"#8a8f90":lvCol[lv],fillOpacity:1}).bindPopup("<b>"+esc(p.n)+"</b>"+(A?"<br>"+esc(tRange(A.tmin,A.tmax))+", gusts "+esc(mphKm(A.gust,A.gustEst))+"<br>"+esc(A.text):"")).addTo(LAYERS);
  });
  STOPS.forEach((p,i)=>{
   const active=(leg.pts[0]===p||leg.pts[leg.pts.length-1]===p)||(leg.rest&&p.n===leg.pts[0].n);
   const ic=L.divIcon({className:"",html:'<div class="pin'+(active?"":" dim")+'">'+(i+1)+'</div>',iconSize:[28,28],iconAnchor:[14,14]});
   L.marker([p.la,p.lo],{icon:ic,title:p.n}).bindPopup("<b>"+(i+1)+". "+esc(p.n)+"</b>").addTo(LAYERS);
  });
- setTimeout(()=>{try{MAP.invalidateSize();if(bounds)MAP.fitBounds(bounds,{padding:[28,28]});else MAP.setView([leg.pts[0].la,leg.pts[0].lo],9)}catch(e){}},50);
+ setTimeout(()=>{try{MAP.invalidateSize();if(FITTED!==SEL){FITTED=SEL;if(bounds)MAP.fitBounds(bounds,{padding:[28,28]});else MAP.setView([leg.pts[0].la,leg.pts[0].lo],9)}}catch(e){}},50);
 }
 
 /* ---------- LIVE LOCATION ---------- */
@@ -481,12 +611,12 @@ function where(la,lo){
  if(bd<=25)return {txt:"near "+cleanName(best.n),town:best};
  let seg=null,sd=1e9;
  LEGS.forEach(l=>{for(let i=0;i<l.pts.length-1;i++){const A=l.pts[i],B=l.pts[i+1];const d=hav(la,lo,A.la,A.lo)+hav(la,lo,B.la,B.lo)-hav(A.la,A.lo,B.la,B.lo);if(d<sd){sd=d;seg=[A,B]}}});
- return {txt:seg&&sd<60?"en route between "+cleanName(seg[0].n)+" and "+cleanName(seg[1].n):"near "+cleanName(best.n)+" ("+Math.round(bd)+" mi away)",town:best};
+ return {txt:seg&&sd<60?"en route between "+cleanName(seg[0].n)+" and "+cleanName(seg[1].n):"near "+cleanName(best.n)+" ("+miKm(Math.round(bd))+" away)",town:best};
 }
-async function fetchPings(){
- const key="rt1pings";let all=[],err="";
+async function fetchPings(force){
+ const key="rt2pings";let all=[],err="";
  try{
-  for(let pg=1;pg<=10;pg++){
+  for(let pg=1;;pg++){
    const r=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/issues/1/comments?since=2026-11-26T00:00:00Z&per_page=100&page="+pg);
    if(!r.ok)throw new Error(r.status===403||r.status===429?"GitHub rate limit":"HTTP "+r.status);
    const j=await r.json();all=all.concat(j);if(j.length<100)break;
@@ -494,24 +624,24 @@ async function fetchPings(){
   const out=[];
   all.forEach(c=>{try{
    if(!c.user||c.user.login!==OWNER)return;
-   const o=JSON.parse(c.body);const la=+o.lat,lo=+o.lon,t=new Date(o.t).getTime();
+   const o=JSON.parse(c.body);const la=+o.lat,lo=+o.lon,t=new Date(c.created_at).getTime();
    if(!isFinite(la)||!isFinite(lo)||!isFinite(t)||Math.abs(la)>90||Math.abs(lo)>180)return;
    out.push({la,lo,t});
   }catch(e){}});
   out.sort((a,b)=>a.t-b.t);
   lsSet(key,{ts:Date.now(),pings:out});PINGS=out;
  }catch(e){
-  const c=lsGet(key);PINGS=c?c.pings:[];err=(e.message||"error")+(c?" - showing saved location":"");
+  const c=lsGet(key);PINGS=c?c.pings:PINGS;err=(e.message||"error")+(c?" - showing saved location":"");
  }
  PERR=err;
- await loadNow();
- renderLast();drawCar();renderAll();
+ await loadNow(force);
+ renderLast();drawCar();renderAll();updateStatus();
 }
-async function loadNow(){
+async function loadNow(force){
  NOW=null;const p=PINGS[PINGS.length-1];if(!p)return;
  const town=where(p.la,p.lo).town;
  const key="rt1now:"+p.t,c=lsGet(key);
- if(c&&Date.now()-c.ts<30*60*1000){NOW=c;return}
+ if(!force&&c&&Date.now()-c.ts<30*60*1000){NOW=c;return}
  try{
   const pt={la:+p.la.toFixed(3),lo:+p.lo.toFixed(3),st:town.st};
   const ds=new Date(Date.now()+town.tz*36e5).toISOString().slice(0,10);
@@ -523,12 +653,12 @@ async function loadNow(){
   if(h){NOW={ts:Date.now(),temp:Math.round(h.temp),text:h.text,gust:Math.round(h.gust),est:!!h.gustEst};lsSet(key,NOW)}
  }catch(e){NOW=null}
 }
-function ageTxt(ms){const m=Math.max(0,Math.round(ms/6e4));if(m<60)return m+" min ago";const h=Math.floor(m/60);return h<48?h+" h "+(m%60)+" min ago":Math.floor(h/24)+" days ago"}
+function ageTxt(ms){const m=Math.max(0,Math.round(ms/6e4));if(m<1)return "just now";if(m<60)return m+" min ago";const h=Math.floor(m/60);return h<48?h+" h "+(m%60)+" min ago":Math.floor(h/24)+" days ago"}
 function ageCls(ms){return ms>6*36e5?"stale":ms>2*36e5?"old":""}
 function renderLast(){
  const el=$("#lastseen");
  if(!PINGS.length){el.style.display=PERR?"":"none";el.textContent=PERR?"Live location unavailable ("+PERR+")":"";return}
- const p=PINGS[PINGS.length-1],age=Date.now()-p.t,w=where(p.la,p.lo);
+ const p=PINGS[PINGS.length-1],age=Math.max(0,Date.now()-p.t),w=where(p.la,p.lo);
  el.style.display="";el.className="note"+(age>6*36e5?"":age>2*36e5?" warn":"");
  el.textContent="Last seen "+w.txt+". "+(age>6*36e5?"No recent update (last ping ":"Updated ")+ageTxt(age)+(age>6*36e5?")":"")+(PERR?" ["+PERR+"]":"");
 }
@@ -536,7 +666,7 @@ function nowBlock(){
  if(!PINGS.length)return "";
  const p=PINGS[PINGS.length-1],w=where(p.la,p.lo);
  let h='<div class="note" style="margin-top:10px"><b>Where they are now</b><br>'+esc(w.txt.charAt(0).toUpperCase()+w.txt.slice(1))+" - "+esc(ageTxt(Date.now()-p.t));
- h+=NOW?'<br>'+NOW.temp+'&deg;F, '+esc(NOW.text)+', gusts '+(NOW.est?"~":"")+NOW.gust+' mph':'<br><span class="small">Weather there unavailable right now.</span>';
+ h+=NOW?'<br>'+esc(tF(NOW.temp)+", "+NOW.text+", gusts "+mphKm(NOW.gust,NOW.est)):'<br><span class="small">Weather there unavailable right now.</span>';
  return h+'</div>';
 }
 function drawCar(){
@@ -544,19 +674,196 @@ function drawCar(){
  if(CARL)CARL.remove();CARL=L.layerGroup().addTo(MAP);
  if(!PINGS.length)return;
  if(PINGS.length>1)L.polyline(PINGS.map(p=>[p.la,p.lo]),{color:"#1d5fa8",weight:2,opacity:.8}).addTo(CARL);
- const p=PINGS[PINGS.length-1],age=Date.now()-p.t;
+ const p=PINGS[PINGS.length-1],age=Math.max(0,Date.now()-p.t);
  L.marker([p.la,p.lo],{icon:L.divIcon({className:"",html:'<div class="car '+ageCls(age)+'">CAR</div>',iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:1000}).bindPopup("Updated "+esc(ageTxt(age))).addTo(CARL);
+}
+
+/* ---------- JOURNAL ---------- */
+const JREPO="Rawkcy/roadtrip-live",JTOK="rt1jtok",JPATH=/^journal\/day-\d+\/[A-Za-z0-9._-]+\.jpg$/;
+const J={m:{days:{}},tok:"",edit:false,editDay:0,busy:false,msg:null,del:null,blobs:{},lb:null,panel:false,pmsg:""};
+try{J.tok=localStorage.getItem(JTOK)||""}catch(e){}
+function E(tag,a,kids){const e=document.createElement(tag);for(const k in (a||{})){const v=a[k];if(v==null)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.slice(0,2)==="on")e[k]=v;else e.setAttribute(k,v)}(kids||[]).forEach(c=>{if(c)e.append(c)});return e}
+function jclean(m){
+ const out={days:{}};if(!m||typeof m!=="object"||!m.days||typeof m.days!=="object")return out;
+ Object.keys(m.days).forEach(k=>{if(!/^\d{1,2}$/.test(k))return;const d=m.days[k]||{};
+  out.days[k]={text:typeof d.text==="string"?d.text.slice(0,4000):"",updated:typeof d.updated==="string"?d.updated:"",
+   photos:(Array.isArray(d.photos)?d.photos:[]).filter(p=>p&&typeof p.path==="string"&&JPATH.test(p.path)).map(p=>({path:p.path,w:Math.max(0,+p.w|0),h:Math.max(0,+p.h|0),caption:typeof p.caption==="string"?p.caption.slice(0,300):""}))}});
+ return out;
+}
+function jmerge(m){Object.keys(m.days).forEach(k=>{const a=J.m.days[k],b=m.days[k];if(!a||(b.updated||"")>=(a.updated||""))J.m.days[k]=b})}
+async function loadManifest(){
+ try{const r=await fetch("journal/index.json?t="+Date.now(),{cache:"no-store"});if(r.ok)jmerge(jclean(await r.json()))}catch(e){}
+ if(!J.busy)renderJournal();
+}
+function setMsg(kind,text){J.msg=text?{kind,text}:null;renderJournal(true)}
+function jday(m,k){const key=String(k);if(!m.days[key])m.days[key]={text:"",updated:"",photos:[]};return m.days[key]}
+function b64enc(s){const b=new TextEncoder().encode(s);let o="";b.forEach(c=>o+=String.fromCharCode(c));return btoa(o)}
+function b64dec(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)}
+function gh(method,path,body){
+ const h={Authorization:"Bearer "+J.tok,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};if(body)h["Content-Type"]="application/json";
+ return fetch("https://api.github.com/repos/"+JREPO+"/contents/"+path.split("/").map(encodeURIComponent).join("/"),{method,headers:h,body:body?JSON.stringify(body):undefined,cache:"no-store"});
+}
+function ghErr(r){return new Error(r.status===401?"GitHub rejected the token. Sign out and sign in again.":r.status===403?"The token lacks permission, or GitHub is rate limiting.":r.status===404?"The token cannot see this repo.":"GitHub error "+r.status)}
+async function jUpdate(fn){
+ for(let a=0;a<2;a++){
+  const g=await gh("GET","journal/index.json");let m={days:{}},sha;
+  if(g.status===200){const j=await g.json();sha=j.sha;try{m=jclean(JSON.parse(b64dec(j.content)))}catch(e){throw new Error("journal/index.json is not valid JSON")}}
+  else if(g.status!==404)throw ghErr(g);
+  fn(m);
+  const body={message:"Update journal",content:b64enc(JSON.stringify(m,null,1)+"\n")};if(sha)body.sha=sha;
+  const p=await gh("PUT","journal/index.json",body);
+  if((p.status===409||p.status===422)&&a===0)continue;
+  if(!p.ok)throw ghErr(p);
+  jmerge(m);return;
+ }
+ throw new Error("The journal changed at the same time. Try again.");
+}
+async function jReencode(f){
+ let bmp;
+ try{bmp=await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){
+  bmp=await new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("could not read this image (HEIC may not be supported in this browser)"))};im.src=u});
+ }
+ const W=bmp.width||bmp.naturalWidth,H=bmp.height||bmp.naturalHeight;if(!W||!H)throw new Error("could not read this image");
+ const s=Math.min(1,1600/Math.max(W,H)),w=Math.round(W*s),h=Math.round(H*s);
+ const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(bmp,0,0,w,h);
+ if(bmp.close)bmp.close();
+ const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.82));if(!blob)throw new Error("could not encode the image");
+ const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.onerror=()=>rej(new Error("could not read the image"));fr.readAsDataURL(blob)});
+ return {blob,b64,w,h};
+}
+const JNOTE="Friends will see this in about 1 to 2 minutes.";
+async function jAddPhotos(files){
+ files=[...files];if(!files.length||J.busy)return;
+ const day=SEL+1,n=files.length,done=[],errs=[];J.busy=true;
+ for(let i=0;i<n;i++){
+  const f=files[i];
+  if(!(/^image\//.test(f.type)||/\.(heic|heif)$/i.test(f.name))){errs.push("Skipped "+f.name+": not an image.");continue}
+  try{
+   setMsg("info","Photo "+(i+1)+" of "+n+": preparing...");
+   const im=await jReencode(f);
+   setMsg("info","Photo "+(i+1)+" of "+n+": uploading...");
+   const path="journal/day-"+day+"/"+Date.now()+"-"+i+".jpg";
+   const r=await gh("PUT",path,{message:"Journal photo, day "+day,content:im.b64});
+   if(!r.ok)throw ghErr(r);
+   J.blobs[path]=URL.createObjectURL(im.blob);done.push({path,w:im.w,h:im.h,caption:""});
+  }catch(e){errs.push("Photo "+(i+1)+": "+(e.message||"failed"))}
+ }
+ let ok=done.length>0;
+ if(ok){try{setMsg("info","Saving the journal list...");await jUpdate(m=>{const d=jday(m,day);done.forEach(p=>d.photos.push(p));d.updated=new Date().toISOString()})}catch(e){ok=false;errs.push("Photos uploaded but the journal list was not updated: "+(e.message||"failed"))}}
+ J.busy=false;
+ J.msg={kind:errs.length?"bad":"ok",text:(ok?done.length+" photo"+(done.length>1?"s":"")+" added. "+JNOTE+(errs.length?" ":""):"")+errs.join(" ")};
+ renderJournal(true);
+}
+async function jSaveText(txt){
+ const day=SEL+1;J.busy=true;setMsg("info","Saving...");
+ try{await jUpdate(m=>{const d=jday(m,day);d.text=txt.slice(0,4000);d.updated=new Date().toISOString()});J.edit=false;J.draft=null;J.msg={kind:"ok",text:"Saved. "+JNOTE}}
+ catch(e){J.draft=txt;J.msg={kind:"bad",text:(e.message||"Could not save.")+" Your text is kept: press Save to try again."}}
+ J.busy=false;renderJournal(true);
+}
+async function jDelPhoto(path){
+ const day=SEL+1;J.busy=true;J.del=null;setMsg("info","Removing photo...");
+ try{
+  const g=await gh("GET",path);
+  if(g.ok){const j=await g.json();const d=await gh("DELETE",path,{message:"Remove journal photo",sha:j.sha});if(!d.ok&&d.status!==404)throw ghErr(d)}
+  else if(g.status!==404)throw ghErr(g);
+  await jUpdate(m=>{const d=jday(m,day);d.photos=d.photos.filter(p=>p.path!==path);d.updated=new Date().toISOString()});
+  const d0=J.m.days[String(day)];if(d0)d0.photos=d0.photos.filter(p=>p.path!==path);
+  J.msg={kind:"ok",text:"Photo removed. "+JNOTE};
+ }catch(e){J.msg={kind:"bad",text:e.message||"Could not remove the photo."}}
+ J.busy=false;renderJournal(true);
+}
+function renderJournal(force){
+ const root=$("#journal");if(!root)return;
+ const day=SEL+1,k=String(day);
+ if(J.edit&&J.editDay!==day)J.edit=false;
+ if(J.edit&&!force)return;
+ const d=J.m.days[k]||{text:"",updated:"",photos:[]},signed=!!J.tok;
+ root.textContent="";
+ if(!d.text&&!d.photos.length&&!signed)return;
+ const card=E("div",{class:"card"});
+ card.append(E("h3",{class:"sec",style:"margin-top:0",text:"Journal, Day "+day}));
+ if(J.edit){
+  const ta=E("textarea",{"aria-label":"Journal entry for Day "+day,maxlength:"4000"});ta.value=J.draft!=null?J.draft:d.text;
+  card.append(ta,E("div",{class:"row",style:"margin-top:8px"},[
+   E("button",{class:"jbtn fill",text:"Save",onclick:()=>jSaveText(ta.value.trim())}),
+   E("button",{class:"jbtn",text:"Cancel",onclick:()=>{J.edit=false;J.draft=null;renderJournal(true)}})]));
+  if(J.busy)card.querySelectorAll("button").forEach(b=>b.disabled=true);
+ }else d.text.split(/\n{2,}/).forEach(p=>{if(p.trim())card.append(E("p",{class:"jtext",text:p.trim()}))});
+ if(d.photos.length){
+  const g=E("div",{class:"jgrid"});
+  d.photos.forEach((p,i)=>{
+   const cell=E("div",{class:"jcell"});
+   const img=E("img",{src:J.blobs[p.path]||p.path,loading:"lazy",decoding:"async",alt:p.caption||("Photo "+(i+1)+" from Day "+day)});
+   if(p.w&&p.h){img.width=p.w;img.height=p.h}
+   cell.append(E("button",{class:"jph","aria-label":"Open photo "+(i+1)+" of "+d.photos.length,onclick:()=>openLB(k,i)},[img]));
+   if(signed&&!J.edit){
+    if(J.del===p.path)cell.append(E("div",{class:"jconf"},[E("span",{text:"Delete this photo for everyone?"}),
+     E("button",{class:"jbtn fill",text:"Delete",disabled:J.busy?"":null,onclick:()=>jDelPhoto(p.path)}),
+     E("button",{class:"jbtn",text:"Keep",onclick:()=>{J.del=null;renderJournal(true)}})]));
+    else cell.append(E("button",{class:"jbtn",text:"Remove",disabled:J.busy?"":null,onclick:()=>{J.del=p.path;renderJournal(true)}}));
+   }
+   g.append(cell);
+  });
+  card.append(g);
+ }
+ if(d.updated&&!isNaN(Date.parse(d.updated)))card.append(E("div",{class:"small",text:"Posted "+new Date(d.updated).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}));
+ if(signed&&!J.edit){
+  const fi=E("input",{type:"file",accept:"image/*",multiple:"",hidden:"","aria-label":"Choose photos"});
+  fi.onchange=()=>{const fs=fi.files;jAddPhotos(fs);fi.value=""};
+  const row=E("div",{class:"row",style:"margin-top:10px"},[fi,
+   E("button",{class:"jbtn fill",text:"Add photos",disabled:J.busy?"":null,onclick:()=>fi.click()}),
+   E("button",{class:"jbtn",text:d.text?"Edit journal entry":"Write journal entry",disabled:J.busy?"":null,onclick:()=>{J.edit=true;J.editDay=day;J.draft=null;J.msg=null;renderJournal(true)}})]);
+  card.append(row);
+ }
+ if(signed&&J.msg)card.append(E("div",{class:"note"+(J.msg.kind==="bad"?" bad":J.msg.kind==="ok"?"":" warn"),role:"status",text:J.msg.text}));
+ root.append(card);
+}
+function renderAdmin(){
+ const a=$("#jadmin");if(!a)return;a.textContent="";
+ if(J.tok){a.append(E("span",{class:"small",text:"Journal editing is on in this browser. "}),E("button",{class:"linkbtn",text:"Journal sign out",onclick:()=>{try{localStorage.removeItem(JTOK)}catch(e){}J.tok="";J.edit=false;J.msg=null;J.panel=false;renderAdmin();renderJournal(true)}}));return}
+ a.append(E("button",{class:"linkbtn",text:"Journal sign in",onclick:()=>{J.panel=!J.panel;J.pmsg="";renderAdmin()}}));
+ if(J.panel){
+  const inp=E("input",{type:"password",autocomplete:"off",autocapitalize:"off",spellcheck:"false","aria-label":"GitHub token for the journal"});
+  const save=()=>{const v=inp.value.trim();inp.value="";if(!/^[A-Za-z0-9_\-]{20,}$/.test(v)){J.pmsg="That does not look like a GitHub token.";renderAdmin();return}
+   try{localStorage.setItem(JTOK,v)}catch(e){J.pmsg="This browser would not save it.";renderAdmin();return}
+   J.tok=v;J.panel=false;J.pmsg="";renderAdmin();renderJournal(true)};
+  a.append(E("div",{class:"note",style:"margin-top:6px"},[E("div",{class:"small",style:"color:var(--ink);margin-bottom:6px",text:"Paste your GitHub token once. It is kept only in this browser and sent only to api.github.com."}),inp,
+   E("div",{class:"row",style:"margin-top:8px"},[E("button",{class:"jbtn fill",text:"Save token",onclick:save}),E("button",{class:"jbtn",text:"Cancel",onclick:()=>{J.panel=false;renderAdmin()}})]),
+   J.pmsg?E("div",{class:"small",style:"color:var(--ink);margin-top:6px",role:"status",text:J.pmsg}):null]));
+ }
+}
+function lbShow(){
+ const ph=(J.m.days[J.lb.k]||{}).photos||[],p=ph[J.lb.i],img=$("#lb img");if(!p)return;
+ img.src=J.blobs[p.path]||p.path;img.alt=p.caption||("Photo "+(J.lb.i+1));
+ $("#lb .lbc").textContent=(J.lb.i+1)+" of "+ph.length+(p.caption?" - "+p.caption:"");
+}
+function lbGo(dx){const n=((J.m.days[J.lb.k]||{}).photos||[]).length;if(n<2)return;J.lb.i=(J.lb.i+dx+n)%n;lbShow()}
+function lbKey(e){if(e.key==="Escape")closeLB();else if(e.key==="ArrowLeft")lbGo(-1);else if(e.key==="ArrowRight")lbGo(1)}
+function closeLB(){const o=$("#lb");if(o)o.remove();document.removeEventListener("keydown",lbKey);const p=J.lb&&J.lb.prev;J.lb=null;document.body.style.overflow="";if(p&&p.focus)try{p.focus()}catch(e){}}
+function openLB(k,i){
+ if(!((J.m.days[k]||{}).photos||[]).length)return;
+ J.lb={k,i,prev:document.activeElement};
+ let sx=null;
+ const o=E("div",{id:"lb",role:"dialog","aria-modal":"true","aria-label":"Photo viewer"},[
+  E("img",{alt:""}),E("div",{class:"lbc"}),
+  E("div",{class:"lbrow"},[E("button",{text:"Back",onclick:()=>lbGo(-1)}),E("button",{id:"lbx",text:"Close",onclick:closeLB}),E("button",{text:"Next",onclick:()=>lbGo(1)})])]);
+ o.addEventListener("click",e=>{if(e.target===o)closeLB()});
+ o.addEventListener("touchstart",e=>{sx=e.changedTouches[0].clientX},{passive:true});
+ o.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40)lbGo(dx<0?1:-1)},{passive:true});
+ document.body.append(o);document.body.style.overflow="hidden";document.addEventListener("keydown",lbKey);
+ lbShow();$("#lbx").focus();
 }
 
 /* ---------- MAIN ---------- */
 async function go(force){
- LOADING=true;DATA=null;renderAll();
+ LOADING=true;DATA=null;renderAll();renderJournal();
  const my=SEL;
  try{
   const d=await loadLeg(SEL,force);
-  if(my!==SEL)return;
+  if(my!==SEL||(d.date&&d.date!==LEGS[SEL].date))return;
   DATA=d;
  }catch(e){
+  if(my!==SEL)return;
   DATA={ts:Date.now(),pts:LEGS[SEL].pts.map(()=>({err:e.message||"network error"})),alerts:{list:[],fails:1,total:1}};
  }
  LOADING=false;renderAll();
@@ -564,8 +871,10 @@ async function go(force){
 initMap();
 SEL=todayIdx();
 go(false);
+renderAdmin();loadManifest();
 fetchPings();
-setInterval(()=>{fetchPings();if(!LOADING)loadLeg(SEL,false).then(d=>{DATA=d;renderAll()}).catch(()=>{})},10*60*1000);
+setInterval(()=>{fetchPings();loadManifest();if(!LOADING){const my=SEL;loadLeg(my,false).then(d=>{if(my!==SEL||LOADING||d.date!==LEGS[SEL].date)return;const bad=d.pts.some(x=>x&&x.err)||(d.alerts&&d.alerts.fails>0);if(bad&&DATA&&DATA.date===d.date)return;DATA=d;renderAll()}).catch(()=>{if(my!==SEL)return})}},10*60*1000);
+setInterval(()=>{updateStatus();renderLast()},60*1000);
 </script>
 </body>
 </html>
