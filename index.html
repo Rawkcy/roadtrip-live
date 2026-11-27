@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="sand">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -34,6 +34,15 @@ header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px s
 .hin{max-width:640px;margin:0 auto;padding:0 14px}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
 .dcount{font-weight:800;font-size:15px;color:var(--ink)}
+.trail{position:relative;height:40px;margin:2px 22px 0}
+.trail .ln{position:absolute;left:0;right:0;top:31px;border-top:3px dashed var(--line)}
+.trail .dt{position:absolute;top:28px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--card);border:2px solid var(--route)}
+.trail .dt.done{background:var(--route)}
+.trail .dt.rest{width:13px;height:13px;margin-left:-6.5px;top:26px;background:var(--okbg);border-color:var(--ok)}
+.trail .van{position:absolute;top:0;width:46px;margin-left:-23px;transition:left .7s cubic-bezier(.5,1.6,.5,1)}
+.trail .van svg{display:block;width:46px;height:auto;animation:bob 1.2s ease-in-out infinite}
+.trail .zz{position:absolute;right:-12px;top:-6px;font:600 12px Fredoka,system-ui;color:var(--ok)}
+@keyframes bob{50%{transform:translateY(-1.5px)}}
 h1{font-size:21px;line-height:1.15}
 .sub{color:var(--mute);font-size:14px;margin-top:14px}
 .strip{margin:10px 0 14px}
@@ -48,7 +57,12 @@ h1{font-size:21px;line-height:1.15}
 .chip b{display:block;font-size:17px}
 .chip.sel{border-color:var(--accent);background:var(--accent);color:var(--onacc)}
 .chip.today:not(.sel){border-color:var(--accent)}
-.card{position:relative;overflow:hidden;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px 16px 16px;margin:0 0 14px;transition:background-color .6s,border-color .6s}
+.chip.rest{border-style:dashed;min-width:96px}
+.chip .rl{display:block;font:600 18px/1.05 Fredoka,system-ui,sans-serif;letter-spacing:.3px}
+.chip.rest b{font-size:12.5px;font-family:Nunito,system-ui;font-weight:800}
+.restban{margin:12px 0 4px;padding:12px 14px;border-radius:18px;background:var(--okbg);color:var(--ok);font:600 30px/1.1 Fredoka,system-ui,sans-serif;text-align:center}
+.restban small{display:block;font:700 15px/1.3 Nunito,system-ui;margin-top:4px;color:var(--ink)}
+.card{position:relative;overflow:hidden;background:var(--card);background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid var(--line);border-radius:24px;padding:20px 16px 16px;margin:0 0 16px;box-shadow:0 10px 24px -16px rgba(60,40,20,.45);transition:background-color .6s,border-color .6s}
 .card::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:repeating-linear-gradient(135deg,#c8372d 0 14px,transparent 14px 20px,#2d5fa8 20px 34px,transparent 34px 40px)}
 .dayhead{display:flex;gap:12px;align-items:center}
 .stamp{flex:0 0 auto;width:62px;padding:6px 0 7px;text-align:center;border:2.5px dashed var(--accent);border-radius:8px;background:var(--bg);color:var(--ink);line-height:1;transform:rotate(-3deg);transition:background-color .6s}
@@ -63,14 +77,27 @@ h1{font-size:21px;line-height:1.15}
 .tipbox b{font-family:Fredoka,sans-serif;font-weight:600}
 ul.tips{margin:4px 0 2px;padding-left:20px}
 ul.tips li{margin:5px 0;font-size:15.5px}
+ul.pri{list-style:none;margin:6px 0 0;padding:0}
+ul.pri li{position:relative;padding:9px 12px 9px 34px;margin:0 0 8px;border-radius:16px;background:var(--bg);font-size:15.5px;overflow-wrap:anywhere}
+ul.pri li::before{content:"";position:absolute;left:13px;top:16px;width:11px;height:11px;border-radius:50%;background:var(--mute)}
+ul.pri li.bad{background:var(--badbg)}ul.pri li.bad::before{background:var(--bad)}
+ul.pri li.warn{background:var(--warnbg)}ul.pri li.warn::before{background:var(--warn)}
+ul.pri li.ok::before,ul.pri li.rest::before{background:var(--ok)}
+ul.pri li.rest{background:var(--okbg)}
+ul.pri li.info::before{background:var(--info)}
+ul.pri li.tip{background:transparent;padding-top:4px;padding-bottom:4px;margin-bottom:2px}
+ul.pri li.tip::before{top:11px;width:8px;height:8px;left:15px}
+ul.pri details summary{min-height:32px;padding:4px 0 0;font-size:14px}
+ul.pri .full{white-space:pre-wrap;font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-.pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:999px;font:700 14px/1.1 Nunito,system-ui;border:1.5px solid transparent;max-width:100%}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 12px;border-radius:16px;font:700 14px/1.25 Nunito,system-ui;border:1.5px solid transparent;max-width:100%;min-width:0}
+.pill>span{min-width:0;overflow-wrap:anywhere}
 .pill.ok{background:var(--okbg);color:var(--ok)}
 .pill.warn{background:var(--warnbg);color:var(--warn)}
 .pill.bad{background:var(--badbg);color:var(--bad)}
 .pill.info{background:var(--infobg);color:var(--info)}
 .pill.na{background:transparent;color:var(--mute);border-color:var(--line)}
-.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.pill::before{content:"";flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:currentColor}
 .btn{min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--accent);background:transparent;color:var(--ink);font:600 16px Fredoka,system-ui;cursor:pointer}
 .btn.fill{background:var(--accent);color:var(--onacc)}
 .btn:disabled{opacity:.55}
@@ -85,7 +112,7 @@ select{min-height:44px;font:inherit;font-size:16px;border-radius:12px;border:2px
 .alert.Extreme small,.alert.Severe small,.alert.Moderate small,.alert.Extreme .small,.alert.Severe .small,.alert.Moderate .small{color:var(--ink)}
 details summary{cursor:pointer;min-height:36px;padding:6px 0;font-weight:700}
 details.calc{border:2px dashed var(--line);border-radius:14px;padding:0 12px;margin:8px 0}
-.wp{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;margin:8px 0;transition:background-color .6s}
+.wp{background:var(--card);background:color-mix(in srgb,var(--card) 92%,transparent);border:1.5px solid var(--line);border-radius:18px;padding:12px;margin:8px 0;transition:background-color .6s}
 .wp .nm{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .wp .nm b{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px}
 .wp .src{font-size:12px;color:var(--mute);text-align:right}
@@ -98,7 +125,7 @@ details.calc{border:2px dashed var(--line);border-radius:14px;padding:0 12px;mar
 .status{font-size:14px;color:var(--ink);margin:3px 0}
 .status b{color:var(--ink)}
 .links{display:grid;grid-template-columns:1fr;gap:8px}
-.links a{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 14px;border:2px solid var(--line);background:var(--card);border-radius:16px;color:var(--info);text-decoration:none;font-weight:700}
+.links a{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 14px;border:1.5px solid var(--line);background:var(--card);background:color-mix(in srgb,var(--card) 92%,transparent);border-radius:16px;color:var(--info);text-decoration:none;font-weight:700}
 .links a small{margin-left:auto;color:var(--mute);font-weight:400;text-align:right}
 .wp a{color:var(--info)}
 .pin{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--onacc);font:700 13px/24px system-ui;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
@@ -107,12 +134,27 @@ details.calc{border:2px dashed var(--line);border-radius:14px;padding:0 12px;mar
 .car.old{background:#8a5a00}.car.stale{background:#6a7274}
 .spin{color:var(--mute);padding:10px 0}
 footer{color:var(--mute);font-size:13px;margin-top:24px}
-#snow{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s ease;z-index:0;
- background-image:radial-gradient(2.5px 2.5px at 20px 30px,var(--flake),transparent),radial-gradient(2px 2px at 90px 120px,var(--flake),transparent),radial-gradient(3px 3px at 160px 60px,var(--flake),transparent),radial-gradient(2px 2px at 60px 180px,var(--flake),transparent);
- background-size:200px 200px,230px 230px,260px 260px,170px 170px;animation:fall 14s linear infinite}
-html[data-theme="snow"] #snow{opacity:1}
-@keyframes fall{to{background-position:0 200px,0 230px,0 260px,0 170px}}
-@media (prefers-reduced-motion:reduce){#snow{animation:none}body,.card,.chip,.scene *{transition:none}}
+#wxfx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden;transition:background-color .8s ease}
+html[data-wx~="rain"] body{background-image:linear-gradient(rgba(60,85,120,.22),rgba(60,85,120,.22))}
+html[data-wx~="snow"] body{background-image:linear-gradient(rgba(225,238,252,.55),rgba(225,238,252,.55))}
+@media (prefers-color-scheme:dark){html[data-wx~="snow"] body{background-image:linear-gradient(rgba(150,180,215,.12),rgba(150,180,215,.12))}}
+#wxfx i{opacity:.7}
+#wxfx .frost{opacity:1}
+#wxfx i{position:absolute;display:block;top:-24px}
+#wxfx .drop{width:2px;height:22px;border-radius:2px;background:linear-gradient(to bottom,transparent,var(--rainc));animation:rainfall linear infinite}
+#wxfx .flake{border-radius:50%;background:var(--flakec);box-shadow:0 0 0 1px rgba(120,150,190,.45),0 1px 3px rgba(60,90,130,.35);animation:snowfall linear infinite}
+#wxfx .gust{height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--windc),transparent);left:-40vw;animation:gust linear infinite}
+#wxfx .frost{position:fixed;inset:0;top:0;border-radius:0;box-shadow:inset 0 0 50px 10px var(--frostc);animation:shimmer 5s ease-in-out infinite}
+:root{--rainc:rgba(60,95,140,.55);--flakec:rgba(255,255,255,.95);--windc:rgba(90,110,130,.45);--frostc:rgba(190,225,250,.6)}
+@media (prefers-color-scheme:dark){:root{--rainc:rgba(160,200,240,.55);--flakec:rgba(255,255,255,.85);--windc:rgba(200,215,230,.35);--frostc:rgba(120,170,210,.55)}}
+@keyframes rainfall{to{transform:translate(-14vh,112vh) rotate(8deg)}}
+@keyframes snowfall{50%{transform:translate(22px,55vh)}to{transform:translate(-8px,112vh)}}
+@keyframes gust{to{transform:translateX(180vw)}}
+@keyframes shimmer{50%{opacity:.55}}
+.scene .cloud{opacity:0;transition:opacity .6s ease}
+html[data-wx~="rain"] .scene .cloud,html[data-wx~="snow"] .scene .cloud{opacity:1}
+html[data-wx~="rain"] .scene .sunc,html[data-wx~="snow"] .scene .sunc{opacity:.25}
+@media (prefers-reduced-motion:reduce){#wxfx i,.trail .van svg{animation:none!important}.trail .van{transition:none}body,.card,.chip,.scene *{transition:none}}
 @media (prefers-color-scheme:light){.leaflet-tile{filter:none}}
 .jtext{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
 .jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:8px 0}
@@ -134,31 +176,31 @@ html[data-theme="snow"] #snow{opacity:1}
 </style>
 </head>
 <body>
-<div id="snow" aria-hidden="true"></div>
+<div id="wxfx" aria-hidden="true"></div>
 <header>
  <div class="hin">
   <h1>SF to Toronto Road Atlas</h1>
   <div class="hrow"><span class="dcount" id="daycount"></span><button class="jump" id="jump" hidden>Jump to today</button></div>
+  <div class="trail" id="trail" aria-hidden="true"></div>
   <nav class="days" id="days" aria-label="Pick a day"></nav>
  </div>
 </header>
 <div class="wrap">
 <div class="sub">Live weather, alerts and road links for a 2WD minivan on M+S tires, no chains.</div>
-<svg class="scene" viewBox="0 0 400 80" role="img" aria-label="Illustrated hills and road"><rect width="400" height="80" rx="0" fill="none"/><circle cx="318" cy="30" r="15" style="fill:var(--sun)"/><path d="M0 62 Q50 28 110 54 T230 46 T400 52 V80 H0Z" style="fill:var(--hill1)"/><path d="M0 70 Q70 44 150 64 T290 60 T400 66 V80 H0Z" style="fill:var(--hill2)"/><path d="M-5 76 Q100 62 200 72 T405 70" fill="none" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round" style="stroke:var(--roadc)"/></svg>
-<section class="strip" id="status">
-<div id="lastseen" class="note" style="display:none"></div>
-<div class="wp"><div class="status" id="stWx"></div><div class="status" id="stLoc"></div>
-<div class="row"><button class="btn fill" id="rf">Refresh weather and location now</button></div><div class="small">Re-fetches this day's forecast and alerts and the latest location ping, ignoring saved copies.</div></div>
-</section>
+<svg class="scene" viewBox="0 0 400 80" role="img" aria-label="Illustrated hills and road"><rect width="400" height="80" rx="0" fill="none"/><circle class="sunc" cx="318" cy="30" r="15" style="fill:var(--sun)"/><g class="cloud" style="fill:var(--card)"><ellipse cx="300" cy="28" rx="26" ry="10"/><ellipse cx="290" cy="22" rx="13" ry="10"/><ellipse cx="308" cy="19" rx="14" ry="12"/><ellipse cx="90" cy="20" rx="20" ry="8"/><ellipse cx="98" cy="14" rx="11" ry="9"/></g><path d="M0 62 Q50 28 110 54 T230 46 T400 52 V80 H0Z" style="fill:var(--hill1)"/><path d="M0 70 Q70 44 150 64 T290 60 T400 66 V80 H0Z" style="fill:var(--hill2)"/><path d="M-5 76 Q100 62 200 72 T405 70" fill="none" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round" style="stroke:var(--roadc)"/></svg>
+
 <section id="card"></section>
 <section id="nowcard"></section>
-<section id="tips"></section>
+<section id="pri"></section>
 <section id="journal"></section>
 <div id="map" role="img" aria-label="Route map"></div>
-<section id="alerts"></section>
 <section id="wx"></section>
 <section id="chains"></section>
 <section id="links"></section>
+<section class="strip" id="status"><h3 class="sec">Freshness</h3>
+<div class="wp"><div class="status" id="stWx"></div><div class="status" id="stLoc"></div>
+<div class="row"><button class="btn fill" id="rf">Refresh weather and location now</button></div><div class="small">Re-fetches this day's forecast and alerts and the latest location ping, ignoring saved copies.</div></div>
+</section>
 <section class="card" id="playlist" style="padding-top:20px"><h3 style="font-size:19px">Road trip playlist</h3><div class="small" style="margin:2px 0 10px">Made for us by our friends</div><iframe title="Road trip playlist" style="border-radius:12px;border:0;width:100%;display:block" src="https://open.spotify.com/embed/playlist/5eNXsOG83mOkcU5B3yiGV1?utm_source=generator" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="small" style="margin-top:8px"><a href="https://open.spotify.com/playlist/5eNXsOG83mOkcU5B3yiGV1" target="_blank" rel="noopener" style="color:var(--info);font-weight:700">Open the playlist in Spotify</a></div></section>
 <footer>Forecasts come from the National Weather Service and Open-Meteo and are advisory only. Always confirm road status and chain or traction requirements on the official state page before driving. Forecasts more than about 6 days out are low confidence.</footer>
 <div id="jadmin" class="small"></div>
@@ -354,9 +396,10 @@ function analyze(hours,date,lowConf,endH){
  const snowHrs=win.filter(h=>h.snowy||h.snowIn>0).length;
  let snow=0;if(snowHrs>0)snow=(snowIn>=2||snowHrs>=6)?2:1;
  const wind=gust>=40?2:gust>=30?1:0;
+ const rainHrs=win.filter(h=>!h.snowy&&(h.rainy||h.precipIn>0.004)).length;
  const worst=win.find(h=>h.snowy||h.frz)||win.find(h=>h.rainy)||win[Math.floor(win.length/2)];
  const low=night.length?Math.min(...night.map(h=>h.temp)):null;
- return {tmin:Math.min(...temps),tmax:Math.max(...temps),gust,gustEst:win.some(h=>h.gustEst),snowIn,snowHrs,ice,iceWhy,snow,wind,preSnow,text:worst.text,low,lowConf};
+ return {tmin:Math.min(...temps),tmax:Math.max(...temps),gust,gustEst:win.some(h=>h.gustEst),snowIn,snowHrs,ice,iceWhy,snow,wind,preSnow,rainHrs,text:worst.text,low,lowConf};
 }
 async function fetchPoint(p,date,daysAhead){
  const lowConf=daysAhead>6;
@@ -401,7 +444,7 @@ async function loadLeg(i,force){
 /* ---------- ASSESSMENT ---------- */
 const LV=["ok","warn","bad"];
 const LBL={ice:["Ice clear","Ice risk","Ice likely"],snow:["No snow","Snow possible","Snow expected"],wind:["Wind calm","Gusty","High wind"]};
-function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>'}
+function pill(cls,txt){return '<span class="pill '+cls+'"><span>'+esc(txt)+'</span></span>'}
 function depTime(leg){const v=lsGet("rt1dep:"+leg.date);return v!=null?v:(leg.dep||8)}
 function arrival(leg){
  if(leg.rest)return null;
@@ -458,12 +501,14 @@ function renderDays(){
  const t=todayIdx();
  $("#days").innerHTML=LEGS.map((l,i)=>{
   const d=fmtDate(l.date).split(", ");
+  if(l.rest)return '<button class="chip rest'+(i===SEL?" sel":"")+(i===t?" today":"")+'" data-i="'+i+'" aria-label="Day '+(i+1)+', '+esc(d[1])+', rest day"><span class="rl">Rest day!</span><b>Day '+(i+1)+' \u00b7 '+esc(d[1])+'</b></button>';
   return '<button class="chip'+(i===SEL?" sel":"")+(i===t?" today":"")+'" data-i="'+i+'" aria-label="Day '+(i+1)+', '+esc(d[1])+'"><b>Day '+(i+1)+'</b>'+esc(d[1])+'</button>';
  }).join("");
  $("#days").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{SEL=+b.dataset.i;go(false)});
  const s=$("#days .sel");if(s&&s.scrollIntoView)s.scrollIntoView({inline:"center",block:"nearest"});
  $("#jump").hidden=(SEL===t);
  $("#daycount").textContent="Day "+(SEL+1)+" of "+LEGS.length+" \u00b7 "+fmtDate(LEGS[SEL].date);
+ renderTrail();
 }
 function flagPill(an,k,nm){const w=worst(an,k);return (w===0&&an.some(a=>!a))?pill("warn",nm+": no data"):pill(LV[w],LBL[k][w])}
 function tzAbbr(tz){return {"-8":"PST","-7":"MST","-6":"CST","-5":"EST"}[tz]||("UTC"+tz)}
@@ -494,6 +539,73 @@ function updateStatus(){
  const p=PINGS[PINGS.length-1];
  l.textContent=p?"Location: last ping "+ageTxt(Date.now()-p.t)+", checks every 10 min":"Location: no pings yet, checks every 10 min"+(PERR?" ("+PERR+")":"");
 }
+const VAN='<svg viewBox="0 0 60 34"><rect x="3" y="8" width="52" height="18" rx="8" fill="#e8574a"/><path d="M38 8h9a8 8 0 0 1 8 8v2H38z" fill="#c9443a"/><rect x="8" y="11" width="11" height="8" rx="2.5" fill="#cfe6f5"/><rect x="22" y="11" width="12" height="8" rx="2.5" fill="#cfe6f5"/><rect x="39" y="11" width="11" height="7" rx="2.5" fill="#cfe6f5"/><g><ellipse cx="13.5" cy="11.5" rx="5" ry="4.6" fill="#b5793f"/><ellipse cx="9.5" cy="12.5" rx="2" ry="3.6" fill="#7a4a22" transform="rotate(18 9.5 12.5)"/><ellipse cx="17.5" cy="12.5" rx="2" ry="3.6" fill="#7a4a22" transform="rotate(-18 17.5 12.5)"/><circle cx="12" cy="11" r=".9" fill="#222"/><circle cx="15" cy="11" r=".9" fill="#222"/><ellipse cx="13.5" cy="13.7" rx="1.4" ry="1" fill="#222"/><path d="M13.5 15q0 2 1.4 2" stroke="#e86a7a" stroke-width="1.2" fill="none" stroke-linecap="round"/></g><rect x="3" y="20" width="52" height="3" fill="#fff" opacity=".55"/><circle cx="15" cy="27" r="5" fill="#2b2b2b"/><circle cx="15" cy="27" r="2" fill="#bbb"/><circle cx="44" cy="27" r="5" fill="#2b2b2b"/><circle cx="44" cy="27" r="2" fill="#bbb"/><rect x="52" y="17" width="3" height="3" rx="1" fill="#ffd36b"/></svg>';
+function renderTrail(){
+ const el=$("#trail");if(!el)return;const n=LEGS.length-1;
+ if(!el.firstChild){let h='<div class="ln"></div>';LEGS.forEach((l,i)=>{h+='<span class="dt'+(l.rest?" rest":"")+'" style="left:'+(i/n*100)+'%"></span>'});el.innerHTML=h+'<div class="van">'+VAN+'<span class="zz">zZ</span></div>'}
+ el.querySelectorAll(".dt").forEach((d,i)=>d.classList.toggle("done",i<SEL));
+ el.querySelector(".van").style.left=(SEL/n*100)+"%";
+ el.querySelector(".zz").hidden=!LEGS[SEL].rest;
+}
+let WXKEY=null,WXSEL=-1;
+function setWx(kinds){
+ const key=kinds.join(" ");if(key===WXKEY)return;WXKEY=key;
+ document.documentElement.dataset.wx=key;
+ const fx=$("#wxfx");if(!fx)return;
+ const still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const R=(a,b)=>a+Math.random()*(b-a);
+ let h="";
+ const put=(cls,n,f)=>{for(let k=0;k<n;k++){const o=f();h+='<i class="'+cls+'" style="'+o.st+(still?"top:"+R(0,95).toFixed(1)+"%;animation:none;":"animation-duration:"+o.dur.toFixed(2)+"s;animation-delay:-"+R(0,o.dur).toFixed(2)+"s;")+'"></i>'}};
+ if(kinds.includes("rain"))put("drop",36,()=>({st:"left:"+R(0,115).toFixed(1)+"%;",dur:R(.7,1.2)}));
+ if(kinds.includes("snow"))put("flake",30,()=>{const z=R(4,10).toFixed(1);return {st:"left:"+R(-5,100).toFixed(1)+"%;width:"+z+"px;height:"+z+"px;opacity:"+R(.6,1).toFixed(2)+";",dur:R(8,16)}});
+ if(kinds.includes("wind"))put("gust",10,()=>({st:"top:"+R(5,95).toFixed(1)+"%;width:"+R(90,220).toFixed(0)+"px;",dur:R(2.4,5)}));
+ if(kinds.includes("ice"))h+='<i class="frost"></i>';
+ fx.innerHTML=h.replace(/top:([\d.]+)%;([^"]*)top:([\d.]+)%;/g,"top:$1%;$2");
+}
+function dayWx(an){
+ const A=an.filter(Boolean),k=[];
+ if(A.some(a=>a.snow>=1||a.preSnow))k.push("snow");
+ if(A.some(a=>a.rainHrs>=2))k.push("rain");
+ if(A.some(a=>a.ice>=1))k.push("ice");
+ if(A.some(a=>a.wind>=1))k.push("wind");
+ return k;
+}
+const SEVO=["Extreme","Severe","Moderate","Minor","Unknown"];
+const shortN=n=>n.replace(/ [\d,]+ ft$/,"").replace(/ \(.*\)$/,"");
+function priorities(leg,d,an,al,cv,arr,dayN,isToday){
+ if(!d||LOADING)return '<div class="spin">Checking alerts and weather...</div>';
+ const it=[],add=(lv,html,rank)=>it.push({lv,html,rank});
+ const nm=(f)=>[...new Set(leg.pts.filter((p,i)=>an[i]&&f(an[i],p)).map(p=>shortN(p.n)))];
+ const list=a=>a.slice(0,3).join(", ")+(a.length>3?" +"+(a.length-3):"");
+ if(leg.rest)add("rest","<b>No driving today.</b> Enjoy Estes Park.",0);
+ al.slice().sort((x,y)=>SEVO.indexOf(x.sev)-SEVO.indexOf(y.sev)).forEach(x=>{
+  const lv=(x.sev==="Extreme"||x.sev==="Severe")?"bad":x.sev==="Moderate"?"warn":"info";
+  const until=x.end&&!isNaN(Date.parse(x.end))?" until "+fmtAt(Date.parse(x.end),(x.at[0]||{tz:leg.pts[0].tz}).tz):"";
+  add(lv,"<b>"+esc(x.event)+"</b> near "+esc(list(x.at.map(p=>p.n)))+esc(until)+'.<details><summary>Full alert</summary><div class="small">'+esc(x.headline||"")+'</div><div class="full">'+esc((x.instr||x.desc||"").slice(0,1500))+'</div></details>',lv==="bad"?1:lv==="warn"?3:6);
+ });
+ const fails=(d.alerts&&d.alerts.fails)||0,noUS=leg.pts.every(p=>p.st==="ON");
+ if(fails)add("warn","<b>Couldn't check NWS alerts</b> for "+esc(list((d.alerts.failed||["some points"]).map(cleanName)))+". Not an all-clear: check weather.gov or tap Refresh at the bottom of the page.",2);
+ if(cv.level>=1&&!leg.rest)add(cv.level>=2?"bad":"warn","<b>"+esc(cv.t)+".</b> "+esc(cv.note),cv.level>=2?1:2);
+ const wy=nm((a,p)=>p.st==="WY"&&a.gust>=30);
+ if(wy.length)add("bad","<b>Wyoming wind.</b> WYDOT closes I-80 to light, high-profile vehicles in high wind, which can include a minivan. Check wyoroad.info before driving.",2);
+ const wn=nm((a,p)=>a.wind>=1&&p.st!=="WY");
+ if(wn.length){const g=Math.max(...an.filter(Boolean).map(a=>a.gust));add(an.some(a=>a&&a.wind>=2)?"bad":"warn","<b>Gusty near "+esc(list(wn))+"</b> (up to "+esc(mphKm(g))+"). Both hands on the wheel, extra room around trucks.",3)}
+ const ice=nm((a,p)=>a.ice>=1&&(leg.rest||!(cv.level>=1&&CHAIN_ST.includes(p.st))));
+ if(ice.length)add(an.some(a=>a&&a.ice>=2)?"bad":"warn","<b>Ice risk near "+esc(list(ice))+".</b> Slow down on bridges, overpasses and shaded grades.",3);
+ const sn=nm((a,p)=>a.snow>=1&&(leg.rest||!CHAIN_ST.includes(p.st)));
+ if(sn.length)add("warn",leg.rest?"<b>Snow in "+esc(list(sn))+".</b> A good day to stay put; streets may be slick for walks.":"<b>Snow possible near "+esc(list(sn))+".</b> Allow extra time and keep the tank above half.",3);
+ if(arr&&arr.dark)add("bad","<b>Arrival after sunset</b> (about "+fmtMin(arr.arr)+", sunset "+(arr.ss!=null?fmtMin(arr.ss):"n/a")+"). Leave earlier or plan a closer stop.",4);
+ else if(arr&&arr.near)add("warn","<b>Arrival close to sunset</b> (about "+fmtMin(arr.arr)+", sunset "+fmtMin(arr.ss)+").",4);
+ if(d.pts.some(p=>p.lowConf))add("info","<b>Rough outlook only.</b> This day is beyond the reliable forecast range; check again closer to the day.",5);
+ if(!al.length&&!fails){
+  if(noUS)add("info","NWS alerts cover the US only. For Ontario check Environment Canada.",7);
+  else add("ok",leg.date<ymd(new Date())?"No NWS alerts were active for Day "+dayN+".":isToday?"No active NWS alerts for Day "+dayN+".":"No NWS alerts for Day "+dayN+" yet. NWS usually issues them 1 to 3 days ahead.",7);
+ }
+ const LVO={rest:-1,bad:0,warn:1,info:2,ok:3};it.sort((a,b)=>(LVO[a.lv]-LVO[b.lv])||(a.rank-b.rank));
+ let h='<ul class="pri" role="list">'+it.map(x=>'<li class="'+x.lv+'">'+x.html+'</li>').join("");
+ (TIPS[leg.date]||[]).forEach(t=>{h+='<li class="tip">'+esc(t)+'</li>'});
+ return h+'</ul>';
+}
 function renderAll(){
  const leg=LEGS[SEL],t=todayIdx(),dayN=SEL+1;
  setTheme(SEL);renderDays();
@@ -502,15 +614,16 @@ function renderAll(){
  const al=legAlerts(d,leg);
  const isToday=ymd(new Date())===leg.date;
  let h='<div class="card"><div class="dayhead"><div class="stamp"><small>DAY</small><span>'+dayN+'</span></div><div><h2>'+(leg.rest?"Rest day in Estes Park CO":esc(leg.from)+" to "+esc(leg.to))+'</h2><div class="date">'+esc(fmtDate(leg.date))+(isToday?'<span class="badge">Today</span>':leg.date<ymd(new Date())?'<span class="badge view">Past</span>':'')+'</div></div></div>';
- h+='<div class="route">'+esc(leg.route)+(leg.miles?" - about "+miKm(leg.miles):"")+(leg.alt?"<br>"+esc(leg.alt):"")+'</div>';
+ if(leg.rest)h+='<div class="restban">REST DAY!<small>No driving. Izzy gets a long walk.</small></div>';
+ else h+='<div class="route">'+esc(leg.route)+(leg.miles?" - about "+miKm(leg.miles):"")+(leg.alt?"<br>"+esc(leg.alt):"")+'</div>';
  if(d&&!LOADING){
   const flagAn=an.filter(Boolean);
   const cv=chainVerdict(leg,an,al,(d.alerts&&d.alerts.fails)||0);
   h+='<div class="row">'+(flagAn.length?
     flagPill(an,"ice","Ice")+flagPill(an,"snow","Snow")+flagPill(an,"wind","Wind"):pill("warn","Ice: no data")+pill("warn","Snow: no data")+pill("warn","Wind: no data"))+
     (arr?pill(arr.dark?"bad":arr.near?"warn":"ok",arr.dark?"Dark on arrival":arr.near?"Near sunset":"Daylight arrival"):"")+'</div>';
-  h+='<div class="row">'+pill(LV[cv.level],cv.t)+alertPill(d,dayN,al,leg)+'</div>';
-  h+='<div class="small">'+esc(cv.note)+'</div>';
+  h+='<div class="row">'+(leg.rest?"":pill(LV[cv.level],cv.t))+alertPill(d,dayN,al,leg)+'</div>';
+  if(!leg.rest)h+='<div class="small">'+esc(cv.note)+'</div>';
  }else h+='<div class="spin">Loading live weather...</div>';
  if(arr){
   h+='<details class="calc" id="calc"'+(CALC_OPEN?" open":"")+'><summary>Calculate arrival time and conditions</summary><div class="row small">Depart <select id="dep" aria-label="Departure time">';
@@ -520,31 +633,17 @@ function renderAll(){
  h+='</div>';
  $("#card").innerHTML=h;
  $("#nowcard").innerHTML=nowBlock();
- const tl=TIPS[leg.date]||[];
- $("#tips").innerHTML=(isToday&&tl.length)?'<div class="card"><h3 class="sec" style="margin-top:6px">Driving tips for today</h3><ul class="tips">'+tl.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>':"";
+ const cvP=d&&!LOADING?chainVerdict(leg,an,al,(d.alerts&&d.alerts.fails)||0):null;
+ $("#pri").innerHTML='<div class="card"><h3 class="sec" style="margin-top:6px">Priorities for Day '+dayN+'</h3>'+priorities(leg,d,an,al,cvP,arr,dayN,isToday)+'</div>';
+ if(d&&!LOADING){setWx(dayWx(an));WXSEL=SEL}else if(WXSEL!==SEL)setWx([]);
  updateStatus();
  $("#rf").onclick=()=>{fetchPings(true);go(true)};
  $("#jump").onclick=()=>{SEL=todayIdx();go(false)};
  const ds=$("#dep");if(ds)ds.onchange=()=>{lsSet("rt1dep:"+leg.date,+ds.value);renderAll()};
  const cd=$("#calc");if(cd)cd.ontoggle=()=>{CALC_OPEN=cd.open};
- // ALERTS
- let a='<h3 class="sec">NWS alerts for Day '+dayN+'</h3>';
- if(!d||LOADING)a+='<div class="spin">Checking alerts...</div>';
- else{
-  const L=al.slice().sort((x,y)=>["Extreme","Severe","Moderate","Minor","Unknown"].indexOf(x.sev)-["Extreme","Severe","Moderate","Minor","Unknown"].indexOf(y.sev));
-  const noUS=leg.pts.every(p=>p.st==="ON");
-  if(!L.length){
-   if(noUS)a+='<div class="small">NWS alerts cover the US only. For Ontario check Environment Canada.</div>';
-   else if(d.alerts.fails)a+='<div class="note warn">Couldn\'t check alerts for '+esc((d.alerts.failed||["some points"]).map(cleanName).join(", "))+'. This is not an all-clear: check weather.gov and the state road page, or try the refresh button.</div>';
-   else a+='<div class="small">'+(leg.date<ymd(new Date())?"No NWS alerts were active for Day "+dayN+".":isToday?"No active NWS alerts for Day "+dayN+".":"No NWS alerts for Day "+dayN+" yet. NWS usually issues them 1 to 3 days ahead.")+'</div>';
-  }
-  L.forEach(x=>{a+='<div class="alert '+esc(x.sev)+'"><b>'+esc(x.event)+'</b> <small>'+esc(x.sev)+(x.end&&!isNaN(Date.parse(x.end))?" - until "+esc(fmtAt(Date.parse(x.end),(x.at[0]||{tz:leg.pts[0].tz}).tz)):"")+'</small><div class="small">Near '+esc(x.at.slice(0,4).map(p=>p.n).join(", "))+(x.at.length>4?" +"+(x.at.length-4):"")+'</div><details><summary>Details</summary><div class="small">'+esc(x.headline||"")+'</div><div style="white-space:pre-wrap;font-size:14px">'+esc((x.instr||x.desc||"").slice(0,900))+'</div></details></div>'});
-  if(L.length&&d.alerts.fails)a+='<div class="note warn">Couldn\'t check alerts for '+esc((d.alerts.failed||["some points"]).map(cleanName).join(", "))+'. The list above may be incomplete.</div>';
- }
- $("#alerts").innerHTML=a;
  // WEATHER
  const ahead=daysBetween(ymd(new Date()),leg.date);
- let w='<h3 class="sec">Weather for Day '+dayN+' \u00b7 '+esc(fmtDate(leg.date))+'</h3><div class="small">Along the route, 8 AM to 6 PM.</div>';
+ let w='<h3 class="sec">Weather along the way \u00b7 Day '+dayN+'</h3><div class="small">Along the route, 8 AM to 6 PM.</div>';
  if(ahead>=3)w+='<div class="note warn"><b>Weather subject to change as days get closer.</b></div>';
  if(!d||LOADING)w+='<div class="spin">Loading...</div>';
  else{
@@ -567,20 +666,17 @@ function renderAll(){
    const wl=p.st==="ON"?"https://weather.gc.ca/":"https://forecast.weather.gov/MapClick.php?lat="+p.la+"&lon="+p.lo;
    w+='<div class="small"><a href="'+wl+'" target="_blank" rel="noopener">'+(p.st==="ON"?"Environment Canada":"NWS forecast page")+'</a></div></div>';
   });
-  if(wyWind)w+='<div class="note bad"><b>Wyoming wind.</b> WYDOT closes I-80 to light, high-profile vehicles in high wind, which can include a minivan. Check wyoroad.info before driving.</div>';
   if(d.pts.some(p=>p.nwsErr))w+='<div class="note warn">The NWS service was busy or returned an error for some points (retried). Open-Meteo filled in. Refresh in a minute for NWS data.</div>';
-  if(d.pts.some(p=>p.lowConf))w+='<div class="note warn"><b>Low confidence, outlook.</b> This date is beyond the reliable forecast range. Treat flags as a rough hint and check again closer to the day.</div>';
   w+='<div class="small">Ice rule: temp 34°F / 1°C or below with precip or fog, or 32°F / 0°C or below within 12 hours after rain. Snow: any snow in forecast. Wind: gusts 40 mph / 64 km/h or more (gusts marked ~ are estimated from sustained wind).</div>';
  }
  $("#wx").innerHTML=w;
  // CHAINS
  const sts=[...new Set(leg.pts.map(p=>p.st))];
- let c='<h3 class="sec">Chains and traction rules</h3>';
- if(d&&!LOADING){const cv=chainVerdict(leg,an,al,(d.alerts&&d.alerts.fails)||0);c+='<div class="row">'+pill(LV[cv.level],cv.t)+'</div><div class="small">'+esc(cv.note)+' This is a forecast-based hint: the state page always wins.</div>'}
+ let c='<h3 class="sec">Chain and traction rules by state</h3><div class="small">Today\'s chain call is in Priorities above. The state page always wins.</div>';
  sts.forEach(s=>{const S=STATES[s];if(!S)return;c+='<div class="wp"><b>'+esc(S.n)+'</b><div class="txt">'+esc(S.rule)+'</div></div>'});
  $("#chains").innerHTML=c;
  // LINKS
- let l='<h3 class="sec">Live roads and cameras</h3><div class="links">';
+ let l='<h3 class="sec">Roads and cameras</h3><div class="links">';
  sts.forEach(s=>{(STATES[s]?STATES[s].links:[]).forEach(k=>{l+='<a href="'+k[1]+'" target="_blank" rel="noopener">'+esc(k[0])+'<small>'+esc(k[2])+'</small></a>'})});
  l+='<a href="https://forecast.weather.gov/MapClick.php?lat='+dest.la+'&lon='+dest.lo+'" target="_blank" rel="noopener">NWS forecast, '+esc(dest.n)+'<small>tonight\'s stop</small></a></div>';
  $("#links").innerHTML=l;
@@ -653,7 +749,7 @@ async function fetchPings(force){
  }
  PERR=err;
  await loadNow(force);
- renderLast();drawCar();renderAll();updateStatus();
+ drawCar();renderAll();updateStatus();
 }
 async function loadNow(force){
  NOW=null;const p=PINGS[PINGS.length-1];if(!p)return;
@@ -673,17 +769,11 @@ async function loadNow(force){
 }
 function ageTxt(ms){const m=Math.max(0,Math.round(ms/6e4));if(m<1)return "just now";if(m<60)return m+" min ago";const h=Math.floor(m/60);return h<48?h+" h "+(m%60)+" min ago":Math.floor(h/24)+" days ago"}
 function ageCls(ms){return ms>6*36e5?"stale":ms>2*36e5?"old":""}
-function renderLast(){
- const el=$("#lastseen");
- if(!PINGS.length){el.style.display=PERR?"":"none";el.textContent=PERR?"Live location unavailable ("+PERR+")":"";return}
- const p=PINGS[PINGS.length-1],age=Math.max(0,Date.now()-p.t),w=where(p.la,p.lo);
- el.style.display="";el.className="note"+(age>6*36e5?"":age>2*36e5?" warn":"");
- el.textContent="Last seen "+w.txt+". "+(age>6*36e5?"No recent update (last ping ":"Updated ")+ageTxt(age)+(age>6*36e5?")":"")+(PERR?" ["+PERR+"]":"");
-}
 function nowBlock(){
  if(!PINGS.length)return "";
  const p=PINGS[PINGS.length-1],w=where(p.la,p.lo);
- let h='<div class="card"><h3 class="sec" style="margin-top:6px">Where they are now</h3><div>'+esc(w.txt.charAt(0).toUpperCase()+w.txt.slice(1))+" - "+esc(ageTxt(Date.now()-p.t));
+ const age=Math.max(0,Date.now()-p.t);
+ let h='<div class="card"><h3 class="sec" style="margin-top:6px">Where they are now</h3><div>'+esc(w.txt.charAt(0).toUpperCase()+w.txt.slice(1))+" - "+(age>2*36e5?pill(age>6*36e5?"na":"warn","last ping "+ageTxt(age)):esc(ageTxt(age)));
  h+=NOW?'<br>'+esc(tF(NOW.temp)+", "+NOW.text+", gusts "+mphKm(NOW.gust,NOW.est)):'<br><span class="small">Weather there unavailable right now.</span>';
  return h+'</div></div>';
 }
@@ -892,7 +982,7 @@ go(false);
 renderAdmin();loadManifest();
 fetchPings();
 setInterval(()=>{fetchPings();loadManifest();if(!LOADING){const my=SEL;loadLeg(my,false).then(d=>{if(my!==SEL||LOADING||d.date!==LEGS[SEL].date)return;const bad=d.pts.some(x=>x&&x.err)||(d.alerts&&d.alerts.fails>0);if(bad&&DATA&&DATA.date===d.date)return;DATA=d;renderAll()}).catch(()=>{if(my!==SEL)return})}},10*60*1000);
-setInterval(()=>{updateStatus();renderLast()},60*1000);
+setInterval(()=>{updateStatus();$("#nowcard").innerHTML=nowBlock()},60*1000);
 </script>
 </body>
 </html>
