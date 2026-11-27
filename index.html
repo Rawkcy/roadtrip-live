@@ -126,6 +126,7 @@ details.calc{border:2px dashed var(--line);border-radius:14px;padding:0 12px;mar
 .status b{color:var(--ink)}
 .links{display:grid;grid-template-columns:1fr;gap:8px}
 .links a{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 14px;border:1.5px solid var(--line);background:var(--card);background:color-mix(in srgb,var(--card) 92%,transparent);border-radius:16px;color:var(--info);text-decoration:none;font-weight:700}
+.gm{margin:6px 0 2px}
 .links a small{margin-left:auto;color:var(--mute);font-weight:400;text-align:right}
 .wp a{color:var(--info)}
 .pin{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--onacc);font:700 13px/24px system-ui;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
@@ -616,6 +617,7 @@ function renderAll(){
  let h='<div class="card"><div class="dayhead"><div class="stamp"><small>DAY</small><span>'+dayN+'</span></div><div><h2>'+(leg.rest?"Rest day in Estes Park CO":esc(leg.from)+" to "+esc(leg.to))+'</h2><div class="date">'+esc(fmtDate(leg.date))+(isToday?'<span class="badge">Today</span>':leg.date<ymd(new Date())?'<span class="badge view">Past</span>':'')+'</div></div></div>';
  if(leg.rest)h+='<div class="restban">REST DAY!<small>No driving. Izzy gets a long walk.</small></div>';
  else h+='<div class="route">'+esc(leg.route)+(leg.miles?" - about "+miKm(leg.miles):"")+(leg.alt?"<br>"+esc(leg.alt):"")+'</div>';
+ if(!leg.rest&&(isToday||leg.date===ymd(new Date(Date.now()+864e5))))h+='<div class="links gm"><a href="'+esc(gmaps(leg,isToday))+'" target="_blank" rel="noopener">Live traffic in Google Maps<small>'+(isToday?"from where you are, with alternatives":"check again before you leave")+'</small></a></div>';
  if(d&&!LOADING){
   const flagAn=an.filter(Boolean);
   const cv=chainVerdict(leg,an,al,(d.alerts&&d.alerts.fails)||0);
@@ -719,6 +721,15 @@ const OWNER="Rawkcy",REPO="roadtrip-live";
 let PINGS=[],NOW=null,CARL=null,PERR="";
 const ALLPTS=(()=>{const m={};LEGS.forEach(l=>l.pts.forEach(p=>{m[p.n]=p}));return Object.values(m)})();
 function hav(a,b,c,d){const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r*Math.cos((a+c)/2*r);return Math.hypot(x,y)*3959}
+function gmaps(leg,isToday){
+ const pts=leg.pts,dest=pts[pts.length-1];let mid=pts.slice(1,-1),org=pts[0];
+ const p=PINGS[PINGS.length-1];
+ if(isToday&&p&&Date.now()-p.t<8*36e5){const cd=hav(p.la,p.lo,dest.la,dest.lo);org=null;mid=mid.filter(q=>hav(q.la,q.lo,dest.la,dest.lo)<cd-5)}
+ const must=mid.filter(q=>q.note==="drop"),rest=mid.filter(q=>q.note!=="drop"),n=rest.length,pick=new Set(must);
+ [0.25,0.5,0.75].forEach(f=>{if(n&&pick.size<3)pick.add(rest[Math.min(n-1,Math.floor(n*f))])});
+ const ll=q=>q.la+","+q.lo,way=mid.filter(q=>pick.has(q)).map(ll).join("|");
+ return "https://www.google.com/maps/dir/?api=1&travelmode=driving"+(org?"&origin="+ll(org):"")+"&destination="+ll(dest)+(way?"&waypoints="+encodeURIComponent(way):"");
+}
 function cleanName(n){return n.replace(/ \(.*\)$/,"").replace(/ \d[\d,]* ft$/,"")}
 function where(la,lo){
  let best=null,bd=1e9;ALLPTS.forEach(p=>{const d=hav(la,lo,p.la,p.lo);if(d<bd){bd=d;best=p}});
