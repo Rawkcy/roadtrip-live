@@ -768,12 +768,12 @@ async function loadNow(force){
  }catch(e){NOW=null}
 }
 function ageTxt(ms){const m=Math.max(0,Math.round(ms/6e4));if(m<1)return "just now";if(m<60)return m+" min ago";const h=Math.floor(m/60);return h<48?h+" h "+(m%60)+" min ago":Math.floor(h/24)+" days ago"}
-function ageCls(ms){return ms>6*36e5?"stale":ms>2*36e5?"old":""}
+function ageCls(ms){return ms>8*36e5?"stale":ms>4*36e5?"old":""}
 function nowBlock(){
  if(!PINGS.length)return "";
  const p=PINGS[PINGS.length-1],w=where(p.la,p.lo);
  const age=Math.max(0,Date.now()-p.t);
- let h='<div class="card"><h3 class="sec" style="margin-top:6px">Where they are now</h3><div>'+esc(w.txt.charAt(0).toUpperCase()+w.txt.slice(1))+" - "+(age>2*36e5?pill(age>6*36e5?"na":"warn","last ping "+ageTxt(age)):esc(ageTxt(age)));
+ let h='<div class="card"><h3 class="sec" style="margin-top:6px">Where they are now</h3><div>'+esc(w.txt.charAt(0).toUpperCase()+w.txt.slice(1))+" - "+(age>4*36e5?pill(age>8*36e5?"na":"warn","last ping "+ageTxt(age)):esc(ageTxt(age)));
  h+=NOW?'<br>'+esc(tF(NOW.temp)+", "+NOW.text+", gusts "+mphKm(NOW.gust,NOW.est)):'<br><span class="small">Weather there unavailable right now.</span>';
  return h+'</div></div>';
 }
