@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SF to Toronto Road Atlas</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
@@ -260,7 +261,7 @@ const LEGS=[
 ];
 const TIPS={
 "2026-11-27":["Central Valley tule fog is common in late Nov mornings on I-5 and CA-20: low beams, slow down, leave extra gap.","Tonight's stop is in the Sierra foothills: roads can be wet and dark after sunset. Plan to arrive before dark."],
-"2026-11-28":["Donner Pass: shaded grades and bridges ice first and thaw last. Leave after 9 AM once the sun is on the road.","Check chain control before Auburn. R-1 is OK with M+S. R-2 means chains are required for a 2WD van even with M+S: do not go; wait or reroute (US-50 Echo Summit, CA-70 Beckwourth Pass, both can also have chain control).","Fill the tank in Reno or Truckee. Winnemucca is dark early and I-80 has long empty stretches."],
+"2026-11-28":["Donner Pass: shaded grades and bridges ice first and thaw last. Leave after 9 AM once the sun is on the road.","Check chain control before Grass Valley. R-1 is OK with M+S. R-2 means chains are required for a 2WD van even with M+S: do not go; wait or reroute (US-50 Echo Summit, CA-70 Beckwourth Pass, both can also have chain control).","Fill the tank in Reno or Truckee. Winnemucca is dark early and I-80 has long empty stretches."],
 "2026-11-29":["Wells to Wendover is about 70 miles / 113 km of nothing. Fuel up in Elko or Wells.","Salt Flats and Skull Valley crosswinds can be strong; hold the wheel with both hands near semis.","Salt Lake valley can have winter inversion fog and slick on-ramps: take I-215 and watch bridge decks."],
 "2026-11-30":["Parleys Summit (7,120 ft) and Echo Canyon: steep, shaded, and icy early. Utah traction law: M+S with at least 3/16 in tread is OK.","I-80 in Wyoming is exposed: crosswinds and blowing snow are common. Keep fuel above half; stations are far apart.","WYDOT closes I-80 to light high-profile vehicles in high wind, which can include a minivan. Check wyoroad.info before leaving Evanston."],
 "2026-12-01":["Wyoming I-80 from Rock Springs to Laramie crosses the Continental Divide and Elk Mountain: high wind, ground blizzards and sudden closures. Keep fuel above half.","Gates close I-80 quickly. If closed, stay put; do not detour on unplowed county roads.","Big Thompson Canyon (US-34): narrow, shaded curves ice over and hold ice all day. Slow down, watch for rockfall and elk.","Colorado Code 15 traction law: M+S with at least 3/16 in tread is OK. Code 16 chain law: do not go."],
@@ -339,10 +340,11 @@ async function pool(items,n,fn){
 const WMO=c=>c===0?"Clear":c<=3?"Partly cloudy":c<=48?"Fog":c<=57?"Drizzle":c<=67?"Rain":c<=77?"Snow":c<=82?"Rain showers":c<=86?"Snow showers":"Thunderstorms";
 function tagHour(h){
  const x=h.text.toLowerCase();
- h.snowy=h.snowy||/snow|flurr|sleet|wintry|freezing/.test(x);
+ h.snowy=h.snowy||/snow|flurr|sleet|wintry|freezing (rain|drizzle)/.test(x);
+ h.frzFog=h.frzFog||/freezing fog/.test(x);
  h.rainy=h.rainy||/rain|shower|drizzle|storm/.test(x);
  h.foggy=h.foggy||/fog|mist|haze?\b.*dense/.test(x);
- h.frz=h.frz||/freezing|\bice\b|sleet/.test(x);
+ h.frz=h.frz||/freezing (rain|drizzle)|\bice\b|sleet/.test(x);
  return h;
 }
 function trim(hours,date){
@@ -412,6 +414,7 @@ function analyze(hours,date,lowConf,endH){
  });
  const pre=hours.filter(h=>{const o=hrOff(h.t,date);return o>=-4&&o<8});
  const preSnow=pre.some(h=>h.snowy||h.snowIn>0||h.frz);
+ const frzFog=pre.concat(win).some(h=>h.frzFog);
  const temps=win.map(h=>h.temp);
  const gust=Math.max(...win.map(h=>h.gust));
  const snowIn=win.reduce((s,h)=>s+(h.snowIn||0),0);
@@ -421,7 +424,7 @@ function analyze(hours,date,lowConf,endH){
  const rainHrs=win.filter(h=>!h.snowy&&(h.rainy||h.precipIn>0.004)).length;
  const worst=win.find(h=>h.snowy||h.frz)||win.find(h=>h.rainy)||win[Math.floor(win.length/2)];
  const low=night.length?Math.min(...night.map(h=>h.temp)):null;
- return {tmin:Math.min(...temps),tmax:Math.max(...temps),gust,gustEst:win.some(h=>h.gustEst),snowIn,snowHrs,ice,iceWhy,snow,wind,preSnow,rainHrs,text:worst.text,low,lowConf};
+ return {tmin:Math.min(...temps),tmax:Math.max(...temps),gust,gustEst:win.some(h=>h.gustEst),snowIn,snowHrs,ice,iceWhy,snow,wind,preSnow,frzFog,rainHrs,text:worst.text,low,lowConf};
 }
 async function fetchPoint(p,date,daysAhead){
  const lowConf=daysAhead>6;
@@ -705,6 +708,7 @@ function renderAll(){
     if(isDest&&arr)w+=pill(arr.dark?"bad":arr.near?"warn":"ok",arr.dark?"Dark":arr.near?"Dusk":"Daylight");
     w+='</div>';
     if(A.preSnow)w+='<div class="small">Snow or freezing rain in the 12 hours before 8 AM: shaded grades may still be icy.</div>';
+    else if(A.frzFog)w+='<div class="small">Freezing fog around the drive: possible black ice on bridges and shaded curves until the sun warms the road.</div>';
     if(A.iceWhy)w+='<div class="small">Ice basis: '+esc(A.iceWhy)+'</div>';
     if(isDest&&A.low!=null)w+='<div class="small"><b>Overnight low '+esc(tF(A.low))+'</b></div>';
     if(isDest&&arr&&arr.ss!=null)w+='<div class="small">Sunset '+fmtMin(arr.ss)+'</div>';
