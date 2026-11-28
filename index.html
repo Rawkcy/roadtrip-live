@@ -550,7 +550,10 @@ function passWin(leg){
  const dep=Date.UTC(y,m-1,dd)+(depTime(leg)-o.tz)*36e5,dur=(leg.miles/55+(leg.extraH||0))*36e5;
  const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+hav(pts[i-1].la,pts[i-1].lo,pts[i].la,pts[i].lo));
  const tot=cum[cum.length-1]||1,last=pts.length-1;
- return pts.map((p,i)=>{const t=dep+dur*cum[i]/tot;return i===0?[t-36e5,t+36e5]:i===last?[t-54e5,t+36e5]:[t-54e5,t+54e5]});
+ // Tonight's stop stays relevant until the next morning's departure (overnight storms, icy start).
+ const nx=LEGS[LEGS.indexOf(leg)+1];let stay=dep+dur+36e5;
+ if(nx){const [y2,m2,d2]=nx.date.split("-").map(Number);stay=Math.max(stay,Date.UTC(y2,m2-1,d2)+(depTime(nx)-nx.pts[0].tz)*36e5)}
+ return pts.map((p,i)=>{const t=dep+dur*cum[i]/tot;return i===0?[t-36e5,t+36e5]:i===last?[t-54e5,stay]:[t-54e5,t+54e5]});
 }
 function legAlerts(d,leg){
  if(!d||!d.alerts||!d.alerts.list)return [];
@@ -634,12 +637,14 @@ function priorities(leg,d,an,al,cv,arr,dayN,isToday){
   if(noUS)add("info","NWS alerts cover the US only. For Ontario check Environment Canada.",7);
   else add("ok",leg.date<ymd(new Date())?"No NWS road alerts were active along the route for Day "+dayN+".":isToday?"No NWS road alerts along the route while you drive Day "+dayN+".":"No NWS road alerts along the route for Day "+dayN+" yet. NWS usually issues them 1 to 3 days ahead.",7);
  }
+ let chainIt=null;
  if(!leg.rest){
   const cs=[...new Set(leg.pts.map(p=>p.st))].filter(st=>CHAIN_ST.includes(st)&&STATES[st]);
-  if(cs.length)add("info","<b>Chain and traction rules</b> for "+esc(cs.map(st=>STATES[st].n).join(", "))+". The state page always wins."+cs.map(st=>'<details><summary>'+esc(STATES[st].n)+'</summary><div class="full">'+esc(STATES[st].rule)+'</div></details>').join(""),5);
+  if(cs.length)chainIt={lv:"info",rank:5,html:"<b>Chain and traction rules</b> for "+esc(cs.map(st=>STATES[st].n).join(", "))+". The state page always wins."+cs.map(st=>'<details><summary>'+esc(STATES[st].n)+'</summary><div class="full">'+esc(STATES[st].rule)+'</div></details>').join("")};
   else add("ok","No chain or traction rules on this route.",8);
  }
  const LVO={rest:-1,bad:0,warn:1,info:2,ok:3};it.sort((a,b)=>(LVO[a.lv]-LVO[b.lv])||(a.rank-b.rank));
+ if(chainIt){const ok=it.findIndex(x=>x.lv==="ok");it.splice(Math.min(ok<0?it.length:ok,4),0,chainIt)}
  const li=it.map(x=>'<li class="'+x.lv+'">'+x.html+'</li>').concat((TIPS[leg.date]||[]).map(t=>'<li class="tip">'+esc(t)+'</li>'));
  let h='<ul class="pri" role="list">'+li.slice(0,5).join("")+'</ul>';
  if(li.length>5)h+='<details class="primore"><summary>See '+(li.length-5)+' more</summary><ul class="pri" role="list">'+li.slice(5).join("")+'</ul></details>';
@@ -941,7 +946,7 @@ function renderJournal(force){
   const fut=LEGS[SEL].date>ymd(new Date());
   card.append(E("p",{class:"jempty",text:fut?"Day "+day+" hasn't happened yet. Check back that evening.":"Nothing from Day "+day+" yet. We write here at the end of each driving day."}));
  }
- const done=Object.keys(J.m.days||{}).filter(x=>{const v=J.m.days[x];return v&&(v.text||(v.photos||[]).length)}).map(Number).sort((a,b)=>a-b);
+ const done=Object.keys(J.m.days||{}).filter(x=>{const v=J.m.days[x],n=Number(x);return String(n)===x&&n>=1&&n<=LEGS.length&&v&&(v.text||(v.photos||[]).length)}).map(Number).sort((a,b)=>a-b);
  if(done.length)card.append(E("div",{class:"jback"},[E("span",{class:"small",text:"Look back:"})].concat(done.map(n=>{const c=(J.m.days[n].photos||[]).length;
   return E("button",{class:"jday"+(n===day?" sel":""),text:"Day "+n+(c?" \u00b7 "+c+" photo"+(c>1?"s":""):""),onclick:()=>{SEL=n-1;go(false);setTimeout(()=>{const j=$("#journal");if(j)j.scrollIntoView({behavior:"smooth",block:"start"})},80)}})}))));
  if(J.edit){
