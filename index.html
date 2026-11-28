@@ -941,15 +941,11 @@ function renderJournal(force){
  root.textContent="";
  const card=E("div",{class:"card jcard"});
  card.append(E("h3",{class:"jtitle",text:"From the road"}),
-  E("div",{class:"jby",text:"Day "+day+" \u00b7 written by Carina and Rox"}),
-  E("p",{class:"jwhy",text:"Everything else on this page is forecasts and maps. This part is us: what the road was really like, the people and places we found, and what Izzy made of it all. We write it so you can come along with us, and so we can look back on it one day."}));
+  E("div",{class:"jby",text:"Day "+day+" \u00b7 written by Carina and Rox"}));
  if(!d.text&&!d.photos.length&&!J.edit){
   const fut=LEGS[SEL].date>ymd(new Date());
   card.append(E("p",{class:"jempty",text:fut?"Day "+day+" hasn't happened yet. Check back that evening.":"Nothing from Day "+day+" yet. We write here at the end of each driving day."}));
  }
- const done=Object.keys(J.m.days||{}).filter(x=>{const v=J.m.days[x],n=Number(x);return String(n)===x&&n>=1&&n<=LEGS.length&&v&&(v.text||(v.photos||[]).length)}).map(Number).sort((a,b)=>a-b);
- if(done.length)card.append(E("div",{class:"jback"},[E("span",{class:"small",text:"Look back:"})].concat(done.map(n=>{const c=(J.m.days[n].photos||[]).length;
-  return E("button",{class:"jday"+(n===day?" sel":""),text:"Day "+n+(c?" \u00b7 "+c+" photo"+(c>1?"s":""):""),onclick:()=>{SEL=n-1;go(false);setTimeout(()=>{const j=$("#journal");if(j)j.scrollIntoView({behavior:"smooth",block:"start"})},80)}})}))));
  if(J.edit){
   const ta=E("textarea",{"aria-label":"Journal entry for Day "+day,maxlength:"4000"});ta.value=J.draft!=null?J.draft:d.text;
   card.append(ta,E("div",{class:"row",style:"margin-top:8px"},[
