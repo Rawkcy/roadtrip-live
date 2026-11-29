@@ -472,7 +472,11 @@ const LV=["ok","warn","bad"];
 const LBL={ice:["Ice clear","Ice risk","Ice likely"],snow:["No snow","Snow possible","Snow expected"],wind:["Wind calm","Gusty","High wind"]};
 function pill(cls,txt){return '<span class="pill '+cls+'"><span>'+esc(txt)+'</span></span>'}
 // Road time from routing plus one 30-min stop plus fixed extras (drop-off, border). Falls back to 55 mph.
-function legH(leg){return leg.drive!=null?leg.drive+0.5+(leg.extraH||0):leg.miles/55+(leg.extraH||0)}
+// Router times assume about 60 mph on open interstate; Rox averages 65-75, so scale by 0.88. One 20-min break on days over 4 h.
+const PACE=0.88,TANK_MI=350;
+function driveH(leg){return leg.drive!=null?leg.drive*PACE:leg.miles/68}
+function brkH(leg){return Math.round(driveH(leg)*4)/4>4?1/3:0}
+function legH(leg){return driveH(leg)+brkH(leg)+(leg.extraH||0)}
 const hm=h=>{const m=Math.round(h*4)*15,H=Math.floor(m/60);return H?H+" h"+(m%60?" "+m%60+" min":""):m+" min"};
 function depTime(leg){const v=lsGet("rt1dep:"+leg.date);return v!=null?v:(leg.dep||8)}
 function arrival(leg){
@@ -664,7 +668,9 @@ function daySum(leg,an,cv,arr){
  const A=an.map((a,i)=>a?{a,p:leg.pts[i]}:null).filter(Boolean);
  const near=f=>[...new Set(A.filter(x=>f(x.a)).map(x=>nm(x.p)))].slice(0,2).join(" and ");
  const s=[];
- if(!leg.rest)s.push("About "+hm(leg.drive!=null?leg.drive:leg.miles/55)+" of driving"+(leg.extraH?" plus "+hm(leg.extraH)+(leg.pts.some(p=>p.note==="drop")?" for the O'Hare drop-off":" at the border"):"")+".");
+ if(!leg.rest){const x=[];if(brkH(leg))x.push("a 20 min break");if(leg.extraH)x.push(hm(leg.extraH)+(leg.pts.some(p=>p.note==="drop")?" for the O'Hare drop-off":" at the border"));
+  s.push("About "+hm(driveH(leg))+" of driving"+(x.length?" plus "+x.join(" and ")+" ("+hm(legH(leg))+" door to door)":"")+".");
+  s.push(leg.miles>TANK_MI?"Gas: "+leg.miles+" mi is more than one tank should stretch in winter, so fill up the night before and top up at the break.":"Gas: one full tank covers today; fill up the night before.");}
  if(A.length&&!LOADING){
   const w=[];let q;
   if((q=near(a=>a.snow>=1||a.preSnow)))w.push("snow or ice possible near "+q);
@@ -694,7 +700,7 @@ function renderAll(){
  let h='<div class="card"><div class="dayhead"><div class="stamp"><small>DAY</small><span>'+dayN+'</span></div><div><h2>'+(leg.rest?"Rest day in Estes Park CO":esc(leg.from)+" to "+esc(leg.to))+'</h2><div class="date">'+esc(fmtDate(leg.date))+(isToday?'<span class="badge">Today</span>':leg.date<ymd(new Date())?'<span class="badge view">Past</span>':'')+'</div></div></div>';
  h+=daySum(leg,an,d&&!LOADING?chainVerdict(leg,an,al,(d.alerts&&d.alerts.fails)||0):null,arr);
  if(leg.rest)h+='<div class="restban">REST DAY!<small>No driving. Izzy gets a long walk.</small></div>';
- else h+='<div class="route">'+esc(leg.route)+(leg.miles?" - about "+miKm(leg.miles)+(leg.drive?", "+hm(leg.drive)+" of driving":""):"")+(leg.alt?"<br>"+esc(leg.alt):"")+'</div>';
+ else h+='<div class="route">'+esc(leg.route)+(leg.miles?" - about "+miKm(leg.miles)+(leg.drive?", "+hm(driveH(leg))+" of driving":""):"")+(leg.alt?"<br>"+esc(leg.alt):"")+'</div>';
  if(!leg.rest&&(isToday||leg.date===ymd(new Date(Date.now()+864e5))))h+='<div class="links gm"><a href="'+esc(gmaps(leg,isToday))+'" target="_blank" rel="noopener">Live traffic in Google Maps<small>'+(isToday?"from where you are, with alternatives":"check again before you leave")+'</small></a></div>';
  if(d&&!LOADING){
   const flagAn=an.filter(Boolean);
