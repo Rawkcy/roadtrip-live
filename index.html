@@ -75,6 +75,7 @@ h1{font-size:21px;line-height:1.15}
 .badge{display:inline-block;font:700 11px/1 Nunito,system-ui;letter-spacing:.8px;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--accent);color:var(--onacc);margin-left:6px;vertical-align:middle}
 .badge.view{background:var(--mute);color:var(--card)}
 .route{color:var(--mute);font-size:14px;margin:6px 0}
+.daysum{font-size:15px;line-height:1.4;margin:10px 0 4px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,transparent);border-left:3px solid var(--accent)}
 .tipbox{background:var(--bg);border-radius:14px;padding:8px 12px;margin:10px 0;transition:background-color .6s}
 .tipbox b{font-family:Fredoka,sans-serif;font-weight:600}
 ul.tips{margin:4px 0 2px;padding-left:20px}
@@ -235,28 +236,28 @@ html[data-wx~="rain"] .scene .sunc,html[data-wx~="snow"] .scene .sunc{opacity:.2
 // pt: [name, lat, lon, state, utcOffset, note]
 const P=(n,la,lo,st,tz,note)=>({n,la,lo,st,tz,note:note||""});
 const LEGS=[
-{date:"2026-11-27",from:"San Francisco CA",to:"Oregon House CA",miles:165,route:"I-80 E, I-505 N, I-5 N, CA-20 E",pts:[
+{date:"2026-11-27",from:"San Francisco CA",to:"Oregon House CA",miles:151,drive:3.2,route:"I-80 E, I-505 N, I-5 N, CA-20 E",pts:[
  P("San Francisco",37.77,-122.42,"CA",-8),P("Fairfield (I-80)",38.25,-122.04,"CA",-8),P("Dunnigan (I-505/I-5)",38.89,-122.0,"CA",-8),P("Colusa (CA-20)",39.21,-122.01,"CA",-8),P("Yuba City",39.14,-121.62,"CA",-8),P("Oregon House",39.35,-121.27,"CA",-8)]},
-{date:"2026-11-28",from:"Oregon House CA",to:"Winnemucca NV",miles:320,route:"CA-20 E, I-80 E over Donner Pass 7,227 ft",alt:"Alternates if closed: US-50 Echo Summit, CA-70 Beckwourth Pass",pts:[
+{date:"2026-11-28",from:"Oregon House CA",to:"Winnemucca NV",miles:282,drive:5.42,route:"CA-20 E, I-80 E over Donner Pass 7,227 ft",alt:"Alternates if closed: US-50 Echo Summit, CA-70 Beckwourth Pass",pts:[
  P("Oregon House",39.35,-121.27,"CA",-8),P("Grass Valley (CA-20)",39.22,-121.06,"CA",-8),P("Emigrant Gap (I-80)",39.30,-120.65,"CA",-8),P("Donner Summit 7,227 ft",39.32,-120.33,"CA",-8,"pass"),P("Truckee",39.33,-120.18,"CA",-8),P("Reno",39.53,-119.81,"NV",-8),P("Fernley",39.61,-119.25,"NV",-8),P("Lovelock",40.18,-118.47,"NV",-8),P("Winnemucca",40.97,-117.74,"NV",-8)]},
-{date:"2026-11-29",from:"Winnemucca NV",to:"American Fork UT",miles:387,route:"I-80 E, Bonneville Salt Flats, I-215, I-15 S",pts:[
+{date:"2026-11-29",from:"Winnemucca NV",to:"American Fork UT",miles:383,drive:6.32,route:"I-80 E, Bonneville Salt Flats, I-215, I-15 S",pts:[
  P("Winnemucca",40.97,-117.74,"NV",-8),P("Battle Mountain",40.64,-116.93,"NV",-8),P("Elko",40.83,-115.76,"NV",-8),P("Wells",41.11,-114.96,"NV",-8),P("Wendover",40.74,-114.04,"UT",-7),P("Bonneville Salt Flats",40.77,-113.8,"UT",-7),P("Grantsville (I-80)",40.6,-112.5,"UT",-7),P("Salt Lake City (I-215)",40.76,-111.89,"UT",-7),P("American Fork",40.377,-111.795,"UT",-7)]},
-{date:"2026-11-30",from:"American Fork UT",to:"Eden WY",miles:245,route:"I-15 N, I-80 E Parleys/Echo Canyon, US-191 N from Rock Springs",pts:[
+{date:"2026-11-30",from:"American Fork UT",to:"Eden WY",miles:240,drive:4.2,route:"I-15 N, I-80 E Parleys/Echo Canyon, US-191 N from Rock Springs",pts:[
  P("American Fork",40.377,-111.795,"UT",-7),P("Salt Lake City",40.76,-111.89,"UT",-7),P("Parleys Summit 7,120 ft",40.75,-111.57,"UT",-7,"pass"),P("Echo Canyon",40.97,-111.43,"UT",-7),P("Evanston WY",41.27,-110.96,"WY",-7),P("Fort Bridger",41.32,-110.39,"WY",-7),P("Green River",41.53,-109.47,"WY",-7),P("Rock Springs",41.59,-109.2,"WY",-7),P("Eden",42.04,-109.43,"WY",-7)]},
-{date:"2026-12-01",from:"Eden WY",to:"Estes Park CO",miles:400,route:"US-191 S, I-80 E to Laramie, US-287 S, US-34 W Big Thompson Canyon",pts:[
+{date:"2026-12-01",from:"Eden WY",to:"Estes Park CO",miles:346,drive:6.58,route:"US-191 S, I-80 E to Laramie, US-287 S, US-34 W Big Thompson Canyon",pts:[
  P("Eden",42.04,-109.43,"WY",-7),P("Rock Springs",41.59,-109.2,"WY",-7),P("Rawlins",41.79,-107.24,"WY",-7),P("Elk Mountain WY (I-80)",41.68,-106.42,"WY",-7,"pass"),P("Laramie",41.31,-105.59,"WY",-7),P("Virginia Dale (US-287)",40.96,-105.38,"CO",-7),P("Fort Collins",40.59,-105.08,"CO",-7),P("Loveland",40.40,-105.07,"CO",-7),P("Big Thompson Canyon",40.42,-105.33,"CO",-7,"pass"),P("Estes Park",40.37,-105.52,"CO",-7)]},
 {date:"2026-12-02",rest:true,from:"Estes Park CO",to:"Estes Park CO",miles:0,route:"Rest day",pts:[P("Estes Park",40.37,-105.52,"CO",-7)]},
-{date:"2026-12-03",from:"Estes Park CO",to:"Broken Bow NE",miles:430,route:"US-34 E, I-76 E, I-80 E, NE-92/NE-2",pts:[
+{date:"2026-12-03",from:"Estes Park CO",to:"Broken Bow NE",miles:370,drive:7.05,route:"US-34 E, I-76 E, I-80 E, NE-92/NE-2",pts:[
  P("Estes Park",40.37,-105.52,"CO",-7),P("Big Thompson Canyon",40.42,-105.33,"CO",-7,"pass"),P("Loveland",40.40,-105.07,"CO",-7),P("Fort Morgan (I-76)",40.25,-103.80,"CO",-7),P("Sterling",40.63,-103.21,"CO",-7),P("Julesburg",40.99,-102.26,"CO",-7),P("Ogallala (I-80)",41.13,-101.72,"NE",-6),P("North Platte",41.12,-100.77,"NE",-6),P("Lexington",40.78,-99.74,"NE",-6),P("Kearney",40.70,-99.08,"NE",-6),P("Broken Bow",41.40,-99.64,"NE",-6)]},
-{date:"2026-12-04",from:"Broken Bow NE",to:"Roca NE",miles:190,route:"NE-2 E, Grand Island, I-80 E, Lincoln, US-77 S",pts:[
+{date:"2026-12-04",from:"Broken Bow NE",to:"Roca NE",miles:187,drive:3.57,route:"NE-2 E, Grand Island, I-80 E, Lincoln, US-77 S",pts:[
  P("Broken Bow",41.40,-99.64,"NE",-6),P("Ravenna (NE-2)",41.03,-98.92,"NE",-6),P("Grand Island",40.92,-98.34,"NE",-6),P("York (I-80)",40.87,-97.59,"NE",-6),P("Lincoln",40.81,-96.70,"NE",-6),P("Roca",40.65,-96.66,"NE",-6)]},
-{date:"2026-12-05",from:"Roca NE",to:"Winterset IA",miles:200,route:"US-77 N, I-80 E via Omaha, US-169 S",pts:[
+{date:"2026-12-05",from:"Roca NE",to:"Winterset IA",miles:193,drive:3.75,route:"US-77 N, I-80 E via Omaha, US-169 S",pts:[
  P("Roca",40.65,-96.66,"NE",-6),P("Lincoln",40.81,-96.70,"NE",-6),P("Omaha",41.26,-96.01,"NE",-6),P("Council Bluffs",41.26,-95.85,"IA",-6),P("Atlantic IA (I-80)",41.40,-95.01,"IA",-6),P("Winterset",41.33,-94.01,"IA",-6)]},
-{date:"2026-12-06",from:"Winterset IA",to:"North Utica IL",miles:300,route:"I-80 E",pts:[
+{date:"2026-12-06",from:"Winterset IA",to:"North Utica IL",miles:295,drive:5.51,route:"I-80 E",pts:[
  P("Winterset",41.33,-94.01,"IA",-6),P("Des Moines",41.59,-93.62,"IA",-6),P("Grinnell",41.74,-92.72,"IA",-6),P("Iowa City",41.66,-91.53,"IA",-6),P("Davenport",41.52,-90.58,"IA",-6),P("Geneseo IL",41.45,-90.15,"IL",-6),P("Princeton IL",41.37,-89.46,"IL",-6),P("North Utica",41.35,-89.02,"IL",-6)]},
-{date:"2026-12-07",from:"North Utica IL",to:"Flint MI",miles:395,extraH:1.5,dep:9,route:"I-80/I-55 to Chicago O'Hare drop-off (leave 9 AM), then I-94 E around Lake Michigan, I-69 N",pts:[
+{date:"2026-12-07",from:"North Utica IL",to:"Flint MI",miles:393,drive:8.26,extraH:1.5,dep:9,route:"I-80/I-55 to Chicago O'Hare drop-off (leave 9 AM), then I-94 E around Lake Michigan, I-69 N",pts:[
  P("North Utica",41.35,-89.02,"IL",-6),P("Joliet",41.52,-88.08,"IL",-6),P("Chicago O'Hare (drop-off)",41.98,-87.90,"IL",-6,"drop"),P("Gary IN (I-94)",41.59,-87.35,"IN",-6),P("Michigan City IN",41.71,-86.90,"IN",-6),P("Benton Harbor MI",42.12,-86.45,"MI",-5),P("Kalamazoo",42.29,-85.59,"MI",-5),P("Marshall (I-69)",42.27,-84.96,"MI",-5),P("Lansing",42.73,-84.55,"MI",-5),P("Flint",43.01,-83.69,"MI",-5)]},
-{date:"2026-12-08",from:"Flint MI",to:"Toronto ON",miles:200,extraH:0.75,route:"I-69 E, Blue Water Bridge Port Huron/Sarnia, ON-402 E, ON-401 E",alt:"Alt: ON-40 S to Chatham then 401",pts:[
+{date:"2026-12-08",from:"Flint MI",to:"Toronto ON",miles:250,drive:4.66,extraH:0.75,route:"I-69 E, Blue Water Bridge Port Huron/Sarnia, ON-402 E, ON-401 E",alt:"Alt: ON-40 S to Chatham then 401",pts:[
  P("Flint",43.01,-83.69,"MI",-5),P("Lapeer",43.05,-83.32,"MI",-5),P("Port Huron / Blue Water Bridge",42.97,-82.45,"MI",-5),P("Sarnia",42.97,-82.31,"ON",-5),P("London ON (ON-402/401)",42.98,-81.25,"ON",-5),P("Woodstock ON",43.13,-80.75,"ON",-5),P("Milton ON",43.52,-79.88,"ON",-5),P("Toronto",43.65,-79.38,"ON",-5)]}
 ];
 const TIPS={
@@ -470,11 +471,14 @@ async function loadLeg(i,force){
 const LV=["ok","warn","bad"];
 const LBL={ice:["Ice clear","Ice risk","Ice likely"],snow:["No snow","Snow possible","Snow expected"],wind:["Wind calm","Gusty","High wind"]};
 function pill(cls,txt){return '<span class="pill '+cls+'"><span>'+esc(txt)+'</span></span>'}
+// Road time from routing plus one 30-min stop plus fixed extras (drop-off, border). Falls back to 55 mph.
+function legH(leg){return leg.drive!=null?leg.drive+0.5+(leg.extraH||0):leg.miles/55+(leg.extraH||0)}
+const hm=h=>{const m=Math.round(h*4)*15,H=Math.floor(m/60);return H?H+" h"+(m%60?" "+m%60+" min":""):m+" min"};
 function depTime(leg){const v=lsGet("rt1dep:"+leg.date);return v!=null?v:(leg.dep||8)}
 function arrival(leg){
  if(leg.rest)return null;
  const o=leg.pts[0],d=leg.pts[leg.pts.length-1];
- const dep=depTime(leg)*60,hrs=leg.miles/55+(leg.extraH||0);
+ const dep=depTime(leg)*60,hrs=legH(leg);
  const arr=dep+hrs*60+(d.tz-o.tz)*60;
  const ss=sunsetMin(d.la,d.lo,leg.date,d.tz);
  return {arr,ss,dark:ss!=null&&arr>ss,near:ss!=null&&arr>ss-45&&arr<=ss};
@@ -551,7 +555,7 @@ const OFFROAD=/coastal|beach|rip current|surf|marine|small craft|gale|lakeshore|
 function passWin(leg){
  // When we are at each waypoint, as [startUTC,endUTC], from the planned departure and a 55 mph pace.
  const [y,m,dd]=leg.date.split("-").map(Number),pts=leg.pts,o=pts[0];
- const dep=Date.UTC(y,m-1,dd)+(depTime(leg)-o.tz)*36e5,dur=(leg.miles/55+(leg.extraH||0))*36e5;
+ const dep=Date.UTC(y,m-1,dd)+(depTime(leg)-o.tz)*36e5,dur=legH(leg)*36e5;
  const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+hav(pts[i-1].la,pts[i-1].lo,pts[i].la,pts[i].lo));
  const tot=cum[cum.length-1]||1,last=pts.length-1;
  // Tonight's stop stays relevant until the next morning's departure (overnight storms, icy start).
@@ -654,6 +658,32 @@ function priorities(leg,d,an,al,cv,arr,dayN,isToday){
  if(li.length>5)h+='<details class="primore"><summary>See '+(li.length-5)+' more</summary><ul class="pri" role="list">'+li.slice(5).join("")+'</ul></details>';
  return h;
 }
+// One-glance summary at the top of each day, from live forecast where loaded.
+function daySum(leg,an,cv,arr){
+ const nm=p=>p.n.replace(/ [\d,]+ ft$/,"").replace(/ \(.*\)$/,"");
+ const A=an.map((a,i)=>a?{a,p:leg.pts[i]}:null).filter(Boolean);
+ const near=f=>[...new Set(A.filter(x=>f(x.a)).map(x=>nm(x.p)))].slice(0,2).join(" and ");
+ const s=[];
+ if(!leg.rest)s.push("About "+hm(leg.drive!=null?leg.drive:leg.miles/55)+" of driving"+(leg.extraH?" plus "+hm(leg.extraH)+(leg.pts.some(p=>p.note==="drop")?" for the O'Hare drop-off":" at the border"):"")+".");
+ if(A.length&&!LOADING){
+  const w=[];let q;
+  if((q=near(a=>a.snow>=1||a.preSnow)))w.push("snow or ice possible near "+q);
+  else if((q=near(a=>a.ice>=1)))w.push("ice risk near "+q);
+  if((q=near(a=>a.frzFog&&!(a.snow>=1||a.preSnow||a.ice>=1))))w.push("freezing fog early near "+q);
+  if((q=near(a=>a.rainHrs>=2)))w.push("rain near "+q);
+  if((q=near(a=>a.wind>=1)))w.push("gusty near "+q);
+  const lo=Math.min(...A.map(x=>x.a.tmin)),hi=Math.max(...A.map(x=>x.a.tmax));
+  const t=w.length?w.join("; "):(leg.rest?"Dry":"Dry the whole way");
+  s.push(t.charAt(0).toUpperCase()+t.slice(1)+", "+tRange(lo,hi)+".");
+  if(cv&&cv.level>=1&&!leg.rest)s.push(cv.t+".");
+ }
+ if(!leg.rest){
+  const o=leg.pts[0],k=leg.pts.find(p=>p.tz!==o.tz);
+  if(k)s.push("Clocks "+(k.tz>o.tz?"go forward":"go back")+" "+Math.abs(k.tz-o.tz)+" hour"+(Math.abs(k.tz-o.tz)>1?"s":"")+" at "+nm(k)+".");
+  if(arr&&arr.ss!=null){const late=depTime(leg)*60+(arr.ss-arr.arr);s.push("Leave by "+fmtMin(Math.floor(late/15)*15)+" to arrive before the "+fmtMin(arr.ss)+" sunset.")}
+ }else s.push("No driving today.");
+ return '<div class="daysum">'+esc(s.join(" "))+'</div>';
+}
 function renderAll(){
  const leg=LEGS[SEL],t=todayIdx(),dayN=SEL+1;
  setTheme(SEL);renderDays();
@@ -662,8 +692,9 @@ function renderAll(){
  const al=legAlerts(d,leg);
  const isToday=ymd(new Date())===leg.date;
  let h='<div class="card"><div class="dayhead"><div class="stamp"><small>DAY</small><span>'+dayN+'</span></div><div><h2>'+(leg.rest?"Rest day in Estes Park CO":esc(leg.from)+" to "+esc(leg.to))+'</h2><div class="date">'+esc(fmtDate(leg.date))+(isToday?'<span class="badge">Today</span>':leg.date<ymd(new Date())?'<span class="badge view">Past</span>':'')+'</div></div></div>';
+ h+=daySum(leg,an,d&&!LOADING?chainVerdict(leg,an,al,(d.alerts&&d.alerts.fails)||0):null,arr);
  if(leg.rest)h+='<div class="restban">REST DAY!<small>No driving. Izzy gets a long walk.</small></div>';
- else h+='<div class="route">'+esc(leg.route)+(leg.miles?" - about "+miKm(leg.miles):"")+(leg.alt?"<br>"+esc(leg.alt):"")+'</div>';
+ else h+='<div class="route">'+esc(leg.route)+(leg.miles?" - about "+miKm(leg.miles)+(leg.drive?", "+hm(leg.drive)+" of driving":""):"")+(leg.alt?"<br>"+esc(leg.alt):"")+'</div>';
  if(!leg.rest&&(isToday||leg.date===ymd(new Date(Date.now()+864e5))))h+='<div class="links gm"><a href="'+esc(gmaps(leg,isToday))+'" target="_blank" rel="noopener">Live traffic in Google Maps<small>'+(isToday?"from where you are, with alternatives":"check again before you leave")+'</small></a></div>';
  if(d&&!LOADING){
   const flagAn=an.filter(Boolean);
