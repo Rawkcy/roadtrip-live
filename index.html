@@ -222,7 +222,6 @@ html[data-wx~="rain"] .scene .sunc,html[data-wx~="snow"] .scene .sunc{opacity:.2
 <section id="nowcard"></section>
 <section id="journal"></section>
 <section id="wx"></section>
-<section id="links"></section>
 <section class="card" id="playlist" style="padding-top:20px;margin-top:16px"><h3 style="font-size:19px">Road trip playlist</h3><div class="small" style="margin:2px 0 10px">Made for us by our friends</div><iframe title="Road trip playlist" style="border-radius:12px;border:0;width:100%;display:block" src="https://open.spotify.com/embed/playlist/5eNXsOG83mOkcU5B3yiGV1?utm_source=generator" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="small" style="margin-top:8px"><a href="https://open.spotify.com/playlist/5eNXsOG83mOkcU5B3yiGV1" target="_blank" rel="noopener" style="color:var(--info);font-weight:700">Open the playlist in Spotify</a></div></section>
 <section class="card" id="photos" style="padding-top:20px"><h3 style="font-size:19px">Trip photos</h3><div class="small" style="margin:2px 0 10px">Our shared album, added to as we go</div><div class="links gm"><a href="https://photos.google.com/share/AF1QipO4lLsUXjFVOOn9V-ig7TRqpz22KIbm4Q4ThbRgnMRk4ufKUo4lYQ4Ig9bc4p6FLw?key=LTIzNy13N3YyRF9nRDNiZUR2Sm1mWUtQdXNLbjN3" target="_blank" rel="noopener">Open the album in Google Photos</a></div></section>
 <footer>Forecasts come from the National Weather Service and Open-Meteo and are advisory only. Always confirm road status and chain or traction requirements on the official state page before driving. Forecasts more than about 6 days out are low confidence.</footer>
@@ -718,7 +717,7 @@ function renderAll(){
  const cd=$("#calc");if(cd)cd.ontoggle=()=>{CALC_OPEN=cd.open};
  // WEATHER
  const ahead=daysBetween(ymd(new Date()),leg.date);
- let w='<h3 class="sec">Weather along the way \u00b7 Day '+dayN+'</h3><div class="small">Along the route, 8 AM to 6 PM'+(leg.pts.length>2?'. Swipe for each stop.':'.')+'</div>';
+ let w='<h3 class="sec">Weather along the way \u00b7 Day '+dayN+'</h3><div class="small">Along the route, 8 AM to 6 PM'+'.'+(leg.pts.length>2?' <b>Scroll right \u2192 to see the whole route.</b>':'')+'</div>';
  if(ahead>=3)w+='<div class="note warn"><b>Weather subject to change as days get closer.</b></div>';
  if(!d||LOADING)w+='<div class="spin">Loading...</div>';
  else{
@@ -747,12 +746,6 @@ function renderAll(){
   w+='<details class="small"><summary>How ice, snow and wind are judged</summary>Ice rule: temp 34°F / 1°C or below with precip or fog, or 32°F / 0°C or below within 12 hours after rain. Snow: any snow in forecast. Wind: gusts 40 mph / 64 km/h or more (gusts marked ~ are estimated from sustained wind).</details>';
  }
  $("#wx").innerHTML=w;
- // LINKS
- const sts=[...new Set(leg.pts.map(p=>p.st))];
- let l='<h3 class="sec">Roads and cameras</h3><div class="links">';
- sts.forEach(s=>{(STATES[s]?STATES[s].links:[]).forEach(k=>{l+='<a href="'+k[1]+'" target="_blank" rel="noopener">'+esc(k[0])+'<small>'+esc(k[2])+'</small></a>'})});
- l+='<a href="https://forecast.weather.gov/MapClick.php?lat='+dest.la+'&lon='+dest.lo+'" target="_blank" rel="noopener">NWS forecast, '+esc(dest.n)+'<small>tonight\'s stop</small></a></div>';
- $("#links").innerHTML=l;
  drawMap(an);
 }
 
