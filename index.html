@@ -162,6 +162,8 @@ html[data-wx~="snow"] body{background-image:linear-gradient(rgba(225,238,252,.4)
 .jtitle{font:600 32px/1 Caveat,cursive;color:var(--accent);margin:0}
 .jby{font-size:12.5px;color:var(--mute);font-weight:600;margin:2px 0 10px}
 .jtext{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.6}
+.jtimes{display:flex;gap:22px;margin:0 0 12px}.jtimes span{display:flex;flex-direction:column}.jtimes small,.jtedit small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.jtimes b{font-size:18px}
+.jtedit{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}.jtedit label{display:flex;flex-direction:column;gap:3px}.jtedit input{min-height:40px;font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 8px}
 .jempty{font:600 21px/1.25 Caveat,cursive;color:var(--mute);margin:2px 0 4px}
 .jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin:8px 0}
 .jcell{display:flex;flex-direction:column;gap:6px}
@@ -358,8 +360,8 @@ async function nws(p,date){
  });
  return trim(hours,date);
 }
-async function openmeteo(p,date){
- const u="https://api.open-meteo.com/v1/forecast?latitude="+p.la+"&longitude="+p.lo+"&hourly=temperature_2m,precipitation,snowfall,weathercode,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&forecast_days=16";
+async function openmeteo(p,date,hist){
+ const u="https://api.open-meteo.com/v1/forecast?latitude="+p.la+"&longitude="+p.lo+"&hourly=temperature_2m,precipitation,snowfall,weathercode,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto"+(hist?"&start_date="+addDays(date,-1)+"&end_date="+addDays(date,1):"&forecast_days=16");
  const j=await getJSON(u);const h=j.hourly;
  const hours=h.time.map((t,i)=>{
   const c=h.weathercode[i];
@@ -424,7 +426,34 @@ async function fetchAlerts(leg){
  });
  return {list:Object.values(map),fails,total:us.length,failed};
 }
+// A day that is over shows recorded weather (Open-Meteo history), not a forecast. The first time a
+// signed-in browser sees a settled past day, it saves that record to weather/day-N.json and never
+// overwrites it, so a past day's weather never changes.
+const ptsKey=leg=>leg.pts.map(p=>p.la+","+p.lo).join(";");
+function settled(date){const n=daysBetween(date,ymd(new Date()));return n>=2||(n===1&&new Date().getHours()>=10)}
+async function freezePast(i,out){
+ const path="weather/day-"+(i+1)+".json",g=await gh("GET",path);
+ if(g.status===200)return;if(g.status!==404)throw ghErr(g);
+ const rec={date:out.date,key:out.key,saved:new Date().toISOString(),pts:out.pts};
+ const p=await gh("PUT",path,{message:"Record weather for day "+(i+1),content:b64enc(JSON.stringify(rec)+"\n")});
+ if(!p.ok&&p.status!==422)throw ghErr(p);
+}
+async function loadPast(i){
+ const leg=LEGS[i],k=ptsKey(leg),lk="rt1past:"+leg.date,c=lsGet(lk);
+ if(c&&c.key===k&&(c.frozen||Date.now()-c.ts<6*36e5))return c;
+ try{const r=await fetch("weather/day-"+(i+1)+".json?t="+Date.now(),{cache:"no-store"});
+  if(r.ok){const j=await r.json();if(j&&j.key===k&&Array.isArray(j.pts)&&j.pts.length===leg.pts.length&&j.pts.every(p=>p&&Array.isArray(p.hours))){
+   const o={ts:Date.parse(j.saved)||Date.now(),date:leg.date,key:k,past:true,frozen:true,pts:j.pts.map(p=>({hours:p.hours,src:String(p.src||"Open-Meteo, recorded weather")})),alerts:{list:[],fails:0,total:0}};lsSet(lk,o);return o}}}catch(e){}
+ const pts=await pool(leg.pts,4,p=>openmeteo(p,leg.date,true).then(h=>{if(!analyze(h,leg.date))throw new Error("no record");return h}));
+ const out={ts:Date.now(),date:leg.date,key:k,past:true,pts:pts.map(x=>Array.isArray(x)?{hours:x,src:"Open-Meteo, recorded weather"}:{err:(x&&x.err)||"failed"}),alerts:{list:[],fails:0,total:0}};
+ if(out.pts.every(p=>!p.err)){
+  if(J.tok&&settled(leg.date)){try{await freezePast(i,out);out.frozen=true}catch(e){}}
+  lsSet(lk,out);
+ }
+ return out;
+}
 async function loadLeg(i,force){
+ if(LEGS[i].date<ymd(new Date()))return loadPast(i);
  const leg=LEGS[i],key="rt3leg:"+leg.date+":"+leg.pts.map(p=>p.la+","+p.lo).join(";");
  const c=lsGet(key);
  if(!force&&c&&c.date===leg.date&&c.alerts&&!c.alerts.fails&&Date.now()-c.ts<60*60*1000)return c;
@@ -554,7 +583,7 @@ function legAlerts(d,leg){
 function updateStatus(){
  const w=$("#stWx"),l=$("#stLoc");if(!w||!l)return;
  const rb=$("#rf");if(rb)rb.disabled=!!LOADING;
- w.textContent=LOADING?"Weather: updating...":(DATA?"Weather: updated "+new Date(DATA.ts).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+", refreshes every hour":"Weather: not loaded, refreshes every hour");
+ w.textContent=LOADING?"Weather: updating...":(DATA&&DATA.past?(DATA.frozen?"Weather: recorded on the day, saved":"Weather: recorded on the day"):DATA?"Weather: updated "+new Date(DATA.ts).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+", refreshes every hour":"Weather: not loaded, refreshes every hour");
  const p=PINGS[PINGS.length-1];
  l.textContent=p?"Location: last ping "+ageTxt(Date.now()-p.t)+", checks every 10 min":"Location: no pings yet, checks every 10 min"+(PERR?" ("+PERR+")":"");
 }
@@ -636,7 +665,7 @@ function daySum(leg,an){
   s.push(t.charAt(0).toUpperCase()+t.slice(1)+". "+tRange(lo,hi)+".");
  }else s.push("No forecast yet for this day.");
  if(!leg.rest){
-  s.push(leg.miles>TANK_MI?"Gas: "+leg.miles+" mi is more than one winter tank, so fill up the night before and top up at the break.":"Gas: one full tank covers today; fill up the night before.");
+  if(leg.date>=ymd(new Date()))s.push(leg.miles>TANK_MI?"Gas: "+leg.miles+" mi is more than one winter tank, so fill up the night before and top up at the break.":"Gas: one full tank covers today; fill up the night before.");
   const o=leg.pts[0],k=leg.pts.find(p=>p.tz!==o.tz);
   if(k)s.push("Clocks "+(k.tz>o.tz?"go forward":"go back")+" "+Math.abs(k.tz-o.tz)+" hour"+(Math.abs(k.tz-o.tz)>1?"s":"")+" at "+shortN(k.n)+".");
  }
@@ -645,12 +674,15 @@ function daySum(leg,an){
 // Map and list show the start, at most 3 stops and tonight's stop. Every point is still checked;
 // each hidden point folds into the nearest shown stop so its hazard is never lost.
 function shownIdx(leg){const n=leg.pts.length;return n<=2?leg.pts.map((_,i)=>i):[0].concat(leg.sh||[],[n-1])}
+function jTimes(i){const d=J.m.days[String(i+1)]||{},m=s=>s?+s.slice(0,2)*60+ +s.slice(3,5):null;return {left:m(d.left),arr:m(d.arr)}}
 function stopRows(leg,an,d){
  const S=shownIdx(leg),n=leg.pts.length;
  const G=leg.pts.map((_,i)=>S.reduce((b,s)=>{const x=Math.abs(s-i),y=Math.abs(b-i);return x<y||(x===y&&s>b)?s:b},S[0]));
  let eta=null;
  if(!leg.rest){const pts=leg.pts,cum=[0];for(let i=1;i<n;i++)cum.push(cum[i-1]+hav(pts[i-1].la,pts[i-1].lo,pts[i].la,pts[i].lo));
-  const tot=cum[n-1]||1,dep=depTime(leg)*60,dur=legH(leg)*60;eta=pts.map((p,i)=>dep+dur*cum[i]/tot+(p.tz-pts[0].tz)*60)}
+  const jt=jTimes(LEGS.indexOf(leg)),tzd=(pts[n-1].tz-pts[0].tz)*60,real=jt.left!=null&&jt.arr!=null&&jt.arr-tzd>jt.left;
+  const tot=cum[n-1]||1,dep=real?jt.left:depTime(leg)*60,dur=real?jt.arr-tzd-jt.left:legH(leg)*60;
+  if(real||leg.date>=ymd(new Date()))eta=pts.map((p,i)=>dep+dur*cum[i]/tot+(p.tz-pts[0].tz)*60)}
  const lvOf=a=>Math.max(a.ice,a.snow,a.wind);
  return S.map(s=>{
   const p=leg.pts[s],mem=leg.pts.map((_,j)=>j).filter(j=>G[j]===s),A=mem.filter(j=>an[j]).map(j=>({a:an[j],p:leg.pts[j]}));
@@ -677,6 +709,8 @@ function verdict(leg,an,al,cv,arr,d,sum){
  const A=an.filter(Boolean);
  const alv=al.reduce((m,x)=>Math.max(m,(x.sev==="Extreme"||x.sev==="Severe")?2:1),0);
  if(leg.rest)return {lv:alv,t:alv?"No driving today, alert in effect":"No driving today",s:"Izzy gets a long walk. "+sum};
+ if(leg.date<ymd(new Date())){if(!A.length)return {lv:0,t:"Weather on the day",s:"The weather record for this day did not load. Refresh in a minute."};
+  let p=Math.max(0,...A.map(a=>Math.max(a.ice,a.snow,a.wind)));if(A.some(a=>a.preSnow||a.frzFog))p=Math.max(p,1);return {lv:p,t:"Weather on the day",s:sum}}
  if(!A.length)return leg.date<ymd(new Date())?{lv:0,t:"Driven",s:"This day is done, so there is no forecast to show."}:{lv:1,t:"No forecast yet",s:sum};
  let lv=Math.max(0,...A.map(a=>Math.max(a.ice,a.snow,a.wind)));
  if(A.some(a=>a.preSnow||a.frzFog))lv=Math.max(lv,1);
@@ -688,7 +722,7 @@ function verdict(leg,an,al,cv,arr,d,sum){
  return {lv,t,s:sum};
 }
 function renderAll(){
- const leg=LEGS[SEL],dayN=SEL+1,today=ymd(new Date()),isToday=today===leg.date;
+ const leg=LEGS[SEL],dayN=SEL+1,today=ymd(new Date()),isToday=today===leg.date,isPast=leg.date<today,jt=jTimes(SEL);
  setTheme(SEL);renderDays();
  const arr=arrival(leg),d=DATA,ready=!!(d&&!LOADING);
  const an=d?d.pts.map((p,i)=>p.err?null:analyze(p.hours,leg.date,p.lowConf,i===leg.pts.length-1&&arr?Math.ceil(arr.arr/60)+2:0)):[];
@@ -703,7 +737,8 @@ function renderAll(){
   const late=arr&&arr.ss!=null?depTime(leg)*60+(arr.ss-arr.arr):null;
   h+='<div class="stats"><div class="stat"><small>Distance</small><b>'+leg.miles+' mi</b><span>'+Math.round(leg.miles*1.609)+' km</span></div>'+
    '<div class="stat"><small>Driving</small><b>'+hm(driveH(leg))+'</b><span>'+(x.length?"+ "+esc(x.join(", + ")):"no stops needed")+'</span></div>'+
-   '<div class="stat"><small>Leave by</small><b>'+(late!=null?fmtMin(Math.floor(late/15)*15):"n/a")+'</b><span>'+(arr&&arr.ss!=null?"sunset "+fmtMin(arr.ss).replace(/ [AP]M$/,""):"")+'</span></div></div>';
+   (jt.left!=null||isPast?'<div class="stat"><small>Left</small><b>'+(jt.left!=null?fmtMin(jt.left):"\u2013")+'</b><span>'+(jt.arr!=null?"arrived "+fmtMin(jt.arr):isPast?"not logged":"")+'</span></div>':
+   '<div class="stat"><small>Leave by</small><b>'+(late!=null?fmtMin(Math.floor(late/15)*15):"n/a")+'</b><span>'+(arr&&arr.ss!=null?"sunset "+fmtMin(arr.ss).replace(/ [AP]M$/,""):"")+'</span></div>')+'</div>';
  }else h+='<div style="height:12px"></div>';
  if(ready){const v=verdict(leg,an,al,cv,arr,d,daySum(leg,an));h+='<div class="verdict '+LV[v.lv]+'"><div><b>'+esc(v.t)+'</b><span>'+esc(v.s)+'</span></div></div>'}
  else h+='<div class="verdict na"><div><b>Checking weather and alerts...</b></div></div>';
@@ -717,9 +752,9 @@ function renderAll(){
    return '<li class="'+(r.dest?"dest":"")+'"><span class="eta">'+(e?esc(e[0])+'<small>'+esc(e[1])+'</small>':'')+'</span><span class="snm"><b>'+esc(shortN(r.p.n))+'</b><span class="'+(r.lv>0?"l"+r.lv:"")+'">'+esc(r.txt)+'</span>'+(r.low!=null?'<em>Low tonight '+esc(tF(r.low))+'</em>':'')+'</span><span class="st">'+(r.tmin!=null?Math.round(r.tmin)+"–"+Math.round(r.tmax)+"°F<small>"+C(r.tmin)+"–"+C(r.tmax)+"°C</small>":"")+'</span></li>';
   }).join("")+'</ol>';
   if(d.pts.some(p=>p.nwsErr))b+='<div class="note warn">The weather service was busy for some stops, so Open-Meteo filled in. Refresh in a minute for NWS data.</div>';
-  b+=priorities(leg,d,an,al,cv);
- }else b+='<div class="spin">Loading live weather...</div>';
- if(arr){
+  if(!isPast)b+=priorities(leg,d,an,al,cv);
+ }else b+='<div class="spin">'+(isPast?"Loading the weather record...":"Loading live weather...")+'</div>';
+ if(arr&&!isPast&&jt.arr==null){
   b+='<div class="dep"><label for="dep">Leaving at</label><select id="dep">';
   for(let m=360;m<=660;m+=30)b+='<option value="'+m/60+'"'+(m/60===depTime(leg)?" selected":"")+'>'+fmtMin(m)+'</option>';
   b+='</select><span>arrive <b>'+fmtMin(arr.arr)+'</b>'+(arr.dark?' <span class="late">after sunset</span>':arr.near?' <span class="late">near sunset</span>':'')+'</span></div>';
@@ -860,13 +895,16 @@ function jclean(m){
  const out={days:{}};if(!m||typeof m!=="object"||!m.days||typeof m.days!=="object")return out;
  Object.keys(m.days).forEach(k=>{if(!/^\d{1,2}$/.test(k))return;const d=m.days[k]||{};
   out.days[k]={text:typeof d.text==="string"?d.text.slice(0,4000):"",updated:typeof d.updated==="string"?d.updated:"",
+   left:/^([01]\d|2[0-3]):[0-5]\d$/.test(d.left)?d.left:"",arr:/^([01]\d|2[0-3]):[0-5]\d$/.test(d.arr)?d.arr:"",
    photos:(Array.isArray(d.photos)?d.photos:[]).filter(p=>p&&typeof p.path==="string"&&JPATH.test(p.path)).map(p=>({path:p.path,w:Math.max(0,+p.w|0),h:Math.max(0,+p.h|0),caption:typeof p.caption==="string"?p.caption.slice(0,300):""}))}});
  return out;
 }
 function jmerge(m){Object.keys(m.days).forEach(k=>{const a=J.m.days[k],b=m.days[k];if(!a||(b.updated||"")>=(a.updated||""))J.m.days[k]=b})}
 async function loadManifest(){
+ const sig=()=>JSON.stringify(jTimes(SEL)),before=sig();
  try{const r=await fetch("journal/index.json?t="+Date.now(),{cache:"no-store"});if(r.ok)jmerge(jclean(await r.json()))}catch(e){}
  if(!J.busy)renderJournal();
+ if(sig()!==before&&!LOADING&&typeof renderAll==="function")renderAll();
 }
 function setMsg(kind,text){J.msg=text?{kind,text}:null;renderJournal(true)}
 function jday(m,k){const key=String(k);if(!m.days[key])m.days[key]={text:"",updated:"",photos:[]};return m.days[key]}
@@ -933,6 +971,16 @@ async function jSaveText(txt){
  catch(e){J.draft=txt;J.msg={kind:"bad",text:(e.message||"Could not save.")+" Your text is kept: press Save to try again."}}
  J.busy=false;renderJournal(true);
 }
+async function jSaveTimes(left,arr){
+ const day=SEL+1,ok=v=>v===""||/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+ if(!ok(left)||!ok(arr)){setMsg("bad","Pick a time like 10:30 AM.");return}
+ J.busy=true;setMsg("info","Saving times...");
+ try{await jUpdate(m=>{const d=jday(m,day);d.left=left;d.arr=arr});
+  const d0=J.m.days[String(day)];if(d0){d0.left=left;d0.arr=arr}
+  J.msg={kind:"ok",text:"Times saved. "+JNOTE}}
+ catch(e){J.msg={kind:"bad",text:e.message||"Could not save the times."}}
+ J.busy=false;renderJournal(true);if(!LOADING)renderAll();
+}
 async function jDelPhoto(path){
  const day=SEL+1;J.busy=true;J.del=null;setMsg("info","Removing photo...");
  try{
@@ -955,6 +1003,8 @@ function renderJournal(force){
  const card=E("div",{class:"card jcard"});
  card.append(E("h3",{class:"jtitle",text:"From the road"}),
   E("div",{class:"jby",text:"Day "+day+" \u00b7 written by Carina and Rox"}));
+ const leg=LEGS[SEL],tm=s=>fmtMin(+s.slice(0,2)*60+ +s.slice(3,5));
+ if(!leg.rest&&(d.left||d.arr))card.append(E("div",{class:"jtimes"},[E("span",{},[E("small",{text:"Left"}),E("b",{text:d.left?tm(d.left):"\u2013"})]),E("span",{},[E("small",{text:"Arrived"}),E("b",{text:d.arr?tm(d.arr):"\u2013"})])]));
  if(!d.text&&!d.photos.length&&!J.edit){
   const fut=LEGS[SEL].date>ymd(new Date());
   card.append(E("p",{class:"jempty",text:fut?"Day "+day+" hasn't happened yet. Check back that evening.":"Nothing from Day "+day+" yet. We write here at the end of each driving day."}));
@@ -985,6 +1035,11 @@ function renderJournal(force){
    E("button",{class:"jbtn fill",text:"Add photos",disabled:J.busy?"":null,onclick:()=>fi.click()}),
    E("button",{class:"jbtn",text:d.text?"Edit journal entry":"Write journal entry",disabled:J.busy?"":null,onclick:()=>{J.edit=true;J.editDay=day;J.draft=null;J.msg=null;renderJournal(true)}})]);
   card.append(row);
+  if(!leg.rest&&leg.date<=ymd(new Date())){
+   const li=E("input",{type:"time",value:d.left||"","aria-label":"Time we left"}),ai=E("input",{type:"time",value:d.arr||"","aria-label":"Time we arrived"});
+   card.append(E("div",{class:"jtedit"},[E("label",{},[E("small",{text:"Left at"}),li]),E("label",{},[E("small",{text:"Arrived at"}),ai]),
+    E("button",{class:"jbtn",text:"Save times",disabled:J.busy?"":null,onclick:()=>jSaveTimes(li.value,ai.value)})]));
+  }
  }
  if(signed&&J.msg)card.append(E("div",{class:"note"+(J.msg.kind==="bad"?" bad":J.msg.kind==="ok"?"":" warn"),role:"status",text:J.msg.text}));
  root.append(card);
