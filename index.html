@@ -656,26 +656,33 @@ function stopRows(leg,an,d){
   const p=leg.pts[s],mem=leg.pts.map((_,j)=>j).filter(j=>G[j]===s),A=mem.filter(j=>an[j]).map(j=>({a:an[j],p:leg.pts[j]}));
   const r={p,i:s,dest:s===n-1&&!leg.rest,eta:eta?eta[s]:null,src:d&&d.pts[s]&&!d.pts[s].err?d.pts[s].src:""};
   if(!A.length){r.lv=-1;r.txt=d&&d.pts[s]&&d.pts[s].err?"Forecast unavailable. Refresh in a minute.":"No forecast for this date yet.";return r}
-  const own=an[s]||A[0].a;
+  const own=an[s]||A[0].a,ownAt=an[s]?"":" near "+shortN(A[0].p.n);
   const w=A.reduce((b,x)=>lvOf(x.a)>lvOf(b.a)?x:b,A.find(x=>x.p===p)||A[0]);
   r.tmin=Math.min(...A.map(x=>x.a.tmin));r.tmax=Math.max(...A.map(x=>x.a.tmax));r.lv=lvOf(w.a);r.own=own;
-  const at=w.p!==p?" near "+shortN(w.p.n):"";
-  if(r.lv>0){const a=w.a,h=[];if(a.ice)h.push(LBL.ice[a.ice]);if(a.snow)h.push(LBL.snow[a.snow]+(a.snowIn>=0.1?" ("+inCm(a.snowIn)+")":""));if(a.wind)h.push(LBL.wind[a.wind]+" to "+mphKm(a.gust,a.gustEst));r.txt=h.join(", ")+at}
+  if(r.lv>0){const mx=k=>A.reduce((b,x)=>x.a[k]>b.a[k]?x:b,A[0]),h=[],nr=x=>x.p!==p?" near "+shortN(x.p.n):"";let x;
+   if((x=mx("ice")).a.ice)h.push(LBL.ice[x.a.ice]+nr(x));
+   if((x=mx("snow")).a.snow)h.push(LBL.snow[x.a.snow]+(x.a.snowIn>=0.1?" ("+inCm(x.a.snowIn)+")":"")+nr(x));
+   if((x=mx("wind")).a.wind)h.push(LBL.wind[x.a.wind]+" to "+mphKm(x.a.gust,x.a.gustEst)+nr(x));
+   r.txt=h.join(", ")}
   else if(A.some(x=>x.a.preSnow)){r.lv=1;r.txt="Snow overnight before: shaded grades may be icy"}
   else if(A.some(x=>x.a.frzFog)){r.lv=1;r.txt="Freezing fog early: black ice possible until the sun is up"}
-  else r.txt=own.text+", gusts "+mphKm(own.gust,own.gustEst);
-  if(r.dest&&own.low!=null)r.low=own.low;
+  else r.txt=own.text+", gusts "+mphKm(own.gust,own.gustEst)+ownAt;
+  if(r.dest&&an[s]&&own.low!=null)r.low=own.low;
+  const miss=mem.filter(j=>!an[j]);
+  if(miss.length){r.lv=Math.max(r.lv,1);r.txt+=". No forecast for "+miss.map(j=>shortN(leg.pts[j].n)).join(", ")}
   return r;
  });
 }
 function verdict(leg,an,al,cv,arr,d,sum){
  const A=an.filter(Boolean);
- if(leg.rest)return {lv:0,t:"No driving today",s:"Izzy gets a long walk. "+sum};
+ const alv=al.reduce((m,x)=>Math.max(m,(x.sev==="Extreme"||x.sev==="Severe")?2:1),0);
+ if(leg.rest)return {lv:alv,t:alv?"No driving today, alert in effect":"No driving today",s:"Izzy gets a long walk. "+sum};
  if(!A.length)return leg.date<ymd(new Date())?{lv:0,t:"Driven",s:"This day is done, so there is no forecast to show."}:{lv:1,t:"No forecast yet",s:sum};
  let lv=Math.max(0,...A.map(a=>Math.max(a.ice,a.snow,a.wind)));
  if(A.some(a=>a.preSnow||a.frzFog))lv=Math.max(lv,1);
  lv=Math.max(lv,cv.level);
- al.forEach(x=>{lv=Math.max(lv,(x.sev==="Extreme"||x.sev==="Severe")?2:x.sev==="Moderate"?1:0)});
+ lv=Math.max(lv,alv);
+ if(an.some(a=>!a))lv=Math.max(lv,1);
  if((d.alerts&&d.alerts.fails)||(arr&&arr.dark))lv=Math.max(lv,1);
  const t=cv.level>=2?"Don't drive":lv>=2?"Hazards on the route":lv===1?"Drive with care":"Clear to drive";
  return {lv,t,s:sum};
@@ -705,7 +712,7 @@ function renderAll(){
  let b='',rows=null;
  if(ready){
   rows=stopRows(leg,an,d);
-  b+='<ol class="stops">'+rows.map(r=>{
+  if(!(leg.date<today&&!an.some(Boolean)))b+='<ol class="stops">'+rows.map(r=>{
    const e=r.eta!=null?fmtMin(r.eta).split(" "):null;
    return '<li class="'+(r.dest?"dest":"")+'"><span class="eta">'+(e?esc(e[0])+'<small>'+esc(e[1])+'</small>':'')+'</span><span class="snm"><b>'+esc(shortN(r.p.n))+'</b><span class="'+(r.lv>0?"l"+r.lv:"")+'">'+esc(r.txt)+'</span>'+(r.low!=null?'<em>Low tonight '+esc(tF(r.low))+'</em>':'')+'</span><span class="st">'+(r.tmin!=null?Math.round(r.tmin)+"–"+Math.round(r.tmax)+"°F<small>"+C(r.tmin)+"–"+C(r.tmax)+"°C</small>":"")+'</span></li>';
   }).join("")+'</ol>';
@@ -742,8 +749,8 @@ function drawMap(rows){
  const leg=LEGS[SEL],col=getComputedStyle(document.documentElement);
  const route=col.getPropertyValue("--route").trim()||"#8a7f63",acc=col.getPropertyValue("--accent").trim()||"#b4501f";
  LEGS.forEach((l,i)=>{if(i===SEL||l.rest)return;L.polyline(l.pts.map(p=>[p.la,p.lo]),{color:route,weight:2,opacity:.45,dashArray:"4 6"}).addTo(LAYERS)});
- const here=new Set([leg.pts[0],leg.pts[leg.pts.length-1]]);
- OVN.forEach(p=>{if(!here.has(p))L.circleMarker([p.la,p.lo],{radius:3,color:route,weight:1,fillColor:route,fillOpacity:.7,interactive:false}).addTo(LAYERS)});
+ const same=(a,b)=>Math.abs(a.la-b.la)<1e-4&&Math.abs(a.lo-b.lo)<1e-4,ends=[leg.pts[0],leg.pts[leg.pts.length-1]];
+ OVN.forEach(p=>{if(!ends.some(q=>same(p,q)))L.circleMarker([p.la,p.lo],{radius:3,color:route,weight:1,fillColor:route,fillOpacity:.7,interactive:false}).addTo(LAYERS)});
  let bounds=null;
  if(!leg.rest){const pl=L.polyline(leg.pts.map(p=>[p.la,p.lo]),{color:acc,weight:5,opacity:.95}).addTo(LAYERS);bounds=pl.getBounds()}
  const R=rows||shownIdx(leg).map(i=>({p:leg.pts[i],i,lv:-1,dest:i===leg.pts.length-1&&!leg.rest}));
