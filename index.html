@@ -433,21 +433,23 @@ const ptsKey=leg=>leg.pts.map(p=>p.la+","+p.lo).join(";");
 function settled(date){const n=daysBetween(date,ymd(new Date()));return n>=2||(n===1&&new Date().getHours()>=10)}
 async function freezePast(i,out){
  const path="weather/day-"+(i+1)+".json",g=await gh("GET",path);
- if(g.status===200)return;if(g.status!==404)throw ghErr(g);
+ if(g.status===200){try{const j=JSON.parse(b64dec((await g.json()).content));if(j&&j.key===out.key&&Array.isArray(j.pts)&&j.pts.length===out.pts.length&&j.pts.every(p=>p&&Array.isArray(p.hours)))return j}catch(e){}return null}
+ if(g.status!==404)throw ghErr(g);
  const rec={date:out.date,key:out.key,saved:new Date().toISOString(),pts:out.pts};
  const p=await gh("PUT",path,{message:"Record weather for day "+(i+1),content:b64enc(JSON.stringify(rec)+"\n")});
- if(!p.ok&&p.status!==422)throw ghErr(p);
+ if(!p.ok)throw ghErr(p);return rec;
 }
 async function loadPast(i){
  const leg=LEGS[i],k=ptsKey(leg),lk="rt1past:"+leg.date,c=lsGet(lk);
- if(c&&c.key===k&&(c.frozen||Date.now()-c.ts<6*36e5))return c;
+ if(c&&c.key===k&&c.frozen)return c;
  try{const r=await fetch("weather/day-"+(i+1)+".json?t="+Date.now(),{cache:"no-store"});
   if(r.ok){const j=await r.json();if(j&&j.key===k&&Array.isArray(j.pts)&&j.pts.length===leg.pts.length&&j.pts.every(p=>p&&Array.isArray(p.hours))){
    const o={ts:Date.parse(j.saved)||Date.now(),date:leg.date,key:k,past:true,frozen:true,pts:j.pts.map(p=>({hours:p.hours,src:String(p.src||"Open-Meteo, recorded weather")})),alerts:{list:[],fails:0,total:0}};lsSet(lk,o);return o}}}catch(e){}
+ if(c&&c.key===k&&Date.now()-c.ts<6*36e5)return c;
  const pts=await pool(leg.pts,4,p=>openmeteo(p,leg.date,true).then(h=>{if(!analyze(h,leg.date))throw new Error("no record");return h}));
  const out={ts:Date.now(),date:leg.date,key:k,past:true,pts:pts.map(x=>Array.isArray(x)?{hours:x,src:"Open-Meteo, recorded weather"}:{err:(x&&x.err)||"failed"}),alerts:{list:[],fails:0,total:0}};
  if(out.pts.every(p=>!p.err)){
-  if(J.tok&&settled(leg.date)){try{await freezePast(i,out);out.frozen=true}catch(e){}}
+  if(J.tok&&settled(leg.date)){try{const f=await freezePast(i,out);if(f){out.pts=f.pts.map(p=>({hours:p.hours,src:String(p.src||"Open-Meteo, recorded weather")}));out.ts=Date.parse(f.saved)||out.ts;out.frozen=true}}catch(e){}}
   lsSet(lk,out);
  }
  return out;
@@ -680,8 +682,8 @@ function stopRows(leg,an,d){
  const G=leg.pts.map((_,i)=>S.reduce((b,s)=>{const x=Math.abs(s-i),y=Math.abs(b-i);return x<y||(x===y&&s>b)?s:b},S[0]));
  let eta=null;
  if(!leg.rest){const pts=leg.pts,cum=[0];for(let i=1;i<n;i++)cum.push(cum[i-1]+hav(pts[i-1].la,pts[i-1].lo,pts[i].la,pts[i].lo));
-  const jt=jTimes(LEGS.indexOf(leg)),tzd=(pts[n-1].tz-pts[0].tz)*60,real=jt.left!=null&&jt.arr!=null&&jt.arr-tzd>jt.left;
-  const tot=cum[n-1]||1,dep=real?jt.left:depTime(leg)*60,dur=real?jt.arr-tzd-jt.left:legH(leg)*60;
+  const jt=jTimes(LEGS.indexOf(leg)),tzd=(pts[n-1].tz-pts[0].tz)*60,both=jt.left!=null&&jt.arr!=null&&jt.arr-tzd>jt.left,real=jt.left!=null;
+  const tot=cum[n-1]||1,dep=real?jt.left:depTime(leg)*60,dur=both?jt.arr-tzd-jt.left:legH(leg)*60;
   if(real||leg.date>=ymd(new Date()))eta=pts.map((p,i)=>dep+dur*cum[i]/tot+(p.tz-pts[0].tz)*60)}
  const lvOf=a=>Math.max(a.ice,a.snow,a.wind);
  return S.map(s=>{
@@ -699,7 +701,7 @@ function stopRows(leg,an,d){
   else if(A.some(x=>x.a.preSnow)){r.lv=1;r.txt="Snow overnight before: shaded grades may be icy"}
   else if(A.some(x=>x.a.frzFog)){r.lv=1;r.txt="Freezing fog early: black ice possible until the sun is up"}
   else r.txt=own.text+", gusts "+mphKm(own.gust,own.gustEst)+ownAt;
-  if(r.dest&&an[s]&&own.low!=null)r.low=own.low;
+  if(r.dest&&an[s]&&own.low!=null&&leg.date>=ymd(new Date()))r.low=own.low;
   const miss=mem.filter(j=>!an[j]);
   if(miss.length){r.lv=Math.max(r.lv,1);r.txt+=". No forecast for "+miss.map(j=>shortN(leg.pts[j].n)).join(", ")}
   return r;
@@ -754,7 +756,7 @@ function renderAll(){
   if(d.pts.some(p=>p.nwsErr))b+='<div class="note warn">The weather service was busy for some stops, so Open-Meteo filled in. Refresh in a minute for NWS data.</div>';
   if(!isPast)b+=priorities(leg,d,an,al,cv);
  }else b+='<div class="spin">'+(isPast?"Loading the weather record...":"Loading live weather...")+'</div>';
- if(arr&&!isPast&&jt.arr==null){
+ if(arr&&!isPast&&jt.left==null){
   b+='<div class="dep"><label for="dep">Leaving at</label><select id="dep">';
   for(let m=360;m<=660;m+=30)b+='<option value="'+m/60+'"'+(m/60===depTime(leg)?" selected":"")+'>'+fmtMin(m)+'</option>';
   b+='</select><span>arrive <b>'+fmtMin(arr.arr)+'</b>'+(arr.dark?' <span class="late">after sunset</span>':arr.near?' <span class="late">near sunset</span>':'')+'</span></div>';
@@ -895,11 +897,14 @@ function jclean(m){
  const out={days:{}};if(!m||typeof m!=="object"||!m.days||typeof m.days!=="object")return out;
  Object.keys(m.days).forEach(k=>{if(!/^\d{1,2}$/.test(k))return;const d=m.days[k]||{};
   out.days[k]={text:typeof d.text==="string"?d.text.slice(0,4000):"",updated:typeof d.updated==="string"?d.updated:"",
-   left:/^([01]\d|2[0-3]):[0-5]\d$/.test(d.left)?d.left:"",arr:/^([01]\d|2[0-3]):[0-5]\d$/.test(d.arr)?d.arr:"",
+   tupd:typeof d.tupd==="string"?d.tupd:"",left:/^([01]\d|2[0-3]):[0-5]\d$/.test(d.left)?d.left:"",arr:/^([01]\d|2[0-3]):[0-5]\d$/.test(d.arr)?d.arr:"",
    photos:(Array.isArray(d.photos)?d.photos:[]).filter(p=>p&&typeof p.path==="string"&&JPATH.test(p.path)).map(p=>({path:p.path,w:Math.max(0,+p.w|0),h:Math.max(0,+p.h|0),caption:typeof p.caption==="string"?p.caption.slice(0,300):""}))}});
  return out;
 }
-function jmerge(m){Object.keys(m.days).forEach(k=>{const a=J.m.days[k],b=m.days[k];if(!a||(b.updated||"")>=(a.updated||""))J.m.days[k]=b})}
+function jmerge(m){Object.keys(m.days).forEach(k=>{const a=J.m.days[k],b=m.days[k];
+ if(!a){J.m.days[k]=b;return}const keepT=(a.tupd||"")>(b.tupd||"");
+ const n=(b.updated||"")>=(a.updated||"")?{...b}:{...a};
+ const src=keepT?a:b;n.left=src.left;n.arr=src.arr;n.tupd=src.tupd;J.m.days[k]=n})}
 async function loadManifest(){
  const sig=()=>JSON.stringify(jTimes(SEL)),before=sig();
  try{const r=await fetch("journal/index.json?t="+Date.now(),{cache:"no-store"});if(r.ok)jmerge(jclean(await r.json()))}catch(e){}
@@ -975,8 +980,7 @@ async function jSaveTimes(left,arr){
  const day=SEL+1,ok=v=>v===""||/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
  if(!ok(left)||!ok(arr)){setMsg("bad","Pick a time like 10:30 AM.");return}
  J.busy=true;setMsg("info","Saving times...");
- try{await jUpdate(m=>{const d=jday(m,day);d.left=left;d.arr=arr});
-  const d0=J.m.days[String(day)];if(d0){d0.left=left;d0.arr=arr}
+ try{await jUpdate(m=>{const d=jday(m,day);d.left=left;d.arr=arr;d.tupd=new Date().toISOString()});
   J.msg={kind:"ok",text:"Times saved. "+JNOTE}}
  catch(e){J.msg={kind:"bad",text:e.message||"Could not save the times."}}
  J.busy=false;renderJournal(true);if(!LOADING)renderAll();
