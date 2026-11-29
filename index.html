@@ -1105,6 +1105,9 @@ renderAdmin();loadManifest();
 fetchPings();
 setInterval(()=>{fetchPings();loadManifest();if(!LOADING){const my=SEL;loadLeg(my,false).then(d=>{if(my!==SEL||LOADING||d.date!==LEGS[SEL].date)return;const bad=d.pts.some(x=>x&&x.err)||(d.alerts&&d.alerts.fails>0);if(bad&&DATA&&DATA.date===d.date)return;DATA=d;renderAll()}).catch(()=>{if(my!==SEL)return})}},10*60*1000);
 setInterval(()=>{updateStatus();$("#nowcard").innerHTML=nowBlock()},60*1000);
+// In the owner's browser, save every finished day's weather record once, even days nobody opens.
+async function freezeAll(){if(!J.tok)return;for(let i=0;i<LEGS.length;i++){const l=LEGS[i];if(l.date>=ymd(new Date())||!settled(l.date))continue;const c=lsGet("rt1past:"+l.date);if(c&&c.frozen&&c.key===ptsKey(l))continue;try{await loadPast(i)}catch(e){}}}
+setTimeout(freezeAll,8000);setInterval(freezeAll,60*60*1000);
 </script>
 </body>
 </html>
