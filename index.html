@@ -218,10 +218,9 @@ html[data-wx~="rain"] .scene .sunc,html[data-wx~="snow"] .scene .sunc{opacity:.2
 <svg class="scene" viewBox="0 0 400 80" role="img" aria-label="Illustrated hills and road"><rect width="400" height="80" rx="0" fill="none"/><circle class="sunc" cx="318" cy="30" r="15" style="fill:var(--sun)"/><g class="cloud" style="fill:var(--card)"><ellipse cx="300" cy="28" rx="26" ry="10"/><ellipse cx="290" cy="22" rx="13" ry="10"/><ellipse cx="308" cy="19" rx="14" ry="12"/><ellipse cx="90" cy="20" rx="20" ry="8"/><ellipse cx="98" cy="14" rx="11" ry="9"/></g><path d="M0 62 Q50 28 110 54 T230 46 T400 52 V80 H0Z" style="fill:var(--hill1)"/><path d="M0 70 Q70 44 150 64 T290 60 T400 66 V80 H0Z" style="fill:var(--hill2)"/><path d="M-5 76 Q100 62 200 72 T405 70" fill="none" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round" style="stroke:var(--roadc)"/></svg>
 
 <section id="card"></section>
+<section class="card" id="glance"><h3 class="sec" id="glh" style="margin-top:6px"></h3><div id="map" role="img" aria-label="Route map"></div><div id="pri"></div></section>
 <section id="nowcard"></section>
-<section id="pri"></section>
 <section id="journal"></section>
-<div id="map" role="img" aria-label="Route map"></div>
 <section id="wx"></section>
 <section id="links"></section>
 <section class="card" id="playlist" style="padding-top:20px;margin-top:16px"><h3 style="font-size:19px">Road trip playlist</h3><div class="small" style="margin:2px 0 10px">Made for us by our friends</div><iframe title="Road trip playlist" style="border-radius:12px;border:0;width:100%;display:block" src="https://open.spotify.com/embed/playlist/5eNXsOG83mOkcU5B3yiGV1?utm_source=generator" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="small" style="margin-top:8px"><a href="https://open.spotify.com/playlist/5eNXsOG83mOkcU5B3yiGV1" target="_blank" rel="noopener" style="color:var(--info);font-weight:700">Open the playlist in Spotify</a></div></section>
@@ -636,14 +635,6 @@ function priorities(leg,d,an,al,cv,arr,dayN,isToday){
  if(cv.level>=1&&!leg.rest)add(cv.level>=2?"bad":"warn","<b>"+esc(cv.t)+".</b> "+esc(cv.note),cv.level>=2?1:2);
  const wy=nm((a,p)=>p.st==="WY"&&a.gust>=30);
  if(wy.length)add("bad","<b>Wyoming wind.</b> WYDOT closes I-80 to light, high-profile vehicles in high wind, which can include a minivan. Check wyoroad.info before driving.",2);
- const wn=nm((a,p)=>a.wind>=1&&p.st!=="WY");
- if(wn.length){const g=Math.max(...an.filter(Boolean).map(a=>a.gust));add(an.some(a=>a&&a.wind>=2)?"bad":"warn","<b>Gusty near "+esc(list(wn))+"</b> (up to "+esc(mphKm(g))+"). Both hands on the wheel, extra room around trucks.",3)}
- const ice=nm((a,p)=>a.ice>=1&&(leg.rest||!(cv.level>=1&&CHAIN_ST.includes(p.st))));
- if(ice.length)add(an.some(a=>a&&a.ice>=2)?"bad":"warn","<b>Ice risk near "+esc(list(ice))+".</b> Slow down on bridges, overpasses and shaded grades.",3);
- const sn=nm((a,p)=>a.snow>=1&&(leg.rest||!CHAIN_ST.includes(p.st)));
- if(sn.length)add("warn",leg.rest?"<b>Snow in "+esc(list(sn))+".</b> A good day to stay put; streets may be slick for walks.":"<b>Snow possible near "+esc(list(sn))+".</b> Allow extra time and keep the tank above half.",3);
- if(arr&&arr.dark)add("bad","<b>Arrival after sunset</b> (about "+fmtMin(arr.arr)+", sunset "+(arr.ss!=null?fmtMin(arr.ss):"n/a")+"). Leave earlier or plan a closer stop.",4);
- else if(arr&&arr.near)add("warn","<b>Arrival close to sunset</b> (about "+fmtMin(arr.arr)+", sunset "+fmtMin(arr.ss)+").",4);
  if(d.pts.some(p=>p.lowConf))add("info","<b>Rough outlook only.</b> This day is beyond the reliable forecast range; check again closer to the day.",5);
  if(!al.length&&!fails){
   if(noUS)add("info","NWS alerts cover the US only. For Ontario check Environment Canada.",7);
@@ -681,7 +672,6 @@ function daySum(leg,an,cv,arr){
   const lo=Math.min(...A.map(x=>x.a.tmin)),hi=Math.max(...A.map(x=>x.a.tmax));
   const t=w.length?w.join("; "):(leg.rest?"Dry":"Dry the whole way");
   s.push(t.charAt(0).toUpperCase()+t.slice(1)+", "+tRange(lo,hi)+".");
-  if(cv&&cv.level>=1&&!leg.rest)s.push(cv.t+".");
  }
  if(!leg.rest){
   const o=leg.pts[0],k=leg.pts.find(p=>p.tz!==o.tz);
@@ -719,7 +709,7 @@ function renderAll(){
  $("#card").innerHTML=h;
  $("#nowcard").innerHTML=nowBlock();
  const cvP=d&&!LOADING?chainVerdict(leg,an,al,(d.alerts&&d.alerts.fails)||0):null;
- $("#pri").innerHTML='<div class="card"><h3 class="sec" style="margin-top:6px">Day '+dayN+' at a glance</h3>'+daySum(leg,an,cvP,arr)+priorities(leg,d,an,al,cvP,arr,dayN,isToday)+'</div>';
+ $("#glh").textContent="Day "+dayN+" at a glance";$("#pri").innerHTML=daySum(leg,an,cvP,arr)+priorities(leg,d,an,al,cvP,arr,dayN,isToday);
  if(d&&!LOADING){setWx(dayWx(an));WXSEL=SEL}else if(WXSEL!==SEL)setWx([]);
  updateStatus();
  
@@ -1000,12 +990,6 @@ function renderJournal(force){
    const img=E("img",{src:J.blobs[p.path]||p.path,loading:"lazy",decoding:"async",alt:p.caption||("Photo "+(i+1)+" from Day "+day)});
    if(p.w&&p.h){img.width=p.w;img.height=p.h}
    cell.append(E("button",{class:"jph","aria-label":"Open photo "+(i+1)+" of "+d.photos.length,onclick:()=>openLB(k,i)},[img]));
-   if(signed&&!J.edit){
-    if(J.del===p.path)cell.append(E("div",{class:"jconf"},[E("span",{text:"Delete this photo for everyone?"}),
-     E("button",{class:"jbtn fill",text:"Delete",disabled:J.busy?"":null,onclick:()=>jDelPhoto(p.path)}),
-     E("button",{class:"jbtn",text:"Keep",onclick:()=>{J.del=null;renderJournal(true)}})]));
-    else cell.append(E("button",{class:"jbtn",text:"Remove",disabled:J.busy?"":null,onclick:()=>{J.del=p.path;renderJournal(true)}}));
-   }
    g.append(cell);
   });
   card.append(g);
