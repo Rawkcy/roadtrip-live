@@ -213,7 +213,7 @@ html[data-wx~="rain"] .scene .sunc,html[data-wx~="snow"] .scene .sunc{opacity:.2
  </div>
 </header>
 <div class="wrap">
-<div class="sub">Live weather, alerts and road links for a 2WD minivan on M+S tires, no chains.</div>
+<div class="sub">Live weather, alerts and road links for a 2WD minivan on M+S tires, chains on board.</div>
 <div class="small hint">Refresh this page now and then for the latest weather and car location.</div>
 <svg class="scene" viewBox="0 0 400 80" role="img" aria-label="Illustrated hills and road"><rect width="400" height="80" rx="0" fill="none"/><circle class="sunc" cx="318" cy="30" r="15" style="fill:var(--sun)"/><g class="cloud" style="fill:var(--card)"><ellipse cx="300" cy="28" rx="26" ry="10"/><ellipse cx="290" cy="22" rx="13" ry="10"/><ellipse cx="308" cy="19" rx="14" ry="12"/><ellipse cx="90" cy="20" rx="20" ry="8"/><ellipse cx="98" cy="14" rx="11" ry="9"/></g><path d="M0 62 Q50 28 110 54 T230 46 T400 52 V80 H0Z" style="fill:var(--hill1)"/><path d="M0 70 Q70 44 150 64 T290 60 T400 66 V80 H0Z" style="fill:var(--hill2)"/><path d="M-5 76 Q100 62 200 72 T405 70" fill="none" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round" style="stroke:var(--roadc)"/></svg>
 
@@ -262,7 +262,7 @@ const LEGS=[
 ];
 const TIPS={
 "2026-11-27":["Central Valley tule fog is common in late Nov mornings on I-5 and CA-20: low beams, slow down, leave extra gap.","Tonight's stop is in the Sierra foothills: roads can be wet and dark after sunset. Plan to arrive before dark."],
-"2026-11-28":["Donner Pass: shaded grades and bridges ice first and thaw last. Leave after 9 AM once the sun is on the road.","Check chain control before Grass Valley. R-1 is OK with M+S. R-2 means chains are required for a 2WD van even with M+S: do not go; wait or reroute (US-50 Echo Summit, CA-70 Beckwourth Pass, both can also have chain control).","Fill the tank in Reno or Truckee. Winnemucca is dark early and I-80 has long empty stretches."],
+"2026-11-28":["Donner Pass: shaded grades and bridges ice first and thaw last. Leave after 9 AM once the sun is on the road.","Check chain control before Grass Valley. R-1 is OK with M+S. R-2 means chains on for a 2WD van even with M+S: chain up at the checkpoint, or wait or reroute (US-50 Echo Summit, CA-70 Beckwourth Pass, both can also have chain control).","Fill the tank in Reno or Truckee. Winnemucca is dark early and I-80 has long empty stretches."],
 "2026-11-29":["Wells to Wendover is about 70 miles / 113 km of nothing. Fuel up in Elko or Wells.","Salt Flats and Skull Valley crosswinds can be strong; hold the wheel with both hands near semis.","Salt Lake valley can have winter inversion fog and slick on-ramps: take I-215 and watch bridge decks."],
 "2026-11-30":["Parleys Summit (7,120 ft) and Echo Canyon: steep, shaded, and icy early. Utah traction law: M+S with at least 3/16 in tread is OK.","I-80 in Wyoming is exposed: crosswinds and blowing snow are common. Keep fuel above half; stations are far apart.","WYDOT closes I-80 to light high-profile vehicles in high wind, which can include a minivan. Check wyoroad.info before leaving Evanston."],
 "2026-12-01":["Wyoming I-80 from Rock Springs to Laramie crosses the Continental Divide and Elk Mountain: high wind, ground blizzards and sudden closures. Keep fuel above half.","Gates close I-80 quickly. If closed, stay put; do not detour on unplowed county roads.","Big Thompson Canyon (US-34): narrow, shaded curves ice over and hold ice all day. Slow down, watch for rockfall and elk.","Colorado Code 15 traction law: M+S with at least 3/16 in tread is OK. Code 16 chain law: do not go."],
@@ -698,7 +698,6 @@ function renderAll(){
  const al=legAlerts(d,leg);
  const isToday=ymd(new Date())===leg.date;
  let h='<div class="card"><div class="dayhead"><div class="stamp"><small>DAY</small><span>'+dayN+'</span></div><div><h2>'+(leg.rest?"Rest day in Estes Park CO":esc(leg.from)+" to "+esc(leg.to))+'</h2><div class="date">'+esc(fmtDate(leg.date))+(isToday?'<span class="badge">Today</span>':leg.date<ymd(new Date())?'<span class="badge view">Past</span>':'')+'</div></div></div>';
- h+=daySum(leg,an,d&&!LOADING?chainVerdict(leg,an,al,(d.alerts&&d.alerts.fails)||0):null,arr);
  if(leg.rest)h+='<div class="restban">REST DAY!<small>No driving. Izzy gets a long walk.</small></div>';
  else h+='<div class="route">'+esc(leg.route)+(leg.miles?" - about "+miKm(leg.miles)+(leg.drive?", "+hm(driveH(leg))+" of driving":""):"")+(leg.alt?"<br>"+esc(leg.alt):"")+'</div>';
  if(!leg.rest&&(isToday||leg.date===ymd(new Date(Date.now()+864e5))))h+='<div class="links gm"><a href="'+esc(gmaps(leg,isToday))+'" target="_blank" rel="noopener">Live traffic in Google Maps<small>'+(isToday?"from where you are, with alternatives":"check again before you leave")+'</small></a></div>';
@@ -720,7 +719,7 @@ function renderAll(){
  $("#card").innerHTML=h;
  $("#nowcard").innerHTML=nowBlock();
  const cvP=d&&!LOADING?chainVerdict(leg,an,al,(d.alerts&&d.alerts.fails)||0):null;
- $("#pri").innerHTML='<div class="card"><h3 class="sec" style="margin-top:6px">Priorities for Day '+dayN+'</h3>'+priorities(leg,d,an,al,cvP,arr,dayN,isToday)+'</div>';
+ $("#pri").innerHTML='<div class="card"><h3 class="sec" style="margin-top:6px">Day '+dayN+' at a glance</h3>'+daySum(leg,an,cvP,arr)+priorities(leg,d,an,al,cvP,arr,dayN,isToday)+'</div>';
  if(d&&!LOADING){setWx(dayWx(an));WXSEL=SEL}else if(WXSEL!==SEL)setWx([]);
  updateStatus();
  
