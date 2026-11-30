@@ -204,7 +204,7 @@ html[data-wx~="snow"] body{background-image:linear-gradient(rgba(225,238,252,.4)
 <footer>
 <p><span id="stWx"></span> &middot; <span id="stLoc"></span>. Refresh the page for the latest.</p>
 <p>Forecasts come from the National Weather Service and Open-Meteo and are advisory only. Always confirm road status and chain or traction requirements on the official state page before driving. Forecasts more than about 6 days out are low confidence.</p>
-<details><summary>How ice, snow and wind are judged</summary>Ice: 34°F / 1°C or below with precipitation or fog, or 32°F / 0°C or below within 12 hours after rain. Snow: any snow in the forecast. Wind: gusts of 30 mph / 48 km/h are gusty, 40 mph / 64 km/h or more is high wind (gusts marked ~ are estimated from sustained wind). Each stop on the map also covers the smaller towns around it.</details>
+<details><summary>How ice, snow and wind are judged</summary>Ice: 34°F / 1°C or below with precipitation or fog, or 32°F / 0°C or below within 12 hours after rain. Snow: any snow in the forecast. When the weather service gives under a 30% chance, it shows as "snow possible" or "ice risk", never "expected" or "likely". Wind: gusts of 30 mph / 48 km/h are gusty, 40 mph / 64 km/h or more is high wind (gusts marked ~ are estimated from sustained wind). Each stop on the map also covers the smaller towns around it.</details>
 <div id="jadmin"></div>
 </footer>
 </div>
@@ -386,10 +386,13 @@ function analyze(hours,date,lowConf,endH){
  const night=hours.filter(h=>h.t.slice(0,13)>=date+"T18"&&h.t.slice(0,13)<=addDays(date,1)+"T08");
  const iceEnd=Math.max(18,endH||0);
  const wetHr=h=>h.rainy||h.snowy||h.precipIn>0.004||h.pop>=50;
+ // An NWS hour whose text mentions rain or snow but gives under a 30% chance and no measured amount is
+ // a slight chance: it can raise "possible" / "risk", never "expected" / "likely".
+ const slight=h=>(h.rainy||h.snowy)&&!h.frz&&!h.foggy&&h.pop>0&&h.pop<30&&!(h.snowIn>0)&&!(h.precipIn>0.004);
  let ice=0,iceWhy="";
  hours.forEach((h,i)=>{
   const o=hrOff(h.t,date);if(o<8||o>iceEnd)return;
-  if(h.temp<=34&&(wetHr(h)||h.foggy)){const l=(h.temp<=32||h.frz)?2:1;if(l>ice){ice=l;iceWhy="temp "+Math.round(h.temp)+"F with "+(h.foggy?"fog":"precip")+(o>18?" near arrival":"")}}
+  if(h.temp<=34&&(wetHr(h)||h.foggy)){const l=(h.temp<=32||h.frz)&&!slight(h)?2:1;if(l>ice){ice=l;iceWhy="temp "+Math.round(h.temp)+"F with "+(h.foggy?"fog":"precip")+(o>18?" near arrival":"")}}
   if(h.temp<=32){for(let k=Math.max(0,i-12);k<i;k++){const q=hours[k];if((q.rainy||q.precipIn>0.004)&&!q.snowy&&q.temp>32){if(ice<1){ice=1;iceWhy="freezing after rain"}break}}}
  });
  const pre=hours.filter(h=>{const o=hrOff(h.t,date);return o>=-4&&o<8});
@@ -399,7 +402,7 @@ function analyze(hours,date,lowConf,endH){
  const gust=Math.max(...win.map(h=>h.gust));
  const snowIn=win.reduce((s,h)=>s+(h.snowIn||0),0);
  const snowHrs=win.filter(h=>h.snowy||h.snowIn>0).length;
- let snow=0;if(snowHrs>0)snow=(snowIn>=2||snowHrs>=6)?2:1;
+ let snow=0;if(snowHrs>0)snow=(snowIn>=2||win.filter(h=>(h.snowy||h.snowIn>0)&&!slight(h)).length>=6)?2:1;
  const wind=gust>=40?2:gust>=30?1:0;
  const rainHrs=win.filter(h=>!h.snowy&&(h.rainy||h.precipIn>0.004)).length;
  const worst=win.find(h=>h.snowy||h.frz)||win.find(h=>h.rainy)||win[Math.floor(win.length/2)];
@@ -486,7 +489,7 @@ function driveH(leg){return leg.drive!=null?leg.drive*PACE:leg.miles/68}
 function brkH(leg){return Math.round(driveH(leg)*4)/4>4?1/3:0}
 function legH(leg){return driveH(leg)+brkH(leg)+(leg.extraH||0)}
 const hm=h=>{const m=Math.round(h*4)*15,H=Math.floor(m/60);return H?H+" h"+(m%60?" "+m%60+" min":""):m+" min"};
-function depTime(leg){const v=lsGet("rt1dep:"+leg.date);return v!=null?v:(leg.dep||8)}
+function depTime(leg){return leg.dep||8}
 function arrival(leg){
  if(leg.rest)return null;
  const o=leg.pts[0],d=leg.pts[leg.pts.length-1];
@@ -761,11 +764,6 @@ function renderAll(){
   if(d.pts.some(p=>p.nwsErr))b+='<div class="note warn">The weather service was busy for some stops, so Open-Meteo filled in. Refresh in a minute for NWS data.</div>';
   if(!isPast)b+=priorities(leg,d,an,al,cv);
  }else b+='<div class="spin">'+(isPast?"Loading the weather record...":"Loading live weather...")+'</div>';
- if(arr&&!isPast&&jt.left==null){
-  b+='<div class="dep"><label for="dep">Leaving at</label><select id="dep">';
-  for(let m=360;m<=660;m+=30)b+='<option value="'+m/60+'"'+(m/60===depTime(leg)?" selected":"")+'>'+fmtMin(m)+'</option>';
-  b+='</select><span>arrive <b>'+fmtMin(arr.arr)+'</b>'+(arr.dark?' <span class="late">after sunset</span>':arr.near?' <span class="late">near sunset</span>':'')+'</span></div>';
- }
  if(!leg.rest&&(isToday||leg.date===ymd(new Date(Date.now()+864e5))))b+='<a class="gm" href="'+esc(gmaps(leg,isToday))+'" target="_blank" rel="noopener">Open in Google Maps<small>'+(isToday?"live traffic from where you are":"check again before you leave")+'</small></a>';
  $("#dbody").innerHTML=b;
  renderLive(leg,dayN,isToday);
@@ -773,7 +771,6 @@ function renderAll(){
  if(ready){setWx(dayWx(an));WXSEL=SEL}else if(WXSEL!==SEL)setWx([]);
  updateStatus();
  $("#jump").onclick=()=>{SEL=todayIdx();go(false)};
- const ds=$("#dep");if(ds)ds.onchange=()=>{lsSet("rt1dep:"+leg.date,+ds.value);renderAll()};
  drawMap(rows);
 }
 
