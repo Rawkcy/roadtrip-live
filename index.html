@@ -122,8 +122,45 @@ details.primore>summary{display:inline-block;min-height:0;padding:5px 14px;borde
 details.primore>summary::-webkit-details-marker{display:none}
 details.primore[open]>summary{margin-bottom:6px}
 details summary{cursor:pointer;min-height:36px;padding:6px 0;font-weight:600}
-.dep{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px}
-.dep .late{color:var(--bad);font-weight:700}
+/* day planner */
+.plan{margin:2px 0 14px;padding:14px 14px 12px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
+.plan:focus{outline:none}
+.plan .label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 10px}
+.plan .label span{font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none}
+.pgrid{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:end}
+.pgrid small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
+.parr{text-align:right;min-width:0}
+.parr b{display:block;font-size:31px;font-weight:300;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.parr span{display:block;font-size:12.5px;font-weight:650;margin-top:6px;line-height:1.3}
+.parr .ok{color:var(--ok)}.parr .warn{color:var(--warn)}.parr .bad{color:var(--bad)}
+.stp{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:3px}
+.stp button{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--accent);font:500 21px/1 inherit;font-family:inherit;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;transition:background-color .15s}
+.stp button:hover:not(:disabled),.stp button:focus-visible{background:color-mix(in srgb,var(--accent) 14%,transparent);outline:none}
+.stp button:active:not(:disabled){transform:scale(.92)}
+.stp button:disabled{color:var(--line);cursor:default}
+.stp output{min-width:54px;text-align:center;font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pdep .stp output{font-size:18px;min-width:88px}
+.tl{position:relative;height:12px;border-radius:999px;background:color-mix(in srgb,var(--line) 70%,transparent);margin:16px 0 6px;overflow:hidden}
+.tl i,.lg i{position:absolute;top:0;bottom:0}
+.tl .d,.lg .d{background:var(--accent)}
+.tl .s,.lg .s{background:repeating-linear-gradient(135deg,var(--card) 0 2px,color-mix(in srgb,var(--accent) 40%,var(--card)) 2px 5px)}
+.tl .x{background:var(--info)}
+.tl .n,.lg .n{background:color-mix(in srgb,var(--ink) 30%,transparent)}
+.tl .ss{width:2px;margin-left:-1px;background:var(--warn)}
+.tax{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
+.lg{display:inline-flex;align-items:center;gap:4px;font-weight:500}
+.lg i{position:static;display:inline-block;width:10px;height:8px;border-radius:3px;margin-left:6px}
+.pst{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.psh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.psh b{display:block;font-size:15px}.psh span{display:block;font-size:12.5px;color:var(--mute)}
+ol.pls{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+ol.pls li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:5px 5px 5px 9px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.pn{width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--onacc);font-size:12px;font-weight:800;display:grid;place-items:center}
+li.fx .pn{background:var(--info);color:var(--card);font-size:13px}
+.pw{min-width:0}.pw b{display:block;font-size:14.5px;font-variant-numeric:tabular-nums}.pw small{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
+li.fx{min-height:48px}.fxm{font-weight:700;font-size:14px;padding-right:12px}
+.pfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--mute)}
+.pfoot button{border:1px solid var(--line);background:var(--card);color:var(--info);border-radius:999px;padding:6px 14px;font:600 12.5px/1 inherit;font-family:inherit;cursor:pointer;min-height:32px}
 select{min-height:38px;font:inherit;font-size:15px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 8px}
 .gm{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--ink);color:var(--card);text-decoration:none;font-weight:700;font-size:15px}
 .gm small{font-weight:500;opacity:.75;font-size:12.5px;text-align:right}
@@ -486,10 +523,32 @@ function pill(cls,txt){return '<span class="pill '+cls+'"><span>'+esc(txt)+'</sp
 // Router times assume about 60 mph on open interstate; Rox averages 65-75, so scale by 0.88. One 20-min break on days over 4 h.
 const PACE=0.88,TANK_MI=350;
 function driveH(leg){return leg.drive!=null?leg.drive*PACE:leg.miles/68}
-function brkH(leg){return Math.round(driveH(leg)*4)/4>4?1/3:0}
+// Day plan: departure time and stops, set in the planner and saved on this device only.
+const STOPLEN=[5,10,15,20,30,45,60,90],DEP_MIN=4,DEP_MAX=14,MAXSTOPS=6;
+function planDefault(leg){return {dep:leg.dep||8,stops:Math.round(driveH(leg)*4)/4>4?[20]:[]}}
+function planOf(leg){
+ const d=planDefault(leg),v=lsGet("rt2plan:"+leg.date);
+ if(!v||typeof v.dep!=="number"||!isFinite(v.dep)||!Array.isArray(v.stops))return d;
+ return {dep:Math.min(DEP_MAX,Math.max(DEP_MIN,Math.round(v.dep*4)/4)),stops:v.stops.slice(0,MAXSTOPS).map(m=>STOPLEN.includes(m)?m:20),saved:true};
+}
+function savePlan(leg,p){lsSet("rt2plan:"+leg.date,{dep:p.dep,stops:p.stops})}
+function clearPlan(leg){try{localStorage.removeItem("rt2plan:"+leg.date)}catch(e){}}
+function brkH(leg){return planOf(leg).stops.reduce((a,b)=>a+b,0)/60}
 function legH(leg){return driveH(leg)+brkH(leg)+(leg.extraH||0)}
 const hm=h=>{const m=Math.round(h*4)*15,H=Math.floor(m/60);return H?H+" h"+(m%60?" "+m%60+" min":""):m+" min"};
-function depTime(leg){return leg.dep||8}
+function depTime(leg){return planOf(leg).dep}
+const hmx=m=>{m=Math.round(m);const H=Math.floor(m/60);return H?H+" h"+(m%60?" "+m%60+" min":""):m+" min"};
+function cumDist(pts){const c=[0];for(let i=1;i<pts.length;i++)c.push(c[i-1]+hav(pts[i-1].la,pts[i-1].lo,pts[i].la,pts[i].lo));return c}
+// Every pause in the day, placed by share of the drive done (f): planned stops spread evenly, plus a fixed drop-off or border wait.
+function legEvents(leg){
+ const p=planOf(leg),pts=leg.pts,cum=cumDist(pts),tot=cum[cum.length-1]||1,ev=[];
+ const near=f=>{let b=-1,bd=1;for(let i=1;i<pts.length-1;i++){const x=Math.abs(cum[i]/tot-f);if(x<bd){bd=x;b=i}}return b>=0&&bd<0.1?b:-1};
+ p.stops.forEach((m,k)=>{const f=(k+1)/(p.stops.length+1);ev.push({f,min:m,kind:"stop",k,at:near(f),nx:cum.findIndex(c=>c/tot>f)})});
+ if(leg.extraH){const di=pts.findIndex(q=>q.note==="drop");ev.push(di>0?{f:cum[di]/tot,min:leg.extraH*60,kind:"drop",at:di}:{f:0.02,min:leg.extraH*60,kind:"border",at:-1})}
+ return ev.sort((a,b)=>a.f-b.f);
+}
+// Minutes after leaving to reach share f of the drive, counting the pauses before it.
+function tAt(leg,f,ev){ev=ev||legEvents(leg);return f*driveH(leg)*60+ev.filter(e=>e.f<f-1e-9).reduce((a,e)=>a+e.min,0)}
 function arrival(leg){
  if(leg.rest)return null;
  const o=leg.pts[0],d=leg.pts[leg.pts.length-1];
@@ -570,12 +629,12 @@ function passWin(leg){
  // When we are at each waypoint, as [startUTC,endUTC], from the planned departure and a 55 mph pace.
  const [y,m,dd]=leg.date.split("-").map(Number),pts=leg.pts,o=pts[0];
  const dep=Date.UTC(y,m-1,dd)+(depTime(leg)-o.tz)*36e5,dur=legH(leg)*36e5;
- const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+hav(pts[i-1].la,pts[i-1].lo,pts[i].la,pts[i].lo));
+ const cum=cumDist(pts),ev=legEvents(leg);
  const tot=cum[cum.length-1]||1,last=pts.length-1;
  // Tonight's stop stays relevant until the next morning's departure (overnight storms, icy start).
  const nx=LEGS[LEGS.indexOf(leg)+1];let stay=dep+dur+36e5;
  if(nx){const [y2,m2,d2]=nx.date.split("-").map(Number);stay=Math.max(stay,Date.UTC(y2,m2-1,d2)+(depTime(nx)-nx.pts[0].tz)*36e5)}
- return pts.map((p,i)=>{const t=dep+dur*cum[i]/tot;return i===0?[t-36e5,t+36e5]:i===last?[t-54e5,stay]:[t-54e5,t+54e5]});
+ return pts.map((p,i)=>{const t=dep+tAt(leg,cum[i]/tot,ev)*6e4;return i===0?[t-36e5,t+36e5]:i===last?[t-54e5,stay]:[t-54e5,t+54e5]});
 }
 function legAlerts(d,leg){
  if(!d||!d.alerts||!d.alerts.list)return [];
@@ -689,10 +748,10 @@ function stopRows(leg,an,d){
  const S=shownIdx(leg),n=leg.pts.length;
  const G=leg.pts.map((_,i)=>S.reduce((b,s)=>{const x=Math.abs(s-i),y=Math.abs(b-i);return x<y||(x===y&&s>b)?s:b},S[0]));
  let eta=null;
- if(!leg.rest){const pts=leg.pts,cum=[0];for(let i=1;i<n;i++)cum.push(cum[i-1]+hav(pts[i-1].la,pts[i-1].lo,pts[i].la,pts[i].lo));
+ if(!leg.rest){const pts=leg.pts,cum=cumDist(pts),ev=legEvents(leg);
   const jt=jTimes(LEGS.indexOf(leg)),tzd=(pts[n-1].tz-pts[0].tz)*60,both=jt.left!=null&&jt.arr!=null&&jt.arr-tzd>jt.left,real=jt.left!=null;
   const tot=cum[n-1]||1,dep=real?jt.left:depTime(leg)*60,dur=both?jt.arr-tzd-jt.left:legH(leg)*60;
-  if(real||leg.date>=ymd(new Date()))eta=pts.map((p,i)=>dep+dur*cum[i]/tot+(p.tz-pts[0].tz)*60)}
+  if(real||leg.date>=ymd(new Date()))eta=pts.map((p,i)=>dep+(both?dur*cum[i]/tot:tAt(leg,cum[i]/tot,ev))+(p.tz-pts[0].tz)*60)}
  const lvOf=a=>Math.max(a.ice,a.snow,a.wind);
  return S.map(s=>{
   const p=leg.pts[s],mem=leg.pts.map((_,j)=>j).filter(j=>G[j]===s),A=mem.filter(j=>an[j]).map(j=>({a:an[j],p:leg.pts[j]}));
@@ -743,7 +802,7 @@ function renderAll(){
  h+='<h2>'+(leg.rest?"Rest day in Estes Park":esc(leg.from.replace(/ [A-Z]{2}$/,""))+" → "+esc(leg.to.replace(/ [A-Z]{2}$/,"")))+'</h2>';
  if(!leg.rest){
   h+='<div class="route">'+esc(leg.route)+(leg.alt?". "+esc(leg.alt):"")+'</div>';
-  const x=[];if(brkH(leg))x.push("20 min break");if(leg.extraH)x.push(hm(leg.extraH)+(leg.pts.some(p=>p.note==="drop")?" drop-off":" border"));
+  const x=[],ns=planOf(leg).stops.length;if(ns)x.push(ns===1?hmx(brkH(leg)*60)+" stop":ns+" stops, "+hmx(brkH(leg)*60));if(leg.extraH)x.push(hm(leg.extraH)+(leg.pts.some(p=>p.note==="drop")?" drop-off":" border"));
   const late=arr&&arr.ss!=null?depTime(leg)*60+(arr.ss-arr.arr):null;
   h+='<div class="stats"><div class="stat"><small>Distance</small><b>'+leg.miles+' mi</b><span>'+Math.round(leg.miles*1.609)+' km</span></div>'+
    '<div class="stat"><small>Driving</small><b>'+hm(driveH(leg))+'</b><span>'+(x.length?"+ "+esc(x.join(", + ")):"no stops needed")+'</span></div>'+
@@ -755,6 +814,7 @@ function renderAll(){
  $("#dhead").innerHTML=h;
  // BODY
  let b='',rows=null;
+ if(!leg.rest&&!isPast&&jt.left==null&&arr)b+=planner(leg,arr);
  if(ready){
   rows=stopRows(leg,an,d);
   if(!(leg.date<today&&!an.some(Boolean)))b+='<ol class="stops">'+rows.map(r=>{
@@ -766,6 +826,7 @@ function renderAll(){
  }else b+='<div class="spin">'+(isPast?"Loading the weather record...":"Loading live weather...")+'</div>';
  if(!leg.rest&&(isToday||leg.date===ymd(new Date(Date.now()+864e5))))b+='<a class="gm" href="'+esc(gmaps(leg,isToday))+'" target="_blank" rel="noopener">Open in Google Maps<small>'+(isToday?"live traffic from where you are":"check again before you leave")+'</small></a>';
  $("#dbody").innerHTML=b;
+ bindPlanner(leg);
  renderLive(leg,dayN,isToday);
  $("#nowcard").innerHTML=nowBlock();
  if(ready){setWx(dayWx(an));WXSEL=SEL}else if(WXSEL!==SEL)setWx([]);
@@ -774,6 +835,55 @@ function renderAll(){
  drawMap(rows);
 }
 
+/* ---------- DAY PLANNER ---------- */
+function planner(leg,arr){
+ const p=planOf(leg),ev=legEvents(leg),pts=leg.pts,o=pts[0],dst=pts[pts.length-1],tzd=(dst.tz-o.tz)*60;
+ const dep=p.dep*60,total=legH(leg)*60;
+ const spare=arr.ss!=null?arr.ss-arr.arr:null,ssE=arr.ss!=null?arr.ss-tzd-dep:null;
+ let sub='',cls='';
+ if(spare!=null){
+  if(spare>=45){sub='Sunset '+fmtMin(arr.ss)+', '+hm(spare/60)+' spare';cls='ok'}
+  else if(spare>=0){sub='Cutting it close: sunset '+fmtMin(arr.ss);cls='warn'}
+  else{sub='After sunset ('+fmtMin(arr.ss)+'). Leave by '+fmtMin(Math.floor((dep+spare)/15)*15)+' for daylight';cls='bad'}}
+ const span=Math.max(total,ssE!=null&&ssE>0&&ssE<=total+90?ssE+10:total),P=m=>(Math.max(0,Math.min(span,m))/span*100).toFixed(2)+'%';
+ const seg=(c,a,z)=>z>a?'<i class="'+c+'" style="left:'+P(a)+';width:calc('+P(z)+' - '+P(a)+')"></i>':'';
+ let tl='',cur=0;
+ ev.forEach(e=>{const t=tAt(leg,e.f,ev);tl+=seg("d",cur,t)+seg(e.kind==="stop"?"s":"x",t,t+e.min);cur=t+e.min});
+ tl+=seg("d",cur,total);
+ if(ssE!=null&&ssE<span){tl+=seg("n",Math.max(0,ssE),span)+'<i class="ss" style="left:'+P(Math.max(0,ssE))+'"></i>'}
+ const S=(a,val,lo,hi,l1,l2)=>'<div class="stp"><button type="button" data-a="'+a+'-" aria-label="'+esc(l1)+'"'+(lo?' disabled':'')+'>&minus;</button><output aria-live="polite">'+val+'</output><button type="button" data-a="'+a+'+" aria-label="'+esc(l2)+'"'+(hi?' disabled':'')+'>+</button></div>';
+ const where=e=>e.at>=0?'near '+esc(shortN(pts[e.at].n)):Math.round(e.f*leg.miles)+' mi in'+(e.nx>0?', before '+esc(shortN(pts[e.nx].n)):'');
+ const when=e=>'~'+fmtMin(dep+tAt(leg,e.f,ev)+((e.at>=0?pts[e.at].tz:o.tz)-o.tz)*60);
+ let li='';
+ ev.forEach(e=>{
+  if(e.kind==="stop"){const i=STOPLEN.indexOf(e.min);li+='<li><span class="pn">'+(e.k+1)+'</span><span class="pw"><b>'+when(e)+'</b><small>'+where(e)+'</small></span>'+S("l"+e.k,e.min+' min',i<=0,i>=STOPLEN.length-1,"Shorter stop "+(e.k+1),"Longer stop "+(e.k+1))+'</li>'}
+  else li+='<li class="fx"><span class="pn" aria-hidden="true">'+(e.kind==="drop"?"&#8599;":"&#8644;")+'</span><span class="pw"><b>'+when(e)+'</b><small>'+(e.kind==="drop"?esc(shortN(pts[e.at].n).replace(/^./,c=>c.toUpperCase())):"Border crossing")+'</small></span><span class="fxm">'+Math.round(e.min)+' min</span></li>'});
+ const n=p.stops.length;
+ return '<div class="plan" id="plan" tabindex="-1"><div class="label">Plan the drive<span>Saved on this device</span></div>'+
+  '<div class="pgrid"><div class="pdep"><small>Leave</small>'+S("dep",fmtMin(dep),p.dep<=DEP_MIN,p.dep>=DEP_MAX,"Leave 15 minutes earlier","Leave 15 minutes later")+'</div>'+
+  '<div class="parr" aria-live="polite"><small>Arrive '+esc(shortN(dst.n))+'</small><b>'+fmtMin(arr.arr)+'</b>'+(sub?'<span class="'+cls+'">'+esc(sub)+'</span>':'')+'</div></div>'+
+  '<div class="tl" aria-hidden="true">'+tl+'</div><div class="tax" aria-hidden="true"><span>'+fmtMin(dep)+'</span><span class="lg"><i class="d"></i>driving<i class="s"></i>stops'+(ssE!=null&&ssE<span?'<i class="n"></i>dark':'')+'</span><span>'+fmtMin(arr.arr)+'</span></div>'+
+  '<div class="pst"><div class="psh"><div><b>Stops</b><span>'+(n?'Spread evenly along the route':'Straight through, no stops')+'</span></div>'+S("n",String(n),n<=0,n>=MAXSTOPS,"One fewer stop","One more stop")+'</div>'+
+  (li?'<ol class="pls">'+li+'</ol>':'')+'</div>'+
+  '<div class="pfoot"><span>'+hmx(total)+' on the road'+(total-driveH(leg)*60>=1?', including '+hmx(total-driveH(leg)*60)+' of stops':'')+'</span>'+(p.saved?'<button type="button" data-a="reset">Reset</button>':'')+'</div></div>';
+}
+function bindPlanner(leg){
+ const el=$("#plan");if(!el)return;
+ el.onclick=e=>{
+  const btn=e.target.closest("button[data-a]");if(!btn||btn.disabled)return;
+  const a=btn.dataset.a,p=planOf(leg);let m;
+  if(a==="reset")clearPlan(leg);
+  else{
+   if(a==="dep-")p.dep=Math.max(DEP_MIN,p.dep-.25);
+   else if(a==="dep+")p.dep=Math.min(DEP_MAX,p.dep+.25);
+   else if(a==="n-")p.stops.pop();
+   else if(a==="n+"){if(p.stops.length<MAXSTOPS)p.stops.push(p.stops.length?p.stops[p.stops.length-1]:20)}
+   else if((m=a.match(/^l(\d+)([+-])$/))&&p.stops[+m[1]]!=null){const k=+m[1],i=STOPLEN.indexOf(p.stops[k]);p.stops[k]=STOPLEN[Math.max(0,Math.min(STOPLEN.length-1,i+(m[2]==="+"?1:-1)))]}
+   savePlan(leg,p)}
+  renderAll();
+  const f=$('#plan [data-a="'+a+'"]');if(f&&!f.disabled)f.focus();else{const pl=$("#plan");if(pl)pl.focus({preventScroll:true})}
+ };
+}
 function renderLive(leg,dayN,isToday){
  const el=$("#live");if(!el)return;
  const A=(h,t,sub)=>'<a href="'+esc(h)+'" target="_blank" rel="noopener">'+esc(t)+'<small>'+esc(sub)+'</small></a>';
