@@ -166,10 +166,38 @@ select{min-height:38px;font:inherit;font-size:15px;border-radius:10px;border:1px
 .gm small{font-weight:500;opacity:.75;font-size:12.5px;text-align:right}
 .links{display:grid;gap:6px}
 .links a{display:flex;align-items:center;min-height:46px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;color:var(--info);text-decoration:none;font-weight:700}
-#live h3{font-size:15px;margin:16px 0 8px}#live h3:first-of-type{margin-top:4px}
-#live .links{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-#live .links a{justify-content:space-between;gap:10px}#live .links.stops{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#live .stops a{min-height:42px;font-size:14.5px}
-#live .links small{font-weight:500;color:var(--mute);font-size:12.5px;text-align:right}
+#live .lhd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}#live .lhd .label{margin:0}
+.lpill{display:inline-flex;white-space:nowrap;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--mute)}
+.lpill i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 20%,transparent)}
+#live h3{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px}
+#live a{text-decoration:none;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.lic{flex:0 0 36px;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--infobg);color:var(--info)}
+.lic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lic.cam{background:var(--infobg);color:var(--info)}.lic.road{background:var(--warnbg);color:var(--warn)}.lic.radar{background:var(--okbg);color:var(--ok)}.lic.leaf{background:var(--badbg);color:var(--bad)}
+.ltx{flex:1;min-width:0}.ltx b{display:block;font-size:14.5px;font-weight:650;line-height:1.25}.ltx small{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
+.lgo{flex:0 0 auto;font-size:15px;color:var(--mute);transition:transform .15s,color .15s}
+.lhero{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--ink);color:var(--card)!important}
+.lhero .lic{background:color-mix(in srgb,var(--card) 16%,transparent);color:var(--card)}
+.lhero .ltx b{font-size:16px}.lhero .ltx small,.lhero .lgo{color:color-mix(in srgb,var(--card) 70%,transparent)}
+.lstates{display:grid;gap:10px}
+.lst{border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--bg)}
+.lsn{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:0 0 8px 2px}
+.lsn span{font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:3px 6px;border-radius:6px;background:var(--ink);color:var(--card)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.lt{display:flex;align-items:center;gap:10px;min-height:56px;padding:9px 10px;border-radius:13px;background:var(--card);border:1px solid var(--line);transition:border-color .15s,transform .15s}
+#live > .lgrid .lt{background:var(--bg)}
+.lt:hover,.lhero:hover{border-color:var(--accent)}.lt:hover .lgo,.lhero:hover .lgo{transform:translate(2px,-2px);color:var(--accent)}
+.lt:active,.lhero:active{transform:scale(.985)}
+.lt:focus-visible,.lhero:focus-visible,.lstop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lsub{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 10px}
+.lroute{position:relative;display:flex;flex-wrap:wrap;gap:8px}
+.lstop{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 13px 6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600}
+.lstop i{width:8px;height:8px;border-radius:50%;border:2px solid var(--route);background:var(--card)}
+.lstop small{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.lstop.dest{background:var(--accent);border-color:var(--accent);color:var(--onacc)}.lstop.dest i{border-color:var(--onacc);background:var(--onacc)}
+.lstop:hover{border-color:var(--accent)}
+@media (max-width:420px){.lgrid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.lt,.lhero,.lgo{transition:none}.lt:active,.lhero:active{transform:none}}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700}
 .pill.warn{background:var(--warnbg);color:var(--warn)}.pill.na{color:var(--mute);border:1px solid var(--line)}
 .note{background:var(--infobg);color:var(--ink);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:14px}
@@ -884,21 +912,27 @@ function bindPlanner(leg){
   const f=$('#plan [data-a="'+a+'"]');if(f&&!f.disabled)f.focus();else{const pl=$("#plan");if(pl)pl.focus({preventScroll:true})}
  };
 }
+const LIC={map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',cam:'<path d="M3 8.5h3.5L8.5 6h7l2 2.5H21V19H3z"/><circle cx="12" cy="13.2" r="3.4"/>',road:'<path d="M8.5 3 4 21M15.5 3 20 21"/><path d="M12 4v3M12 10.5v3M12 17v3"/>',radar:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18 6"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',leaf:'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19 12 12"/>'};
+const lico=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+LIC[k]+'</svg>';
 function renderLive(leg,dayN,isToday){
  const el=$("#live");if(!el)return;
- const A=(h,t,sub)=>'<a href="'+esc(h)+'" target="_blank" rel="noopener">'+esc(t)+'<small>'+esc(sub)+'</small></a>';
- const dest=leg.pts[leg.pts.length-1],sts=[...new Set(leg.pts.map(p=>p.st))];
- let h='<div class="label">Live roads, weather and cameras</div><div class="small">Day '+dayN+(leg.rest?' · '+esc(dest.n):' · '+esc(leg.from)+' → '+esc(leg.to))+'. Each link opens the official live page.</div>';
- h+='<h3>Traffic</h3><div class="links">'+(leg.rest?A("https://www.google.com/maps/@"+dest.la+","+dest.lo+",12z/data=!5m1!1e1","Google Maps traffic","around "+shortN(dest.n)):A(gmaps(leg,isToday),"Google Maps","route with live traffic"))+'</div>';
- h+='<h3>Cameras and road conditions</h3><div class="links">';
- sts.forEach(st=>{const S=STATES[st];if(!S)return;const seen=new Set();
-  if(S.cam){h+=A(S.cam,S.n+" cameras","live road cameras");seen.add(S.cam)}
-  S.links.forEach(k=>{if(!seen.has(k[1])){h+=A(k[1],k[0],k[2]);seen.add(k[1])}})});
- h+='</div><h3>Weather</h3><div class="links">';
- if(sts.some(st=>st!=="ON"))h+=A("https://radar.weather.gov/","NWS radar","live US radar");
- if(sts.includes("ON"))h+=A("https://weather.gc.ca/","Environment Canada","Ontario weather and radar");
- h+='</div><div class="small" style="margin:10px 0 6px">Forecast for each stop</div><div class="links stops">';
- shownIdx(leg).map(i=>leg.pts[i]).forEach(p=>{h+=A(p.st==="ON"?"https://weather.gc.ca/en/location/index.html?coords="+p.la+","+p.lo:"https://forecast.weather.gov/MapClick.php?lat="+p.la+"&lon="+p.lo,shortN(p.n),p===dest&&!leg.rest?"tonight":"")});
+ const ext=' target="_blank" rel="noopener"',go='<span class="lgo" aria-hidden="true">&#8599;</span>';
+ const T=(h,t,sub,k)=>'<a class="lt"'+ext+' href="'+esc(h)+'"><span class="lic '+k+'">'+lico(k)+'</span><span class="ltx"><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></span>'+go+'</a>';
+ const dest=leg.pts[leg.pts.length-1],sts=[...new Set(leg.pts.map(p=>p.st))].filter(st=>STATES[st]);
+ const trafficUrl=leg.rest?"https://www.google.com/maps/@"+dest.la+","+dest.lo+",12z/data=!5m1!1e1":gmaps(leg,isToday);
+ let h='<div class="lhd"><div class="label">Live roads, weather and cameras</div><span class="lpill"><i></i>Official live pages</span></div>';
+ h+='<a class="lhero"'+ext+' href="'+esc(trafficUrl)+'"><span class="lic map">'+lico("map")+'</span><span class="ltx"><b>Live traffic</b><small>'+(leg.rest?"Google Maps around "+esc(shortN(dest.n)):"Google Maps, "+(isToday?"today&rsquo;s":"the planned")+" route with traffic")+'</small></span>'+go+'</a>';
+ h+='<h3>Roads and cameras</h3><div class="lstates">';
+ sts.forEach(st=>{const S=STATES[st],urls=S.links.map(k=>k[1]),t=[];
+  if(S.cam&&!urls.includes(S.cam))t.push(T(S.cam,"Cameras","live road cameras","cam"));
+  S.links.forEach(k=>t.push(T(k[1],k[0],k[2],k[1]===S.cam?"cam":"road")));
+  h+='<div class="lst"><div class="lsn"><span>'+esc(st)+'</span>'+esc(S.n)+'</div><div class="lgrid">'+t.join("")+'</div></div>'});
+ h+='</div><h3>Weather</h3><div class="lgrid">';
+ if(sts.some(st=>st!=="ON"))h+=T("https://radar.weather.gov/","Radar","National Weather Service","radar");
+ if(sts.includes("ON"))h+=T("https://weather.gc.ca/","Environment Canada","Ontario weather and radar","leaf");
+ h+='</div><div class="lsub">Forecast for each stop</div><div class="lroute">';
+ shownIdx(leg).map(i=>leg.pts[i]).forEach(p=>{const d=p===dest&&!leg.rest;
+  h+='<a class="lstop'+(d?" dest":"")+'"'+ext+' href="'+esc(p.st==="ON"?"https://weather.gc.ca/en/location/index.html?coords="+p.la+","+p.lo:"https://forecast.weather.gov/MapClick.php?lat="+p.la+"&lon="+p.lo)+'"><i></i>'+esc(shortN(p.n))+(d?'<small>tonight</small>':'')+'</a>'});
  el.innerHTML=h+'</div>';
 }
 /* ---------- MAP ---------- */
