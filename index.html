@@ -129,6 +129,10 @@ select{min-height:38px;font:inherit;font-size:15px;border-radius:10px;border:1px
 .gm small{font-weight:500;opacity:.75;font-size:12.5px;text-align:right}
 .links{display:grid;gap:6px}
 .links a{display:flex;align-items:center;min-height:46px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;color:var(--info);text-decoration:none;font-weight:700}
+#live h3{font-size:15px;margin:16px 0 8px}#live h3:first-of-type{margin-top:4px}
+#live .links{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+#live .links a{justify-content:space-between;gap:10px}#live .links.stops{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#live .stops a{min-height:42px;font-size:14.5px}
+#live .links small{font-weight:500;color:var(--mute);font-size:12.5px;text-align:right}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:700}
 .pill.warn{background:var(--warnbg);color:var(--warn)}.pill.na{color:var(--mute);border:1px solid var(--line)}
 .note{background:var(--infobg);color:var(--ink);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:14px}
@@ -196,6 +200,7 @@ html[data-wx~="snow"] body{background-image:linear-gradient(rgba(225,238,252,.4)
 <section class="card day" id="day"><div id="dhead"></div><div id="map" role="img" aria-label="Route map with weather"></div><div id="dbody"></div></section>
 <section id="journal"></section>
 <section class="card" id="extras"><div class="label">Road trip playlist</div><iframe title="Road trip playlist" style="border-radius:12px;border:0;width:100%;display:block" src="https://open.spotify.com/embed/playlist/5eNXsOG83mOkcU5B3yiGV1?utm_source=generator" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="small" style="margin:6px 0 16px">Made for us by our friends</div><div class="label">Trip photos</div><div class="links"><a href="https://photos.google.com/share/AF1QipO4lLsUXjFVOOn9V-ig7TRqpz22KIbm4Q4ThbRgnMRk4ufKUo4lYQ4Ig9bc4p6FLw?key=LTIzNy13N3YyRF9nRDNiZUR2Sm1mWUtQdXNLbjN3" target="_blank" rel="noopener">Open our shared album in Google Photos</a></div></section>
+<section class="card" id="live" aria-label="Live roads, weather and cameras"></section>
 <footer>
 <p><span id="stWx"></span> &middot; <span id="stLoc"></span>. Refresh the page for the latest.</p>
 <p>Forecasts come from the National Weather Service and Open-Meteo and are advisory only. Always confirm road status and chain or traction requirements on the official state page before driving. Forecasts more than about 6 days out are low confidence.</p>
@@ -249,22 +254,22 @@ const TIPS={
 "2026-12-08":["Border: carry passports. Check live waits at Blue Water Bridge; usually quick for cars.","ON-402 from Sarnia to London runs along Lake Huron snowbelt: squalls can cause sudden whiteouts. Slow down and use lights.","ON-401 is very busy near Toronto; ON-407 is the calm toll bypass to Markham, billed by mail to your plate.","Alt: ON-40 S to Chatham then 401 if 402 is closed.","Winter tires are recommended in Ontario but not required."]
 };
 const STATES={
-CA:{n:"California",rule:"R-1: chains or snow tires, M+S is OK. R-2: chains REQUIRED for 2WD even with M+S: do not go, wait or reroute. R-3: everyone needs chains, usually closed.",chain:true,
+CA:{cam:"https://quickmap.dot.ca.gov/",n:"California",rule:"R-1: chains or snow tires, M+S is OK. R-2: chains REQUIRED for 2WD even with M+S: do not go, wait or reroute. R-3: everyone needs chains, usually closed.",chain:true,
  links:[["Caltrans QuickMap","https://quickmap.dot.ca.gov/","roads and cameras"],["Caltrans chain control","https://roads.dot.ca.gov/","chain status"]]},
-NV:{n:"Nevada",rule:"Chain control on I-80 works like California. If chains are required for 2WD, M+S does not satisfy it: do not go. Closures are common on Donner and Verdi side.",chain:true,
+NV:{cam:"https://www.nvroads.com/",n:"Nevada",rule:"Chain control on I-80 works like California. If chains are required for 2WD, M+S does not satisfy it: do not go. Closures are common on Donner and Verdi side.",chain:true,
  links:[["Nevada Roads","https://www.nvroads.com/","roads and cameras"]]},
-UT:{n:"Utah",rule:"Traction law: M+S tires with at least 3/16 in tread are OK. If chains are required where posted, do not go.",chain:true,
+UT:{cam:"https://www.udottraffic.utah.gov/cctv",n:"Utah",rule:"Traction law: M+S tires with at least 3/16 in tread are OK. If chains are required where posted, do not go.",chain:true,
  links:[["UDOT Traffic","https://www.udottraffic.utah.gov/","roads and cameras"]]},
-WY:{n:"Wyoming",rule:"Chain laws are rare, but closures are common. WYDOT closes I-80 to light high-profile vehicles in high wind. Check wyoroad before every leg.",chain:true,
- links:[["WYDOT road report","https://www.wyoroad.info/","closures and wind"]]},
-CO:{n:"Colorado",rule:"Code 15 traction law: M+S with at least 3/16 in tread is OK. Code 16 chain law: do not go.",chain:true,
+WY:{cam:"https://www.wyoroad.info/highway/webcameras/webcameras.html",n:"Wyoming",rule:"Chain laws are rare, but closures are common. WYDOT closes I-80 to light high-profile vehicles in high wind. Check wyoroad before every leg.",chain:true,
+ links:[["WYDOT road report","https://www.wyoroad.info/pls/Browse/WRR.RoutesResults?SelectedRoute=I80","I-80 closures and wind"]]},
+CO:{cam:"https://www.cotrip.org/cameras",n:"Colorado",rule:"Code 15 traction law: M+S with at least 3/16 in tread is OK. Code 16 chain law: do not go.",chain:true,
  links:[["COtrip","https://www.cotrip.org/","roads and cameras"]]},
-NE:{n:"Nebraska",rule:"No chain rules.",links:[["Nebraska 511","https://new.511.nebraska.gov/","roads and cameras"]]},
-IA:{n:"Iowa",rule:"No chain rules.",links:[["Iowa 511","https://www.511ia.org/","roads and cameras"]]},
-IL:{n:"Illinois",rule:"No chain rules.",links:[["Getting Around Illinois","https://www.gettingaroundillinois.com/","roads"]]},
-IN:{n:"Indiana",rule:"No chain rules.",links:[["INDOT TrafficWise","https://indotrafficwise.org/","roads"]]},
-MI:{n:"Michigan",rule:"No chain rules.",links:[["MiDrive","https://mdotjboss.state.mi.us/MiDrive/map","roads and cameras"]]},
-ON:{n:"Ontario",rule:"Nothing required; winter tires are recommended.",links:[["Ontario 511","https://511on.ca/","roads and cameras"]]}
+NE:{cam:"https://new.511.nebraska.gov/",n:"Nebraska",rule:"No chain rules.",links:[["Nebraska 511","https://new.511.nebraska.gov/","roads and cameras"]]},
+IA:{cam:"https://www.511ia.org/",n:"Iowa",rule:"No chain rules.",links:[["Iowa 511","https://www.511ia.org/","roads and cameras"]]},
+IL:{cam:"https://www.gettingaroundillinois.com/",n:"Illinois",rule:"No chain rules.",links:[["Getting Around Illinois","https://www.gettingaroundillinois.com/","roads"]]},
+IN:{cam:"https://511in.org/",n:"Indiana",rule:"No chain rules.",links:[["INDOT TrafficWise","https://511in.org/","roads and cameras"]]},
+MI:{cam:"https://mdotjboss.state.mi.us/MiDrive/cameras",n:"Michigan",rule:"No chain rules.",links:[["MiDrive","https://mdotjboss.state.mi.us/MiDrive/map","roads and cameras"]]},
+ON:{cam:"https://511on.ca/cctv",n:"Ontario",rule:"Nothing required; winter tires are recommended.",links:[["Ontario 511","https://511on.ca/","roads and cameras"]]}
 };
 const CHAIN_ST=["CA","NV","UT","WY","CO"];
 
@@ -763,6 +768,7 @@ function renderAll(){
  }
  if(!leg.rest&&(isToday||leg.date===ymd(new Date(Date.now()+864e5))))b+='<a class="gm" href="'+esc(gmaps(leg,isToday))+'" target="_blank" rel="noopener">Open in Google Maps<small>'+(isToday?"live traffic from where you are":"check again before you leave")+'</small></a>';
  $("#dbody").innerHTML=b;
+ renderLive(leg,dayN,isToday);
  $("#nowcard").innerHTML=nowBlock();
  if(ready){setWx(dayWx(an));WXSEL=SEL}else if(WXSEL!==SEL)setWx([]);
  updateStatus();
@@ -771,6 +777,23 @@ function renderAll(){
  drawMap(rows);
 }
 
+function renderLive(leg,dayN,isToday){
+ const el=$("#live");if(!el)return;
+ const A=(h,t,sub)=>'<a href="'+esc(h)+'" target="_blank" rel="noopener">'+esc(t)+'<small>'+esc(sub)+'</small></a>';
+ const dest=leg.pts[leg.pts.length-1],sts=[...new Set(leg.pts.map(p=>p.st))];
+ let h='<div class="label">Live roads, weather and cameras</div><div class="small">Day '+dayN+(leg.rest?' · '+esc(dest.n):' · '+esc(leg.from)+' → '+esc(leg.to))+'. Each link opens the official live page.</div>';
+ h+='<h3>Traffic</h3><div class="links">'+(leg.rest?A("https://www.google.com/maps/@"+dest.la+","+dest.lo+",12z/data=!5m1!1e1","Google Maps traffic","around "+shortN(dest.n)):A(gmaps(leg,isToday),"Google Maps","route with live traffic"))+'</div>';
+ h+='<h3>Cameras and road conditions</h3><div class="links">';
+ sts.forEach(st=>{const S=STATES[st];if(!S)return;const seen=new Set();
+  if(S.cam){h+=A(S.cam,S.n+" cameras","live road cameras");seen.add(S.cam)}
+  S.links.forEach(k=>{if(!seen.has(k[1])){h+=A(k[1],k[0],k[2]);seen.add(k[1])}})});
+ h+='</div><h3>Weather</h3><div class="links">';
+ if(sts.some(st=>st!=="ON"))h+=A("https://radar.weather.gov/","NWS radar","live US radar");
+ if(sts.includes("ON"))h+=A("https://weather.gc.ca/","Environment Canada","Ontario weather and radar");
+ h+='</div><div class="small" style="margin:10px 0 6px">Forecast for each stop</div><div class="links stops">';
+ shownIdx(leg).map(i=>leg.pts[i]).forEach(p=>{h+=A(p.st==="ON"?"https://weather.gc.ca/en/location/index.html?coords="+p.la+","+p.lo:"https://forecast.weather.gov/MapClick.php?lat="+p.la+"&lon="+p.lo,shortN(p.n),p===dest&&!leg.rest?"tonight":"")});
+ el.innerHTML=h+'</div>';
+}
 /* ---------- MAP ---------- */
 const OVN=(()=>{const s=[LEGS[0].pts[0]];LEGS.forEach(l=>{if(!l.rest)s.push(l.pts[l.pts.length-1])});return s})();
 function initMap(){
