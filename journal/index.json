@@ -362,11 +362,102 @@
   },
   "5": {
    "text": "",
-   "updated": "",
-   "photos": [],
+   "updated": "2026-12-02T05:55:53.855Z",
+   "tupd": "2026-12-02T05:54:47.318Z",
    "left": "08:10",
    "arr": "15:30",
-   "tupd": "2026-12-02T05:54:47.318Z"
+   "photos": [
+    {
+     "path": "journal/day-5/1796190902603-0.jpg",
+     "w": 1600,
+     "h": 1291,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-5/1796190905263-1.jpg",
+     "w": 1600,
+     "h": 1291,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-5/1796190907877-2.jpg",
+     "w": 1600,
+     "h": 1291,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-5/1796190910913-3.jpg",
+     "w": 1600,
+     "h": 1291,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-5/1796190914358-4.jpg",
+     "w": 1210,
+     "h": 1600,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-5/1796190918684-5.jpg",
+     "w": 1600,
+     "h": 1291,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-5/1796190921757-6.jpg",
+     "w": 1600,
+     "h": 1291,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-5/1796190926510-7.jpg",
+     "w": 1600,
+     "h": 1291,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-5/1796190929191-8.jpg",
+     "w": 1600,
+     "h": 1291,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-5/1796190933521-9.jpg",
+     "w": 1600,
+     "h": 1291,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-5/1796190936372-10.jpg",
+     "w": 1210,
+     "h": 1600,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-5/1796190939896-11.jpg",
+     "w": 1600,
+     "h": 1291,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-5/1796190942738-12.jpg",
+     "w": 1210,
+     "h": 1600,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-5/1796190946564-13.jpg",
+     "w": 1600,
+     "h": 1291,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-5/1796190950331-14.jpg",
+     "w": 1600,
+     "h": 1291,
+     "caption": ""
+    }
+   ]
   }
  }
 }
