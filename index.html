@@ -561,13 +561,64 @@ const STOPLEN=[5,10,15,20,30,45,60,90],DEP_MIN=4,DEP_MAX=14,MAXSTOPS=6;
 const MEALLEN=[15,30,45,60,75,90,105,120,150,180];
 const hasMeal=leg=>leg.pts.some(q=>q.note==="meal");
 function planDefault(leg){return {dep:leg.dep||8,stops:leg.defStops?leg.defStops.slice():Math.round(driveH(leg)*4)/4>4?[20]:[],meal:hasMeal(leg)?Math.round((leg.extraH||0)*60):null}}
+// Each plan lives in two places: this device (rt2plan:<date><pv>) and the shared copy in the repo
+// (plans/index.json), which only a browser signed in to the journal can write. Each copy carries
+// t (ms); the newer one wins, so the owner's latest change replaces anyone's local tweak.
+// A copy with reset:true means "back to the default plan".
+let SHARED={};const PSYNC={state:"",msg:"",timer:0,busy:false,pending:new Set()};
+const pkey=leg=>leg.date+(leg.pv||"");
+// Stamp after the shared copy even if this device's clock runs behind.
+const pstamp=leg=>Math.max(Date.now(),((SHARED[pkey(leg)]||{}).t||0)+1);
+const pT=t=>{t=+t;return Number.isFinite(t)&&t>0&&t<Date.now()+864e5?t:0};
+function pvalid(v){return !!v&&typeof v==="object"&&(v.reset===true||(typeof v.dep==="number"&&isFinite(v.dep)&&Array.isArray(v.stops)))}
+function pclean(m){const o={};if(m&&typeof m==="object"&&m.plans&&typeof m.plans==="object")Object.keys(m.plans).forEach(k=>{const v=m.plans[k];if(!/^\d{4}-\d\d-\d\d[a-z0-9]*$/.test(k)||!pvalid(v))return;
+ o[k]=v.reset?{reset:true,t:pT(v.t)}:{dep:v.dep,stops:v.stops.filter(x=>typeof x==="number"&&isFinite(x)),meal:typeof v.meal==="number"?v.meal:null,t:pT(v.t)}});return o}
+function planRaw(leg){const k=pkey(leg),l=lsGet("rt2plan:"+k),s=SHARED[k],lv=pvalid(l)?l:null;
+ if(!lv)return s?{v:s,src:"shared"}:null;if(!s)return {v:lv,src:"local"};
+ return (+lv.t||0)>=(+s.t||0)?{v:lv,src:"local"}:{v:s,src:"shared"}}
 function planOf(leg){
- const d=planDefault(leg),v=lsGet("rt2plan:"+leg.date+(leg.pv||""));
- if(!v||typeof v.dep!=="number"||!isFinite(v.dep)||!Array.isArray(v.stops))return d;
- return {dep:Math.min(DEP_MAX,Math.max(DEP_MIN,Math.round(v.dep*4)/4)),stops:v.stops.slice(0,MAXSTOPS).map(m=>STOPLEN.includes(m)?m:20),meal:d.meal!=null&&MEALLEN.includes(v.meal)?v.meal:d.meal,saved:true};
+ const d=planDefault(leg),r=planRaw(leg);
+ if(!r||r.v.reset)return d;const v=r.v;
+ return {dep:Math.min(DEP_MAX,Math.max(DEP_MIN,Math.round(v.dep*4)/4)),stops:v.stops.slice(0,MAXSTOPS).map(m=>STOPLEN.includes(m)?m:20),meal:d.meal!=null&&MEALLEN.includes(v.meal)?v.meal:d.meal,saved:true,src:r.src};
 }
-function savePlan(leg,p){lsSet("rt2plan:"+leg.date+(leg.pv||""),{dep:p.dep,stops:p.stops,meal:p.meal})}
-function clearPlan(leg){try{localStorage.removeItem("rt2plan:"+leg.date+(leg.pv||""))}catch(e){}}
+function savePlan(leg,p){lsSet("rt2plan:"+pkey(leg),{dep:p.dep,stops:p.stops,meal:p.meal,t:pstamp(leg)});planQueue(leg)}
+function clearPlan(leg){
+ if(J.tok){lsSet("rt2plan:"+pkey(leg),{reset:true,t:pstamp(leg)});planQueue(leg)}
+ else try{localStorage.removeItem("rt2plan:"+pkey(leg))}catch(e){}}
+function planNote(p){
+ if(J.tok)return PSYNC.state==="saving"?"Saving for everyone...":PSYNC.state==="bad"?"Saved on this device only. "+PSYNC.msg:p.saved?"Saved for everyone":"Changes save for everyone";
+ return p.src==="shared"?"Rox's plan. Your changes stay on this device":p.saved?"Saved on this device":"Changes save on this device"}
+function planNoteShow(){const s=$("#psave");if(s&&SEL!=null&&LEGS[SEL])s.textContent=planNote(planOf(LEGS[SEL]))}
+// Signed-in browser: batch taps, then write once ~2.5 s after the last one.
+function planQueue(leg){if(!J.tok)return;PSYNC.pending.add(pkey(leg));PSYNC.state="saving";clearTimeout(PSYNC.timer);PSYNC.timer=setTimeout(planPush,2500)}
+async function planPush(){
+ if(PSYNC.busy){clearTimeout(PSYNC.timer);PSYNC.timer=setTimeout(planPush,1500);return}
+ const keys=[...PSYNC.pending];PSYNC.pending.clear();if(!keys.length||!J.tok)return;
+ PSYNC.busy=true;
+ try{
+  for(let a=0;;a++){
+   const g=await gh("GET","plans/index.json");let m={},sha;
+   if(g.status===200){const j=await g.json();sha=j.sha;try{m=pclean(JSON.parse(b64dec(j.content)))}catch(e){m={}}}
+   else if(g.status!==404)throw ghErr(g);
+   keys.forEach(k=>{const v=lsGet("rt2plan:"+k);if(pvalid(v)&&(!m[k]||(+v.t||0)>=(+m[k].t||0)))m[k]=v.reset?{reset:true,t:+v.t||0}:{dep:v.dep,stops:v.stops,meal:v.meal,t:+v.t||0}});
+   const body={message:"Update drive plan",content:b64enc(JSON.stringify({plans:m},null,1)+"\n")};if(sha)body.sha=sha;
+   const p=await gh("PUT","plans/index.json",body);
+   if((p.status===409||p.status===422)&&a===0)continue;
+   if(!p.ok)throw ghErr(p);
+   SHARED=m;break}
+  PSYNC.state=PSYNC.pending.size?"saving":"";PSYNC.msg="";
+ }catch(e){keys.forEach(k=>PSYNC.pending.add(k));PSYNC.state="bad";PSYNC.msg=String(e.message||"Could not reach GitHub.").replace(/\.?$/,".")+" Change anything to retry."}
+ PSYNC.busy=false;planNoteShow();
+}
+// Read the shared copy: straight from GitHub when signed in (no Pages delay), else the published file.
+async function loadPlans(){
+ const before=SEL!=null&&LEGS[SEL]?JSON.stringify(planOf(LEGS[SEL])):"";let m=null;
+ try{if(J.tok){const g=await gh("GET","plans/index.json");if(g.status===200)m=pclean(JSON.parse(b64dec((await g.json()).content)));else if(g.status===404)m={}}
+  else{const r=await fetch("plans/index.json?t="+Date.now(),{cache:"no-store"});if(r.ok)m=pclean(await r.json());else if(r.status===404)m={}}}catch(e){}
+ if(!m)return;SHARED=m;
+ // Changes made here while offline (or a failed save) go up now.
+ if(J.tok)LEGS.forEach(l=>{const v=lsGet("rt2plan:"+pkey(l)),s=SHARED[pkey(l)];if(pvalid(v)&&(!s||pT(v.t)>s.t))planQueue(l)});
+ if(SEL!=null&&LEGS[SEL]&&JSON.stringify(planOf(LEGS[SEL]))!==before&&!LOADING)renderAll();else planNoteShow()}
 function brkH(leg){return planOf(leg).stops.reduce((a,b)=>a+b,0)/60}
 function fixH(leg){return hasMeal(leg)?planOf(leg).meal/60:(leg.extraH||0)}
 function legH(leg){return driveH(leg)+brkH(leg)+fixH(leg)}
@@ -896,13 +947,13 @@ function planner(leg,arr){
   if(e.kind==="stop"){const i=STOPLEN.indexOf(e.min);li+='<li><span class="pn">'+(e.k+1)+'</span><span class="pw"><b>'+when(e)+'</b><small>'+where(e)+'</small></span>'+S("l"+e.k,e.min+' min',i<=0,i>=STOPLEN.length-1,"Shorter stop "+(e.k+1),"Longer stop "+(e.k+1))+'</li>'}
   else li+='<li class="fx"><span class="pn" aria-hidden="true">'+(e.kind==="drop"?"&#8599;":e.kind==="meal"?"&#9749;":"&#8644;")+'</span><span class="pw"><b>'+when(e)+'</b><small>'+(e.kind==="drop"||e.kind==="meal"?esc(shortN(pts[e.at].n).replace(/^./,c=>c.toUpperCase())):"Border crossing")+'</small></span>'+(e.kind==="meal"?S("m",Math.round(e.min)+' min',e.min<=MEALLEN[0],e.min>=MEALLEN[MEALLEN.length-1],"Shorter breakfast","Longer breakfast"):'<span class="fxm">'+Math.round(e.min)+' min</span>')+'</li>'});
  const n=p.stops.length;
- return '<div class="plan" id="plan" tabindex="-1"><div class="label">Plan the drive<span>Saved on this device</span></div>'+
+ return '<div class="plan" id="plan" tabindex="-1"><div class="label">Plan the drive<span id="psave" aria-live="polite">'+esc(planNote(p))+'</span></div>'+
   '<div class="pgrid"><div class="pdep"><small>Leave</small>'+S("dep",fmtMin(dep),p.dep<=DEP_MIN,p.dep>=DEP_MAX,"Leave 15 minutes earlier","Leave 15 minutes later")+'</div>'+
   '<div class="parr" aria-live="polite"><small>Arrive '+esc(shortN(dst.n))+'</small><b>'+fmtMin(arr.arr)+'</b>'+(sub?'<span class="'+cls+'">'+esc(sub)+'</span>':'')+'</div></div>'+
   '<div class="tl" aria-hidden="true">'+tl+'</div><div class="tax" aria-hidden="true"><span>'+fmtMin(dep)+'</span><span class="lg"><i class="d"></i>driving<i class="s"></i>stops'+(ssE!=null&&ssE<span?'<i class="n"></i>dark':'')+'</span><span>'+fmtMin(arr.arr)+'</span></div>'+
   '<div class="pst"><div class="psh"><div><b>Stops</b><span>'+(n?(leg.stopAt&&leg.stopAt.length===n?'At '+esc(leg.stopAt.join(', ')):'Spread evenly along the route'):'Straight through, no stops')+'</span></div>'+S("n",String(n),n<=0,n>=MAXSTOPS,"One fewer stop","One more stop")+'</div>'+
   (li?'<ol class="pls">'+li+'</ol>':'')+'</div>'+
-  '<div class="pfoot"><span>'+hmx(total)+' on the road'+(total-driveH(leg)*60>=1?', including '+hmx(total-driveH(leg)*60)+' of stops':'')+'</span>'+(p.saved?'<button type="button" data-a="reset">Reset</button>':'')+'</div></div>';
+  '<div class="pfoot"><span>'+hmx(total)+' on the road'+(total-driveH(leg)*60>=1?', including '+hmx(total-driveH(leg)*60)+' of stops':'')+'</span>'+(p.saved&&(J.tok||p.src==="local")?'<button type="button" data-a="reset">Reset</button>':'')+'</div></div>';
 }
 function bindPlanner(leg){
  const el=$("#plan");if(!el)return;
@@ -1281,9 +1332,9 @@ async function go(force){
 initMap();
 SEL=todayIdx();
 go(false);
-renderAdmin();loadManifest();
+renderAdmin();loadManifest();loadPlans();
 fetchPings();
-setInterval(()=>{fetchPings();loadManifest();if(!LOADING){const my=SEL;loadLeg(my,false).then(d=>{if(my!==SEL||LOADING||d.date!==LEGS[SEL].date)return;const bad=d.pts.some(x=>x&&x.err)||(d.alerts&&d.alerts.fails>0);if(bad&&DATA&&DATA.date===d.date)return;DATA=d;renderAll()}).catch(()=>{if(my!==SEL)return})}},10*60*1000);
+setInterval(()=>{fetchPings();loadManifest();loadPlans();if(!LOADING){const my=SEL;loadLeg(my,false).then(d=>{if(my!==SEL||LOADING||d.date!==LEGS[SEL].date)return;const bad=d.pts.some(x=>x&&x.err)||(d.alerts&&d.alerts.fails>0);if(bad&&DATA&&DATA.date===d.date)return;DATA=d;renderAll()}).catch(()=>{if(my!==SEL)return})}},10*60*1000);
 setInterval(()=>{updateStatus();$("#nowcard").innerHTML=nowBlock()},60*1000);
 // In the owner's browser, save every finished day's weather record once, even days nobody opens.
 async function freezeAll(){if(!J.tok)return;for(let i=0;i<LEGS.length;i++){const l=LEGS[i];if(l.date>=ymd(new Date())||!settled(l.date))continue;const c=lsGet("rt1past:"+l.date);if(c&&c.frozen&&c.key===ptsKey(l))continue;try{await loadPast(i)}catch(e){}}}
