@@ -222,6 +222,13 @@ html[data-wx~="snow"] body{background-image:linear-gradient(rgba(225,238,252,.4)
 @keyframes shimmer{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){#wxfx i,.trail .van svg,.dot{animation:none!important}.trail .van{transition:none}body,.card,.chip{transition:none}}
 @media (prefers-color-scheme:light){.leaflet-tile{filter:none}}
+.mzc{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.mzc button{width:40px;height:40px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:600 20px/1 -apple-system,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.mzc button:first-child{border-top:0}
+.mzc button:hover{background:var(--line)}
+.mzc button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mzc button:disabled{opacity:.35;cursor:default}
+.mzc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .leaflet-popup-content{font:13.5px/1.4 -apple-system,system-ui,sans-serif}
 /* journal */
 .jcard{background-image:repeating-linear-gradient(to bottom,transparent 0 27px,color-mix(in srgb,var(--line) 40%,transparent) 27px 28px)}
@@ -943,6 +950,14 @@ function initMap(){
  MAP=L.map("map",{zoomControl:false,scrollWheelZoom:false,tap:true,attributionControl:true}).setView([40.5,-105],4);
  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'}).addTo(MAP);
  LAYERS=L.layerGroup().addTo(MAP);
+ // Zoom in, zoom out, and back to the whole day's route. Pinch and double-tap zoom also work.
+ const ZC=L.Control.extend({options:{position:"topright"},onAdd(){
+  const d=L.DomUtil.create("div","mzc"),b=(lab,html,fn)=>{const x=L.DomUtil.create("button","",d);x.type="button";x.setAttribute("aria-label",lab);x.title=lab;x.innerHTML=html;L.DomEvent.on(x,"click",e=>{L.DomEvent.stop(e);fn()});return x};
+  const zi=b("Zoom in","+",()=>MAP.zoomIn()),zo=b("Zoom out","&minus;",()=>MAP.zoomOut());
+  b("Show the whole route",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',fitLeg);
+  const up=()=>{zi.disabled=MAP.getZoom()>=MAP.getMaxZoom();zo.disabled=MAP.getZoom()<=MAP.getMinZoom()};MAP.on("zoomend",up);up();
+  L.DomEvent.disableClickPropagation(d);return d}});
+ new ZC().addTo(MAP);
  if(window.ResizeObserver)new ResizeObserver(()=>{try{MAP.invalidateSize();fitLeg()}catch(e){}}).observe($("#map"));
 }
 let LASTB=null;
