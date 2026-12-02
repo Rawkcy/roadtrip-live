@@ -288,8 +288,8 @@ const LEGS=[
 {date:"2026-12-01",sh:[3,6,8],from:"Eden WY",to:"Estes Park CO",miles:346,drive:6.58,route:"US-191 S, I-80 E to Laramie, US-287 S, US-34 W Big Thompson Canyon",pts:[
  P("Eden",42.04,-109.43,"WY",-7),P("Rock Springs",41.59,-109.2,"WY",-7),P("Rawlins",41.79,-107.24,"WY",-7),P("Elk Mountain WY (I-80)",41.68,-106.42,"WY",-7,"pass"),P("Laramie",41.31,-105.59,"WY",-7),P("Virginia Dale (US-287)",40.96,-105.38,"CO",-7),P("Fort Collins",40.59,-105.08,"CO",-7),P("Loveland",40.40,-105.07,"CO",-7),P("Big Thompson Canyon",40.42,-105.33,"CO",-7,"pass"),P("Estes Park",40.37,-105.52,"CO",-7)]},
 {date:"2026-12-02",sh:[],rest:true,from:"Estes Park CO",to:"Estes Park CO",miles:0,route:"Rest day",pts:[P("Estes Park",40.37,-105.52,"CO",-7)]},
-{date:"2026-12-03",sh:[1,4,7],from:"Estes Park CO",to:"Broken Bow NE",miles:370,drive:7.05,route:"US-34 E, I-76 E, I-80 E, NE-92/NE-2",pts:[
- P("Estes Park",40.37,-105.52,"CO",-7),P("Big Thompson Canyon",40.42,-105.33,"CO",-7,"pass"),P("Loveland",40.40,-105.07,"CO",-7),P("Fort Morgan (I-76)",40.25,-103.80,"CO",-7),P("Sterling",40.63,-103.21,"CO",-7),P("Julesburg",40.99,-102.26,"CO",-7),P("Ogallala (I-80)",41.13,-101.72,"NE",-6),P("North Platte",41.12,-100.77,"NE",-6),P("Lexington",40.78,-99.74,"NE",-6),P("Kearney",40.70,-99.08,"NE",-6),P("Broken Bow",41.40,-99.64,"NE",-6)]},
+{date:"2026-12-03",sh:[1,4,7],dep:7.75,extraH:1.25,mealF:0.134,stopAt:["North Platte"],from:"Estes Park CO",to:"Broken Bow NE",miles:394,drive:7.47,route:"US-36 E via Lyons to Boulder (breakfast with a friend), US-36 E to I-25 N, I-76 E (no E-470 toll), I-80 E to North Platte, US-83 N, NE-92 E",pts:[
+ P("Estes Park",40.37,-105.52,"CO",-7),P("Lyons (US-36)",40.22,-105.27,"CO",-7),P("Boulder breakfast",40.015,-105.27,"CO",-7,"meal"),P("I-25 / I-76 (no toll)",39.838,-104.985,"CO",-7,"via"),P("Fort Morgan (I-76)",40.25,-103.80,"CO",-7),P("Sterling",40.63,-103.21,"CO",-7),P("Julesburg",40.99,-102.26,"CO",-7),P("Ogallala (I-80)",41.13,-101.72,"NE",-6),P("North Platte",41.12,-100.77,"NE",-6),P("Arnold (NE-92)",41.42,-100.19,"NE",-6),P("Broken Bow",41.40,-99.64,"NE",-6)]},
 {date:"2026-12-04",sh:[2,3,4],from:"Broken Bow NE",to:"Roca NE",miles:187,drive:3.57,route:"NE-2 E, Grand Island, I-80 E, Lincoln, US-77 S",pts:[
  P("Broken Bow",41.40,-99.64,"NE",-6),P("Ravenna (NE-2)",41.03,-98.92,"NE",-6),P("Grand Island",40.92,-98.34,"NE",-6),P("York (I-80)",40.87,-97.59,"NE",-6),P("Lincoln",40.81,-96.70,"NE",-6),P("Roca",40.65,-96.66,"NE",-6)]},
 {date:"2026-12-05",sh:[1,2,4],from:"Roca NE",to:"Winterset IA",miles:193,drive:3.75,route:"US-77 N, I-80 E via Omaha, US-169 S",pts:[
@@ -308,7 +308,7 @@ const TIPS={
 "2026-11-30":["Parleys Summit (7,120 ft) and Echo Canyon: steep, shaded, and icy early. Utah traction law: M+S with at least 3/16 in tread is OK.","I-80 in Wyoming is exposed: crosswinds and blowing snow are common. Keep fuel above half; stations are far apart.","WYDOT closes I-80 to light high-profile vehicles in high wind, which can include a minivan. Check wyoroad.info before leaving Evanston."],
 "2026-12-01":["Wyoming I-80 from Rock Springs to Laramie crosses the Continental Divide and Elk Mountain: high wind, ground blizzards and sudden closures. Keep fuel above half.","Gates close I-80 quickly. If closed, stay put; do not detour on unplowed county roads.","Big Thompson Canyon (US-34): narrow, shaded curves ice over and hold ice all day. Slow down, watch for rockfall and elk.","Colorado Code 15 traction law: M+S with at least 3/16 in tread is OK. Code 16 chain law: do not go."],
 "2026-12-02":["Rest day. Estes Park sits at about 7,500 ft: expect cold nights and ice on shaded streets."],
-"2026-12-03":["Down Big Thompson Canyon first: icy shaded curves, leave after the sun is on the canyon.","I-76 and I-80 across the plains are open to wind and ground blizzards. Keep fuel above half.","Deer are active at dawn and dusk across Nebraska."],
+"2026-12-03":["Fill up in Estes Park. US-36 down through Lyons has a few shaded curves that hold ice early.","Leave Boulder by 10:00 to reach Broken Bow before sunset (about 5:10 PM Central).","Gas is sparse from Sterling to Julesburg and on the last 75 miles after North Platte. Make your one stop in North Platte and top up there.","Deer are active at dawn and dusk across Nebraska."],
 "2026-12-04":["Flat and fast, but bridge decks and overpasses ice first. Watch NE-2 curves near the sandhills.","Deer are most active at dusk; arrive before dark if possible."],
 "2026-12-05":["Omaha I-80 and the I-480/I-680 split get heavy traffic; the Missouri River bridge deck ices first.","Iowa county roads and US-169 can be slick after freezing drizzle. Slow down for the last leg."],
 "2026-12-06":["I-80 across Iowa and Illinois carries heavy truck traffic; keep gap in slush and spray.","Mississippi River bridge at Davenport: windy and icy deck."],
@@ -568,8 +568,9 @@ function cumDist(pts){const c=[0];for(let i=1;i<pts.length;i++)c.push(c[i-1]+hav
 function legEvents(leg){
  const p=planOf(leg),pts=leg.pts,cum=cumDist(pts),tot=cum[cum.length-1]||1,ev=[];
  const near=f=>{let b=-1,bd=1;for(let i=1;i<pts.length-1;i++){const x=Math.abs(cum[i]/tot-f);if(x<bd){bd=x;b=i}}return b>=0&&bd<0.1?b:-1};
- p.stops.forEach((m,k)=>{const f=(k+1)/(p.stops.length+1);ev.push({f,min:m,kind:"stop",k,at:near(f),nx:cum.findIndex(c=>c/tot>f)})});
- if(leg.extraH){const di=pts.findIndex(q=>q.note==="drop");ev.push(di>0?{f:cum[di]/tot,min:leg.extraH*60,kind:"drop",at:di}:(()=>{const bi=pts.findIndex((q,i)=>i>0&&(q.st==="ON")!==(pts[i-1].st==="ON")),w=bi>1?bi-1:-1;return{f:w>0?cum[w]/tot:0.02,min:leg.extraH*60,kind:"border",at:w}})())}
+ const pin=leg.stopAt&&leg.stopAt.length===p.stops.length?leg.stopAt.map(n=>pts.findIndex(q=>q.n===n)):null;
+ p.stops.forEach((m,k)=>{const f=pin&&pin[k]>0?cum[pin[k]]/tot:(k+1)/(p.stops.length+1);ev.push({f,min:m,kind:"stop",k,at:near(f),nx:cum.findIndex(c=>c/tot>f)})});
+ if(leg.extraH){const di=pts.findIndex(q=>q.note==="drop"||q.note==="meal");ev.push(di>0?{f:pts[di].note==="meal"&&leg.mealF?leg.mealF:cum[di]/tot,min:leg.extraH*60,kind:pts[di].note,at:di}:(()=>{const bi=pts.findIndex((q,i)=>i>0&&(q.st==="ON")!==(pts[i-1].st==="ON")),w=bi>1?bi-1:-1;return{f:w>0?cum[w]/tot:0.02,min:leg.extraH*60,kind:"border",at:w}})())}
  return ev.sort((a,b)=>a.f-b.f);
 }
 // Minutes after leaving to reach share f of the drive, counting the pauses before it.
@@ -827,7 +828,7 @@ function renderAll(){
  h+='<h2>'+(leg.rest?"Rest day in Estes Park":esc(leg.from.replace(/ [A-Z]{2}$/,""))+" → "+esc(leg.to.replace(/ [A-Z]{2}$/,"")))+'</h2>';
  if(!leg.rest){
   h+='<div class="route">'+esc(leg.route)+(leg.alt?". "+esc(leg.alt):"")+'</div>';
-  const x=[],ns=planOf(leg).stops.length;if(ns)x.push(ns===1?hmx(brkH(leg)*60)+" stop":ns+" stops, "+hmx(brkH(leg)*60));if(leg.extraH)x.push(hm(leg.extraH)+(leg.pts.some(p=>p.note==="drop")?" drop-off":" border"));
+  const x=[],ns=planOf(leg).stops.length;if(ns)x.push(ns===1?hmx(brkH(leg)*60)+" stop":ns+" stops, "+hmx(brkH(leg)*60));if(leg.extraH)x.push(hm(leg.extraH)+(leg.pts.some(p=>p.note==="drop")?" drop-off":leg.pts.some(p=>p.note==="meal")?" breakfast":" border"));
   const late=arr&&arr.ss!=null?depTime(leg)*60+(arr.ss-arr.arr):null;
   h+='<div class="stats"><div class="stat"><small>Distance</small><b>'+leg.miles+' mi</b><span>'+Math.round(leg.miles*1.609)+' km</span></div>'+
    '<div class="stat"><small>Driving</small><b>'+hm(driveH(leg))+'</b><span>'+(x.length?"+ "+esc(x.join(", + ")):"no stops needed")+'</span></div>'+
@@ -882,13 +883,13 @@ function planner(leg,arr){
  let li='';
  ev.forEach(e=>{
   if(e.kind==="stop"){const i=STOPLEN.indexOf(e.min);li+='<li><span class="pn">'+(e.k+1)+'</span><span class="pw"><b>'+when(e)+'</b><small>'+where(e)+'</small></span>'+S("l"+e.k,e.min+' min',i<=0,i>=STOPLEN.length-1,"Shorter stop "+(e.k+1),"Longer stop "+(e.k+1))+'</li>'}
-  else li+='<li class="fx"><span class="pn" aria-hidden="true">'+(e.kind==="drop"?"&#8599;":"&#8644;")+'</span><span class="pw"><b>'+when(e)+'</b><small>'+(e.kind==="drop"?esc(shortN(pts[e.at].n).replace(/^./,c=>c.toUpperCase())):"Border crossing")+'</small></span><span class="fxm">'+Math.round(e.min)+' min</span></li>'});
+  else li+='<li class="fx"><span class="pn" aria-hidden="true">'+(e.kind==="drop"?"&#8599;":e.kind==="meal"?"&#9749;":"&#8644;")+'</span><span class="pw"><b>'+when(e)+'</b><small>'+(e.kind==="drop"||e.kind==="meal"?esc(shortN(pts[e.at].n).replace(/^./,c=>c.toUpperCase())):"Border crossing")+'</small></span><span class="fxm">'+Math.round(e.min)+' min</span></li>'});
  const n=p.stops.length;
  return '<div class="plan" id="plan" tabindex="-1"><div class="label">Plan the drive<span>Saved on this device</span></div>'+
   '<div class="pgrid"><div class="pdep"><small>Leave</small>'+S("dep",fmtMin(dep),p.dep<=DEP_MIN,p.dep>=DEP_MAX,"Leave 15 minutes earlier","Leave 15 minutes later")+'</div>'+
   '<div class="parr" aria-live="polite"><small>Arrive '+esc(shortN(dst.n))+'</small><b>'+fmtMin(arr.arr)+'</b>'+(sub?'<span class="'+cls+'">'+esc(sub)+'</span>':'')+'</div></div>'+
   '<div class="tl" aria-hidden="true">'+tl+'</div><div class="tax" aria-hidden="true"><span>'+fmtMin(dep)+'</span><span class="lg"><i class="d"></i>driving<i class="s"></i>stops'+(ssE!=null&&ssE<span?'<i class="n"></i>dark':'')+'</span><span>'+fmtMin(arr.arr)+'</span></div>'+
-  '<div class="pst"><div class="psh"><div><b>Stops</b><span>'+(n?'Spread evenly along the route':'Straight through, no stops')+'</span></div>'+S("n",String(n),n<=0,n>=MAXSTOPS,"One fewer stop","One more stop")+'</div>'+
+  '<div class="pst"><div class="psh"><div><b>Stops</b><span>'+(n?(leg.stopAt&&leg.stopAt.length===n?'At '+esc(leg.stopAt.join(', ')):'Spread evenly along the route'):'Straight through, no stops')+'</span></div>'+S("n",String(n),n<=0,n>=MAXSTOPS,"One fewer stop","One more stop")+'</div>'+
   (li?'<ol class="pls">'+li+'</ol>':'')+'</div>'+
   '<div class="pfoot"><span>'+hmx(total)+' on the road'+(total-driveH(leg)*60>=1?', including '+hmx(total-driveH(leg)*60)+' of stops':'')+'</span>'+(p.saved?'<button type="button" data-a="reset">Reset</button>':'')+'</div></div>';
 }
@@ -975,7 +976,7 @@ function gmaps(leg,isToday){
  const pts=leg.pts,dest=pts[pts.length-1];let mid=pts.slice(1,-1),org=pts[0];
  const p=PINGS[PINGS.length-1];
  if(isToday&&p&&Date.now()-p.t<8*36e5){const cd=hav(p.la,p.lo,dest.la,dest.lo);org=null;mid=mid.filter(q=>hav(q.la,q.lo,dest.la,dest.lo)<cd-5)}
- const must=mid.filter(q=>q.note==="drop"),rest=mid.filter(q=>q.note!=="drop"),n=rest.length,pick=new Set(must);
+ const fix=q=>q.note==="drop"||q.note==="meal"||q.note==="via",must=mid.filter(fix),rest=mid.filter(q=>!fix(q)),n=rest.length,pick=new Set(must);
  [0.25,0.5,0.75].forEach(f=>{if(n&&pick.size<3)pick.add(rest[Math.min(n-1,Math.floor(n*f))])});
  const ll=q=>q.la+","+q.lo,way=mid.filter(q=>pick.has(q)).map(ll).join("|");
  return "https://www.google.com/maps/dir/?api=1&travelmode=driving"+(org?"&origin="+ll(org):"")+"&destination="+ll(dest)+(way?"&waypoints="+encodeURIComponent(way):"");
