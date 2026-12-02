@@ -550,16 +550,20 @@ const PACE=0.88,TANK_MI=350;
 function driveH(leg){return leg.drive!=null?leg.drive*PACE:leg.miles/68}
 // Day plan: departure time and stops, set in the planner and saved on this device only.
 const STOPLEN=[5,10,15,20,30,45,60,90],DEP_MIN=4,DEP_MAX=14,MAXSTOPS=6;
-function planDefault(leg){return {dep:leg.dep||8,stops:Math.round(driveH(leg)*4)/4>4?[20]:[]}}
+// A planned meal (point note "meal") has an adjustable length; leg.extraH is its default.
+const MEALLEN=[15,30,45,60,75,90,105,120,150,180];
+const hasMeal=leg=>leg.pts.some(q=>q.note==="meal");
+function planDefault(leg){return {dep:leg.dep||8,stops:Math.round(driveH(leg)*4)/4>4?[20]:[],meal:hasMeal(leg)?Math.round((leg.extraH||0)*60):null}}
 function planOf(leg){
  const d=planDefault(leg),v=lsGet("rt2plan:"+leg.date);
  if(!v||typeof v.dep!=="number"||!isFinite(v.dep)||!Array.isArray(v.stops))return d;
- return {dep:Math.min(DEP_MAX,Math.max(DEP_MIN,Math.round(v.dep*4)/4)),stops:v.stops.slice(0,MAXSTOPS).map(m=>STOPLEN.includes(m)?m:20),saved:true};
+ return {dep:Math.min(DEP_MAX,Math.max(DEP_MIN,Math.round(v.dep*4)/4)),stops:v.stops.slice(0,MAXSTOPS).map(m=>STOPLEN.includes(m)?m:20),meal:d.meal!=null&&MEALLEN.includes(v.meal)?v.meal:d.meal,saved:true};
 }
-function savePlan(leg,p){lsSet("rt2plan:"+leg.date,{dep:p.dep,stops:p.stops})}
+function savePlan(leg,p){lsSet("rt2plan:"+leg.date,{dep:p.dep,stops:p.stops,meal:p.meal})}
 function clearPlan(leg){try{localStorage.removeItem("rt2plan:"+leg.date)}catch(e){}}
 function brkH(leg){return planOf(leg).stops.reduce((a,b)=>a+b,0)/60}
-function legH(leg){return driveH(leg)+brkH(leg)+(leg.extraH||0)}
+function fixH(leg){return hasMeal(leg)?planOf(leg).meal/60:(leg.extraH||0)}
+function legH(leg){return driveH(leg)+brkH(leg)+fixH(leg)}
 const hm=h=>{const m=Math.round(h*4)*15,H=Math.floor(m/60);return H?H+" h"+(m%60?" "+m%60+" min":""):m+" min"};
 function depTime(leg){return planOf(leg).dep}
 const hmx=m=>{m=Math.round(m);const H=Math.floor(m/60);return H?H+" h"+(m%60?" "+m%60+" min":""):m+" min"};
@@ -570,7 +574,7 @@ function legEvents(leg){
  const near=f=>{let b=-1,bd=1;for(let i=1;i<pts.length-1;i++){const x=Math.abs(cum[i]/tot-f);if(x<bd){bd=x;b=i}}return b>=0&&bd<0.1?b:-1};
  const pin=leg.stopAt&&leg.stopAt.length===p.stops.length?leg.stopAt.map(n=>pts.findIndex(q=>q.n===n)):null;
  p.stops.forEach((m,k)=>{const f=pin&&pin[k]>0?cum[pin[k]]/tot:(k+1)/(p.stops.length+1);ev.push({f,min:m,kind:"stop",k,at:near(f),nx:cum.findIndex(c=>c/tot>f)})});
- if(leg.extraH){const di=pts.findIndex(q=>q.note==="drop"||q.note==="meal");ev.push(di>0?{f:pts[di].note==="meal"&&leg.mealF?leg.mealF:cum[di]/tot,min:leg.extraH*60,kind:pts[di].note,at:di}:(()=>{const bi=pts.findIndex((q,i)=>i>0&&(q.st==="ON")!==(pts[i-1].st==="ON")),w=bi>1?bi-1:-1;return{f:w>0?cum[w]/tot:0.02,min:leg.extraH*60,kind:"border",at:w}})())}
+ if(leg.extraH){const di=pts.findIndex(q=>q.note==="drop"||q.note==="meal");ev.push(di>0?{f:pts[di].note==="meal"&&leg.mealF?leg.mealF:cum[di]/tot,min:fixH(leg)*60,kind:pts[di].note,at:di}:(()=>{const bi=pts.findIndex((q,i)=>i>0&&(q.st==="ON")!==(pts[i-1].st==="ON")),w=bi>1?bi-1:-1;return{f:w>0?cum[w]/tot:0.02,min:leg.extraH*60,kind:"border",at:w}})())}
  return ev.sort((a,b)=>a.f-b.f);
 }
 // Minutes after leaving to reach share f of the drive, counting the pauses before it.
@@ -828,7 +832,7 @@ function renderAll(){
  h+='<h2>'+(leg.rest?"Rest day in Estes Park":esc(leg.from.replace(/ [A-Z]{2}$/,""))+" → "+esc(leg.to.replace(/ [A-Z]{2}$/,"")))+'</h2>';
  if(!leg.rest){
   h+='<div class="route">'+esc(leg.route)+(leg.alt?". "+esc(leg.alt):"")+'</div>';
-  const x=[],ns=planOf(leg).stops.length;if(ns)x.push(ns===1?hmx(brkH(leg)*60)+" stop":ns+" stops, "+hmx(brkH(leg)*60));if(leg.extraH)x.push(hm(leg.extraH)+(leg.pts.some(p=>p.note==="drop")?" drop-off":leg.pts.some(p=>p.note==="meal")?" breakfast":" border"));
+  const x=[],ns=planOf(leg).stops.length;if(ns)x.push(ns===1?hmx(brkH(leg)*60)+" stop":ns+" stops, "+hmx(brkH(leg)*60));if(leg.extraH)x.push(hm(fixH(leg))+(leg.pts.some(p=>p.note==="drop")?" drop-off":leg.pts.some(p=>p.note==="meal")?" breakfast":" border"));
   const late=arr&&arr.ss!=null?depTime(leg)*60+(arr.ss-arr.arr):null;
   h+='<div class="stats"><div class="stat"><small>Distance</small><b>'+leg.miles+' mi</b><span>'+Math.round(leg.miles*1.609)+' km</span></div>'+
    '<div class="stat"><small>Driving</small><b>'+hm(driveH(leg))+'</b><span>'+(x.length?"+ "+esc(x.join(", + ")):"no stops needed")+'</span></div>'+
@@ -883,7 +887,7 @@ function planner(leg,arr){
  let li='';
  ev.forEach(e=>{
   if(e.kind==="stop"){const i=STOPLEN.indexOf(e.min);li+='<li><span class="pn">'+(e.k+1)+'</span><span class="pw"><b>'+when(e)+'</b><small>'+where(e)+'</small></span>'+S("l"+e.k,e.min+' min',i<=0,i>=STOPLEN.length-1,"Shorter stop "+(e.k+1),"Longer stop "+(e.k+1))+'</li>'}
-  else li+='<li class="fx"><span class="pn" aria-hidden="true">'+(e.kind==="drop"?"&#8599;":e.kind==="meal"?"&#9749;":"&#8644;")+'</span><span class="pw"><b>'+when(e)+'</b><small>'+(e.kind==="drop"||e.kind==="meal"?esc(shortN(pts[e.at].n).replace(/^./,c=>c.toUpperCase())):"Border crossing")+'</small></span><span class="fxm">'+Math.round(e.min)+' min</span></li>'});
+  else li+='<li class="fx"><span class="pn" aria-hidden="true">'+(e.kind==="drop"?"&#8599;":e.kind==="meal"?"&#9749;":"&#8644;")+'</span><span class="pw"><b>'+when(e)+'</b><small>'+(e.kind==="drop"||e.kind==="meal"?esc(shortN(pts[e.at].n).replace(/^./,c=>c.toUpperCase())):"Border crossing")+'</small></span>'+(e.kind==="meal"?S("m",Math.round(e.min)+' min',e.min<=MEALLEN[0],e.min>=MEALLEN[MEALLEN.length-1],"Shorter breakfast","Longer breakfast"):'<span class="fxm">'+Math.round(e.min)+' min</span>')+'</li>'});
  const n=p.stops.length;
  return '<div class="plan" id="plan" tabindex="-1"><div class="label">Plan the drive<span>Saved on this device</span></div>'+
   '<div class="pgrid"><div class="pdep"><small>Leave</small>'+S("dep",fmtMin(dep),p.dep<=DEP_MIN,p.dep>=DEP_MAX,"Leave 15 minutes earlier","Leave 15 minutes later")+'</div>'+
@@ -904,6 +908,7 @@ function bindPlanner(leg){
    else if(a==="dep+")p.dep=Math.min(DEP_MAX,p.dep+.25);
    else if(a==="n-")p.stops.pop();
    else if(a==="n+"){if(p.stops.length<MAXSTOPS)p.stops.push(p.stops.length?p.stops[p.stops.length-1]:20)}
+   else if((a==="m-"||a==="m+")&&p.meal!=null){const i=Math.max(0,MEALLEN.indexOf(p.meal));p.meal=MEALLEN[Math.max(0,Math.min(MEALLEN.length-1,i+(a==="m+"?1:-1)))]}
    else if((m=a.match(/^l(\d+)([+-])$/))&&p.stops[+m[1]]!=null){const k=+m[1],i=STOPLEN.indexOf(p.stops[k]);p.stops[k]=STOPLEN[Math.max(0,Math.min(STOPLEN.length-1,i+(m[2]==="+"?1:-1)))]}
    savePlan(leg,p)}
   renderAll();
