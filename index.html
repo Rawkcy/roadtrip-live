@@ -341,6 +341,70 @@ MI:{cam:"https://mdotjboss.state.mi.us/MiDrive/cameras",n:"Michigan",rule:"No ch
 ON:{cam:"https://511on.ca/cctv",n:"Ontario",rule:"Nothing required; winter tires are recommended.",links:[["Ontario 511","https://511on.ca/","roads and cameras"]]}
 };
 const CHAIN_ST=["CA","NV","UT","WY","CO"];
+// Fun facts: one per state (shown the first day you enter it) and one per town on the route.
+const STATE_FACT={
+CA:"California grows over a third of America's vegetables and about two thirds of its fruit and nuts.",
+NV:"Nevada is the driest state in the country.",
+UT:"Jell-O is Utah's official state snack, and Utahns eat more of it per person than anyone.",
+WY:"Wyoming Territory gave women the vote in 1869, the first in the US. Hence the nickname: the Equality State.",
+CO:"Colorado is the only state ever to turn down the Olympics. Denver won the 1976 Winter Games, then voters said no thanks.",
+NE:"Kool-Aid was invented in Hastings, Nebraska, in 1927. It's the official state soft drink.",
+IA:"Iowa has about seven pigs for every person.",
+IL:"Illinois grows more pumpkins than any other state, most of them for canned pie filling.",
+IN:"Most of Indiana runs on Eastern time, but Gary and Michigan City keep Chicago (Central) time.",
+MI:"Nowhere in Michigan is more than about 85 miles from a Great Lake.",
+ON:"Ontario has about 250,000 lakes holding roughly a fifth of the world's fresh water. Welcome home."
+};
+const FACTS={
+"San Francisco":"The cable cars are the only moving National Historic Landmark in the US.",
+"Donner Summit":"Named for the Donner Party, snowed in near here in the winter of 1846-47. The railroad over the pass was blasted through largely by Chinese laborers in the 1860s.",
+"Reno":"The downtown arch has called Reno \"The Biggest Little City in the World\" since 1929.",
+"Winnemucca":"Butch Cassidy's Wild Bunch is said to have robbed the bank here in 1900.",
+"Elko":"Elko has hosted the National Cowboy Poetry Gathering every winter since 1985.",
+"Wendover":"The Enola Gay crew trained at Wendover Field during World War II.",
+"Bonneville Salt Flats":"Land speed records have been set here since 1914. Jet cars passed 600 mph on this salt in 1965.",
+"Salt Lake City":"The Great Salt Lake is several times saltier than the ocean, so you float without trying.",
+"Fort Bridger":"Mountain man Jim Bridger opened this trading post in 1843 to supply wagons on the Oregon Trail.",
+"Green River":"John Wesley Powell launched his 1869 expedition down the Green and Colorado Rivers through the Grand Canyon from here.",
+"Rock Springs":"Coal miners came from so many countries that the town calls itself the Home of 56 Nationalities.",
+"Rawlins":"The 1901 Wyoming Frontier Prison here is now a museum you can tour.",
+"Laramie":"The 60-ft granite pyramid east of town, the Ames Monument, marked the highest point on the first transcontinental railroad.",
+"Fort Collins":"Fort Collins brews Fat Tire (New Belgium) and has one of the biggest Budweiser breweries in the country.",
+"Estes Park":"Stephen King stayed in room 217 of the Stanley Hotel in 1974, and it inspired The Shining.",
+"Lyons":"Lyons' red sandstone quarries supplied the stone for most of CU Boulder's campus.",
+"Fort Morgan":"Bandleader Glenn Miller went to high school here and played in his first band in Fort Morgan.",
+"Sterling":"Sterling is full of sculptures carved from dead elm trunks, hence its nickname: City of Living Trees.",
+"Julesburg":"Julesburg had the only Pony Express station in Colorado.",
+"Ogallala":"Ogallala was the \"Cowboy Capital\" at the end of the Texas cattle drives in the 1870s and 1880s.",
+"North Platte":"Bailey Yard here is the world's largest rail yard. The Golden Spike Tower gives you a view over all of it.",
+"Broken Bow":"The town is named after a broken bow a settler found at an old burial site nearby.",
+"Grand Island":"Every March over half a million sandhill cranes stop along the Platte here. You're about three months early.",
+"Lincoln":"The 400-ft State Capitol tower is topped by The Sower and is nicknamed the Tower on the Plains.",
+"Omaha":"Swanson invented the TV dinner in Omaha in 1953.",
+"Winterset":"John Wayne was born here in 1907, and this is the Bridges of Madison County country.",
+"Davenport":"The world's largest truck stop, Iowa 80, is just west at Walcott (exit 284). It has a trucking museum and a dentist.",
+"North Utica":"Starved Rock State Park is next door. Its 18 canyons grow frozen waterfalls in a cold snap.",
+"Joliet drop-off":"The old Joliet prison is where Jake walks out in the opening of The Blues Brothers. You can tour it.",
+"Gary IN":"Michael Jackson grew up at 2300 Jackson Street in Gary.",
+"Michigan City IN":"Indiana Dunes National Park is right here. Its sand squeaks underfoot, so people call it singing sand.",
+"Kalamazoo":"Gibson made its guitars in Kalamazoo from 1902 until 1984.",
+"Lansing":"Ransom E. Olds built Oldsmobiles and REO trucks here. The band REO Speedwagon is named after one of his trucks.",
+"Flint":"General Motors was founded in Flint in 1908.",
+"Port Huron / Blue Water Bridge":"A young Thomas Edison grew up in Port Huron and sold newspapers on the train.",
+"Markham":"Last stop. The CN Tower you'll glimpse on the way in was the world's tallest freestanding structure for 32 years."
+};
+function funFacts(leg){
+ const i=LEGS.indexOf(leg),seen=new Set(LEGS.slice(0,i).flatMap(l=>l.pts.map(p=>p.st))),done=new Set(),li=[];
+ leg.pts.forEach((p,j)=>{
+  if(!seen.has(p.st)&&STATE_FACT[p.st]){seen.add(p.st);li.push('<li class="tip"><b>'+(i?"Welcome to ":"")+esc(STATES[p.st].n)+".</b> "+esc(STATE_FACT[p.st])+'</li>')}
+  const k=shortN(p.n);if(j===0&&i>0&&!leg.rest)return;
+  if(FACTS[k]&&!done.has(k)){done.add(k);li.push('<li class="tip"><b>'+esc(k)+".</b> "+esc(FACTS[k])+'</li>')}
+ });
+ if(!li.length)return "";
+ const N=3;let h='<h3 class="label sec">Fun facts along the way</h3><ul class="pri" role="list">'+li.slice(0,N).join("")+'</ul>';
+ if(li.length>N)h+='<details class="primore"><summary>'+(li.length-N)+' more</summary><ul class="pri" role="list">'+li.slice(N).join("")+'</ul></details>';
+ return h;
+}
 
 /* ---------- UTIL ---------- */
 const $=s=>document.querySelector(s);
@@ -912,6 +976,7 @@ function renderAll(){
   if(d.pts.some(p=>p.nwsErr))b+='<div class="note warn">The weather service was busy for some stops, so Open-Meteo filled in. Refresh in a minute for NWS data.</div>';
   if(!isPast)b+=priorities(leg,d,an,al,cv);
  }else b+='<div class="spin">'+(isPast?"Loading the weather record...":"Loading live weather...")+'</div>';
+ b+=funFacts(leg);
  if(!leg.rest&&(isToday||leg.date===ymd(new Date(Date.now()+864e5))))b+='<a class="gm" href="'+esc(gmaps(leg,isToday))+'" target="_blank" rel="noopener">Open in Google Maps<small>'+(isToday?"live traffic from where you are":"check again before you leave")+'</small></a>';
  $("#dbody").innerHTML=b;
  bindPlanner(leg);
