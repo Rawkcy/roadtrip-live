@@ -1359,6 +1359,8 @@ function renderJournal(force){
 function renderAdmin(){
  const a=$("#jadmin");if(!a)return;a.textContent="";
  if(J.tok){a.append(E("span",{class:"small",text:"Journal editing is on in this browser. "}),E("button",{class:"linkbtn",text:"Journal sign out",onclick:()=>{try{localStorage.removeItem(JTOK)}catch(e){}J.tok="";J.edit=false;J.msg=null;J.panel=false;renderAdmin();renderJournal(true)}}));return}
+ // Hidden from visitors (Rox 2026-12-04: people were confused by it). Open the page with #edit to sign in.
+ if(!/^#edit$/.test(location.hash))return;
  a.append(E("button",{class:"linkbtn",text:"Journal sign in",onclick:()=>{J.panel=!J.panel;J.pmsg="";renderAdmin()}}));
  if(J.panel){
   const inp=E("input",{type:"password",autocomplete:"off",autocapitalize:"off",spellcheck:"false","aria-label":"GitHub token for the journal"});
