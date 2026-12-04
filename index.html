@@ -93,7 +93,7 @@ h1{font-size:17px}
 .wxm.l1 i{background:#d99a00}.wxm.l2 i{background:#c0302b}.wxm.na i{background:#9aa0a2}
 .wxm.dest div{border-color:#b4461c}
 .ovn{width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid #7c7c7c}
-.car{width:30px;height:30px;border-radius:50%;background:#1d5fa8;color:#fff;font:700 10px/24px system-ui;text-align:center;border:3px solid #fff;box-shadow:0 0 0 3px rgba(29,95,168,.35)}
+.car{width:30px;height:30px;border-radius:50%;background:#1d5fa8;color:#fff;font:15px/24px system-ui;text-align:center;border:3px solid #fff;box-shadow:0 0 0 3px rgba(29,95,168,.35)}
 .car.old{background:#8a5a00}.car.stale{background:#6a7274}
 ol.stops{list-style:none;margin:0;padding:0}
 ol.stops li{display:grid;grid-template-columns:62px 1fr auto;gap:2px 10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -281,7 +281,7 @@ html[data-wx~="snow"] body{background-image:linear-gradient(rgba(225,238,252,.4)
 <section class="card" id="live" aria-label="Live roads, weather and cameras"></section>
 <footer>
 <p><span id="stWx"></span> &middot; <span id="stLoc"></span>. Refresh the page for the latest.</p>
-<p>Forecasts come from the National Weather Service and Open-Meteo and are advisory only. Always confirm road status and chain or traction requirements on the official state page before driving. Forecasts more than about 6 days out are low confidence.</p>
+<p>Forecasts come from the National Weather Service and Open-Meteo and are advisory only. Official state road pages have the final word on closures. Forecasts more than about 6 days out are less reliable.</p>
 <details><summary>How ice, snow and wind are judged</summary>Ice: 34°F / 1°C or below with precipitation or fog, or 32°F / 0°C or below within 12 hours after rain. Snow: any snow in the forecast. When the weather service gives under a 30% chance, it shows as "snow possible" or "ice risk", never "expected" or "likely". Wind: gusts of 30 mph / 48 km/h are gusty, 40 mph / 64 km/h or more is high wind (gusts marked ~ are estimated from sustained wind). Each stop on the map also covers the smaller towns around it.</details>
 <div id="jadmin"></div>
 </footer>
@@ -660,7 +660,7 @@ function clearPlan(leg){
  else try{localStorage.removeItem("rt2plan:"+pkey(leg))}catch(e){}}
 function planNote(p){
  if(J.tok)return PSYNC.state==="saving"?"Saving for everyone...":PSYNC.state==="bad"?"Saved on this device only. "+PSYNC.msg:p.saved?"Saved for everyone":"Changes save for everyone";
- return p.src==="shared"?"Rox's plan. Your changes stay on this device":p.saved?"Saved on this device":"Changes save on this device"}
+ return p.src==="shared"?"Rox's plan. Try other times here; only you see the changes":p.saved?"Saved on this device":"Changes save on this device"}
 function planNoteShow(){const s=$("#psave");if(s&&SEL!=null&&LEGS[SEL])s.textContent=planNote(planOf(LEGS[SEL]))}
 // Signed-in browser: batch taps, then write once ~2.5 s after the last one.
 function planQueue(leg){if(!J.tok)return;PSYNC.pending.add(pkey(leg));PSYNC.state="saving";clearTimeout(PSYNC.timer);PSYNC.timer=setTimeout(planPush,2500)}
@@ -967,11 +967,10 @@ function renderAll(){
  if(!leg.rest){
   h+='<div class="route">'+esc(leg.route)+(leg.alt?". "+esc(leg.alt):"")+'</div>';
   const x=[],ns=planOf(leg).stops.length;if(ns)x.push(ns===1?hmx(brkH(leg)*60)+" stop":ns+" stops, "+hmx(brkH(leg)*60));if(leg.extraH)x.push(hm(fixH(leg))+(leg.pts.some(p=>p.note==="drop")?" drop-off":leg.pts.some(p=>p.note==="meal")?" breakfast":" border"));
-  const late=arr&&arr.ss!=null?depTime(leg)*60+(arr.ss-arr.arr):null;
   h+='<div class="stats"><div class="stat"><small>Distance</small><b>'+leg.miles+' mi</b><span>'+Math.round(leg.miles*1.609)+' km</span></div>'+
-   '<div class="stat"><small>Driving</small><b>'+hm(driveH(leg))+'</b><span>'+(x.length?"+ "+esc(x.join(", + ")):"no stops needed")+'</span></div>'+
+   '<div class="stat"><small>Driving</small><b>'+hm(driveH(leg))+'</b><span>'+(x.length?"+ "+esc(x.join(", + ")):"no stops planned")+'</span></div>'+
    (jt.left!=null||isPast?'<div class="stat"><small>Left</small><b>'+(jt.left!=null?fmtMin(jt.left):"\u2013")+'</b><span>'+(jt.arr!=null?"arrived "+fmtMin(jt.arr):isPast?"not logged":"")+'</span></div>':
-   '<div class="stat"><small>Leave by</small><b>'+(late!=null?fmtMin(Math.floor(late/15)*15):"n/a")+'</b><span>'+(arr&&arr.ss!=null?"sunset "+fmtMin(arr.ss).replace(/ [AP]M$/,""):"")+'</span></div>')+'</div>';
+   '<div class="stat"><small>Leaving</small><b>'+fmtMin(depTime(leg)*60)+'</b><span>'+(arr?"arrive "+fmtMin(arr.arr).replace(/ [AP]M$/,""):"")+'</span></div>')+'</div>';
  }else h+='<div style="height:12px"></div>';
  if(ready){const v=verdict(leg,an,al,cv,arr,d,daySum(leg,an));h+='<div class="verdict '+LV[v.lv]+'"><div><b>'+esc(v.t)+'</b><span>'+esc(v.s)+'</span></div></div>'}
  else h+='<div class="verdict na"><div><b>Checking weather and alerts...</b></div></div>';
@@ -989,7 +988,7 @@ function renderAll(){
   if(!isPast)b+=priorities(leg,d,an,al,cv);
  }else b+='<div class="spin">'+(isPast?"Loading the weather record...":"Loading live weather...")+'</div>';
  b+=funFacts(leg);
- if(!leg.rest&&(isToday||leg.date===ymd(new Date(Date.now()+864e5))))b+='<a class="gm" href="'+esc(gmaps(leg,isToday))+'" target="_blank" rel="noopener">Open in Google Maps<small>'+(isToday?"live traffic from where you are":"check again before you leave")+'</small></a>';
+ if(!leg.rest&&(isToday||leg.date===ymd(new Date(Date.now()+864e5))))b+='<a class="gm" href="'+esc(gmaps(leg,isToday))+'" target="_blank" rel="noopener">Open in Google Maps<small>'+(isToday?"directions start from your own location":"check again before you leave")+'</small></a>';
  $("#dbody").innerHTML=b;
  bindPlanner(leg);
  renderLive(leg,dayN,isToday);
@@ -1028,7 +1027,7 @@ function planner(leg,arr){
   '<div class="pgrid"><div class="pdep"><small>Leave</small>'+S("dep",fmtMin(dep),p.dep<=DEP_MIN,p.dep>=DEP_MAX,"Leave 15 minutes earlier","Leave 15 minutes later")+'</div>'+
   '<div class="parr" aria-live="polite"><small>Arrive '+esc(shortN(dst.n))+'</small><b>'+fmtMin(arr.arr)+'</b>'+(sub?'<span class="'+cls+'">'+esc(sub)+'</span>':'')+'</div></div>'+
   '<div class="tl" aria-hidden="true">'+tl+'</div><div class="tax" aria-hidden="true"><span>'+fmtMin(dep)+'</span><span class="lg"><i class="d"></i>driving<i class="s"></i>stops'+(ssE!=null&&ssE<span?'<i class="n"></i>dark':'')+'</span><span>'+fmtMin(arr.arr)+'</span></div>'+
-  '<div class="pst"><div class="psh"><div><b>Stops</b><span>'+(n?(leg.stopAt&&leg.stopAt.length===n?'At '+esc(leg.stopAt.join(', ')):'Spread evenly along the route'):'Straight through, no stops')+'</span></div>'+S("n",String(n),n<=0,n>=MAXSTOPS,"One fewer stop","One more stop")+'</div>'+
+  '<div class="pst"><div class="psh"><div><b>Stops</b><span>'+(n?(leg.stopAt&&leg.stopAt.length===n?'At '+esc(leg.stopAt.join(', ')):'Spaced out along the drive'):'Straight through, no stops')+'</span></div>'+S("n",String(n),n<=0,n>=MAXSTOPS,"One fewer stop","One more stop")+'</div>'+
   (li?'<ol class="pls">'+li+'</ol>':'')+'</div>'+
   '<div class="pfoot"><span>'+hmx(total)+' on the road'+(total-driveH(leg)*60>=1?', including '+hmx(total-driveH(leg)*60)+' of stops':'')+'</span>'+(p.saved&&(J.tok||p.src==="local")?'<button type="button" data-a="reset">Reset</button>':'')+'</div></div>';
 }
@@ -1193,7 +1192,7 @@ function drawCar(){
  if(!PINGS.length)return;
  if(PINGS.length>1)L.polyline(PINGS.map(p=>[p.la,p.lo]),{color:"#1d5fa8",weight:2,opacity:.8}).addTo(CARL);
  const p=PINGS[PINGS.length-1],age=Math.max(0,Date.now()-p.t);
- L.marker([p.la,p.lo],{icon:L.divIcon({className:"",html:'<div class="car '+ageCls(age)+'">CAR</div>',iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:1000}).bindPopup("Updated "+esc(ageTxt(age))).addTo(CARL);
+ L.marker([p.la,p.lo],{icon:L.divIcon({className:"",html:'<div class="car '+ageCls(age)+'" aria-label="Car">&#128656;</div>',iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:1000}).bindPopup("Updated "+esc(ageTxt(age))).addTo(CARL);
 }
 
 /* ---------- JOURNAL ---------- */
