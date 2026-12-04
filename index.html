@@ -122,6 +122,15 @@ details.primore>summary{display:inline-block;min-height:0;padding:5px 14px;borde
 details.primore>summary::-webkit-details-marker{display:none}
 details.primore[open]>summary{margin-bottom:6px}
 details summary{cursor:pointer;min-height:36px;padding:6px 0;font-weight:600}
+details.bgo{margin:18px 0 6px}
+details.bgo>summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;list-style:none;min-height:36px;padding:4px 0;margin-bottom:6px}
+details.bgo>summary::-webkit-details-marker{display:none}
+details.bgo>summary .label{margin:0}
+details.bgo>summary::after{content:"";width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:-4px 0 0 auto;transition:transform .15s}
+details.bgo[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.bgc{display:flex;gap:6px;font-size:12px;font-weight:600;color:var(--mute)}
+.bgc span{padding:1px 8px;border-radius:999px;background:var(--bg)}
+.bgc .cb{background:var(--badbg);color:var(--bad)}.bgc .cw{background:var(--warnbg);color:var(--warn)}
 /* day planner */
 .plan{margin:2px 0 14px;padding:14px 14px 12px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
 .plan:focus{outline:none}
@@ -865,9 +874,12 @@ function priorities(leg,d,an,al,cv){
  const LVO={bad:0,warn:1,info:2};it.sort((a,b)=>(LVO[a.lv]-LVO[b.lv])||(a.rank-b.rank));
  const li=it.map(x=>'<li class="'+x.lv+'">'+x.html+'</li>').concat((TIPS[leg.date]||[]).map(t=>'<li class="tip">'+esc(t)+'</li>'));
  if(!li.length)return "";
- const N=4;let h='<h3 class="label sec">Before you go</h3><ul class="pri" role="list">'+li.slice(0,N).join("")+'</ul>';
+ const N=4;let h='<ul class="pri" role="list">'+li.slice(0,N).join("")+'</ul>';
  if(li.length>N)h+='<details class="primore"><summary>'+(li.length-N)+' more</summary><ul class="pri" role="list">'+li.slice(N).join("")+'</ul></details>';
- return h;
+ const nb=it.filter(x=>x.lv==="bad").length,nw=it.filter(x=>x.lv==="warn").length;
+ const cnt=[nb?'<span class="cb">'+nb+(nb>1?' alerts':' alert')+'</span>':'',nw?'<span class="cw">'+nw+(nw>1?' cautions':' caution')+'</span>':'','<span>'+li.length+' items</span>'].filter(Boolean).join("");
+ const shut=localStorage.getItem("bgoShut")==="1";
+ return '<details class="bgo"'+(shut?'':' open')+' ontoggle="localStorage.setItem(\'bgoShut\',this.open?\'0\':\'1\')"><summary><h3 class="label">Before you go</h3><span class="bgc">'+cnt+'</span></summary>'+h+'</details>';
 }
 // Weather, gas and clocks in one or two sentences. Drive time and leave-by live in the stats row.
 function daySum(leg,an){
