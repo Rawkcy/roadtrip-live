@@ -77,6 +77,7 @@ h1{font-size:17px}
 .slept ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .slept li{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:600}
 .slept li::before{content:"\1F319";font-size:11px}.slept li small{color:var(--mute);font-weight:700}
+.nowarr{margin-top:8px;font-size:16px;font-weight:700;color:var(--accent)}.nowarr small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
 .xb{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:var(--infobg);border:1px solid var(--line)}.xb b{display:block;font-size:16px}.xb span{display:block;font-size:14px;color:var(--mute);margin-top:2px}.xb .xw{color:var(--ink);font-weight:600}.xb a{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--accent)}
 .wrap-up h3{font:600 32px/1 Caveat,cursive;color:var(--accent);margin:0 0 2px}
 .wstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 4px}
@@ -1304,7 +1305,32 @@ function nowBlock(){
  const t=w.txt.charAt(0).toUpperCase()+w.txt.slice(1);
  let h='<div class="live"><span class="dot '+ac+'"></span><span class="label" style="margin:0">'+(ac?"Last seen":"Live")+'</span></div><div class="nowrow"><div><div class="where">'+esc(t)+'</div><div class="nowsub">'+esc(ageTxt(age))+(NOW?" · "+esc(NOW.text)+", gusts "+esc(mphKm(NOW.gust,NOW.est)):"")+'</div></div>';
  if(NOW)h+='<div class="bigt">'+Math.round(NOW.temp)+'°F<small>'+C(NOW.temp)+'°C</small></div>';
- return h+'</div>';
+ h+='</div>';
+ const e=arriveEst();
+ if(e)h+='<div class="nowarr">About '+esc(e.txt)+' to '+esc(e.to)+'<small>driving time from Google Maps</small></div>';
+ return h;
+}
+// How far along the leg's points a position is: f 0..1 by distance, off = miles from the route.
+function alongLeg(leg,la,lo){
+ const c=cumDist(leg.pts),tot=c[c.length-1];let best=null;
+ for(let i=0;i<leg.pts.length-1;i++){
+  const A=leg.pts[i],B=leg.pts[i+1],k=Math.cos((A.la+B.la)/2*Math.PI/180),
+   bx=(B.lo-A.lo)*k,by=B.la-A.la,px=(lo-A.lo)*k,py=la-A.la,len2=bx*bx+by*by,
+   t=len2?Math.max(0,Math.min(1,(px*bx+py*by)/len2)):0,off=hav(la,lo,A.la+t*by,A.lo+t*(B.lo-A.lo));
+  if(!best||off<best.off)best={off,f:tot?(c[i]+t*(c[i+1]-c[i]))/tot:0};
+ }
+ return best;
+}
+// Minutes left on today's leg, from the latest ping and the leg's Google time g. Null unless the ping is under
+// 30 minutes old, on today's route, and the day is not done (arrival logged or van at tonight's stop).
+function arriveEst(){
+ const p=PINGS[PINGS.length-1];if(!p)return null;
+ const age=Date.now()-p.t;if(age>30*6e4||age<-5*6e4)return null;
+ const i=LEGS.findIndex((l,j)=>l.date===tripYmd(j));if(i<0)return null;
+ const l=LEGS[i];if(l.rest||l.g==null||dayDone(i)||p.t<legStart(l))return null;
+ const a=alongLeg(l,p.la,p.lo);if(!a||a.off>15||a.f<0.02)return null;
+ const m=Math.max(5,Math.round((1-a.f)*l.g*60/5)*5);
+ return {min:m,to:town(l.to),txt:m<90?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"")};
 }
 function drawCar(){
  if(!MAP)return;
