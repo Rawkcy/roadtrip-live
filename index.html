@@ -77,6 +77,7 @@ h1{font-size:17px}
 .slept ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .slept li{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:600}
 .slept li::before{content:"\1F319";font-size:11px}.slept li small{color:var(--mute);font-weight:700}
+.xb{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:var(--infobg);border:1px solid var(--line)}.xb b{display:block;font-size:16px}.xb span{display:block;font-size:14px;color:var(--mute);margin-top:2px}.xb .xw{color:var(--ink);font-weight:600}.xb a{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--accent)}
 .wrap-up h3{font:600 32px/1 Caveat,cursive;color:var(--accent);margin:0 0 2px}
 .wstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 4px}
 .wstat{padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}.wstat small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.wstat b{display:block;font-size:20px;font-weight:700;margin-top:2px}.wstat span{display:block;font-size:13px;color:var(--mute)}
@@ -308,7 +309,7 @@ html[data-wx~="snow"] body{background-image:linear-gradient(rgba(225,238,252,.4)
 <div class="wrap">
 <section class="card hero" aria-label="Where they are now"><div id="nowcard"></div><div class="trail" id="trail" aria-hidden="true"></div><div class="tripmeta" id="tripmeta"></div><div id="progress"></div></section>
 <div id="wrapup"></div>
-<section class="card day" id="day"><div id="dhead"></div><div id="map" role="img" aria-label="Route map with weather"></div><div id="dfun"></div></section>
+<section class="card day" id="day"><div id="dhead"></div><div id="map" role="img" aria-label="Route map with weather"></div><div id="dfun"></div><div id="dborder"></div></section>
 <section id="journal"></section>
 <section class="card" id="extras"><div class="label">Road trip playlist</div><iframe title="Road trip playlist" style="border-radius:12px;border:0;width:100%;display:block" src="https://open.spotify.com/embed/playlist/5eNXsOG83mOkcU5B3yiGV1?utm_source=generator" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="small" style="margin:6px 0 16px">Made for us by our friends</div><div class="label">Trip photos</div><div class="links"><a href="https://photos.google.com/share/AF1QipO4lLsUXjFVOOn9V-ig7TRqpz22KIbm4Q4ThbRgnMRk4ufKUo4lYQ4Ig9bc4p6FLw?key=LTIzNy13N3YyRF9nRDNiZUR2Sm1mWUtQdXNLbjN3" target="_blank" rel="noopener">Open our shared album in Google Photos</a></div></section>
 <details class="card drivers" id="drivers"><summary><span class="dico" aria-hidden="true">&#128663;</span><span><b>For the drivers</b><small>Plan, stops, weather, roads and cameras</small></span></summary><div id="dbody"></div><div id="live" aria-label="Live roads, weather and cameras"></div></details>
@@ -872,6 +873,39 @@ function renderProgress(){
  el.innerHTML=h;
 }
 let WXKEY=null,WXSEL=-1;
+// Border crossing card on the leg that enters Canada: town and highway only. The live wait comes from the CBSA
+// open-data CSV, but that server sends no CORS header today, so browsers block it; the wait line then stays hidden.
+const CBSA_CSV="https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-eng.csv",CBSA_PAGE="https://www.cbsa-asfc.gc.ca/bwt-taf/menu-eng.html";
+const BORDER={town:"Port Huron, MI to Sarnia, ON",road:"Blue Water Bridge, I-69/I-94 to ON-402",row:/^Blue Water Bridge$/i,loc:/Port Huron/i};
+let BW=null,BWT=0;
+function crossing(leg){return leg.pts.some((p,i)=>i>0&&p.st==="ON"&&leg.pts[i-1].st!=="ON")}
+// One CSV text to the Canada-bound traveller wait at the crossing, or null if missing, unreadable or older than 3 hours.
+function parseBW(txt,now){
+ const row=txt.split(/\r?\n/).map(l=>l.split(";;").map(c=>c.replace(/^﻿/,"").trim())).find(c=>BORDER.row.test(c[0])&&BORDER.loc.test(c[1]||""));
+ if(!row)return null;
+ const m=/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d) (E[SD]T)$/.exec(row[2]||"");if(!m)return null;
+ const ts=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])-(m[6]==="EDT"?-4:-5)*36e5;
+ const w=row[5];if(!w||/^(--|not applicable)$/i.test(w)||now-ts>3*36e5||ts-now>36e5)return null;
+ return {text:/^no delay$/i.test(w)?"no delay":w.toLowerCase(),at:+m[4]%12||12,min:m[5],ap:+m[4]>=12?"PM":"AM"};
+}
+async function fetchBW(){
+ if(Date.now()-BWT<10*60e3)return;BWT=Date.now();
+ try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+  const r=await fetch(CBSA_CSV,{cache:"no-store",signal:c.signal});clearTimeout(t);
+  if(!r.ok)throw new Error("HTTP "+r.status);BW=parseBW(await r.text(),Date.now())}
+ catch(e){BW=null}
+ renderBorder();
+}
+function renderBorder(){
+ const el=$("#dborder");if(!el)return;
+ const leg=LEGS[SEL];
+ if(SEL!==LEGS.length-1||!crossing(leg)){el.textContent="";return}
+ const live=leg.date===tripYmd(SEL)&&!tripDone();if(live)fetchBW();
+ const kids=[E("b",{text:"Border crossing: "+BORDER.town}),E("span",{text:BORDER.road})];
+ if(live&&BW)kids.push(E("span",{class:"xw",text:"Canada-bound travellers: "+BW.text+" (reported "+BW.at+":"+BW.min+" "+BW.ap+" ET, from the Canada Border Services Agency)"}));
+ kids.push(E("a",{href:CBSA_PAGE,target:"_blank",rel:"noopener",text:"Official border wait times"}));
+ el.textContent="";el.append(E("div",{class:"xb"},kids));
+}
 // Wrap-up card: only once the last leg's date has passed or its arrival time is logged.
 let WRAPSIG="";
 function tripDone(){const n=LEGS.length-1;return LEGS[n].date<tripYmd(n)||jTimes(n).arr!=null}
@@ -1080,7 +1114,7 @@ function renderAll(){
  renderLive(leg,dayN,isToday);
  $("#nowcard").innerHTML=nowBlock();
  if(ready){setWx(dayWx(an));WXSEL=SEL}else if(WXSEL!==SEL)setWx([]);
- updateStatus();renderWrap();
+ updateStatus();renderWrap();renderBorder();
  $("#jump").onclick=()=>{SEL=todayIdx();go(false)};
  drawMap(rows);
 }
