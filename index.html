@@ -405,7 +405,7 @@ const FACTS={
 "Rawlins":"The 1901 Wyoming Frontier Prison here is now a museum you can tour.",
 "Laramie":"The 60-ft granite pyramid east of town, the Ames Monument, marked the highest point on the first transcontinental railroad.",
 "Fort Collins":"Fort Collins brews Fat Tire (New Belgium) and has one of the biggest Budweiser breweries in the country.",
-"Estes Park":"Stephen King stayed in room 217 of the Stanley Hotel in 1974, and it inspired The Shining.",
+"Estes Park":"This is the gateway to Rocky Mountain National Park, and elk wander right through town.",
 "Lyons":"Lyons' red sandstone quarries supplied the stone for most of CU Boulder's campus.",
 "Fort Morgan":"Bandleader Glenn Miller went to high school here and played in his first band in Fort Morgan.",
 "Sterling":"Sterling is full of sculptures carved from dead elm trunks, hence its nickname: City of Living Trees.",
@@ -417,9 +417,9 @@ const FACTS={
 "Lincoln":"The 400-ft State Capitol tower is topped by The Sower and is nicknamed the Tower on the Plains.",
 "Omaha":"Swanson invented the TV dinner in Omaha in 1953.",
 "Winterset":"John Wayne was born here in 1907, and this is the Bridges of Madison County country.",
-"Davenport":"The world's largest truck stop, Iowa 80, is just west at Walcott (exit 284). It has a trucking museum and a dentist.",
+"Davenport":"The world's largest truck stop is just west at Walcott. It has a trucking museum and a dentist.",
 "North Utica":"Starved Rock State Park is next door. Its 18 canyons grow frozen waterfalls in a cold snap.",
-"Gary IN":"Michael Jackson grew up at 2300 Jackson Street in Gary.",
+"Gary IN":"Michael Jackson and the Jackson 5 grew up in Gary.",
 "Michigan City IN":"Indiana Dunes National Park is right here. Its sand squeaks underfoot, so people call it singing sand.",
 "Kalamazoo":"Gibson made its guitars in Kalamazoo from 1902 until 1984.",
 "Lansing":"Ransom E. Olds built Oldsmobiles and REO trucks here. The band REO Speedwagon is named after one of his trucks.",
@@ -947,11 +947,13 @@ function jTimes(i){const d=J.m.days[String(i+1)]||{},m=s=>s?+s.slice(0,2)*60+ +s
 const town=s=>s.replace(/ [A-Z]{2}$/,"");
 // Start of a leg's date at its destination, in epoch ms.
 function legStart(l){const [y,m,d]=l.date.split("-").map(Number),z=l.pts[l.pts.length-1].tz;return Date.UTC(y,m-1,d)-z*36e5}
-// First ping on the leg's date within 15 mi of tonight's stop, or null.
+// Today's date where the van is (the leg's destination time zone), not the viewer's.
+function tripYmd(i){return new Date(Date.now()+LEGS[i].pts[LEGS[i].pts.length-1].tz*36e5).toISOString().slice(0,10)}
+// First ping on the leg's date within 5 mi of tonight's stop, or null (Lincoln is 11 mi from Roca).
 function pingArr(i){const l=LEGS[i];if(l.rest)return null;const z=l.pts[l.pts.length-1],t0=legStart(l);
- return PINGS.find(p=>p.t>=t0&&p.t<t0+864e5&&hav(p.la,p.lo,z.la,z.lo)<15)||null}
+ return PINGS.find(p=>p.t>=t0&&p.t<t0+864e5&&hav(p.la,p.lo,z.la,z.lo)<5)||null}
 // A driving day is done once it is in the past, an arrival time is logged, or the van has pinged near tonight's stop.
-function dayDone(i){const l=LEGS[i],t=ymd(new Date());return l.date<t||(l.date===t&&(jTimes(i).arr!=null||!!pingArr(i)))}
+function dayDone(i){const l=LEGS[i],t=tripYmd(i);return l.date<t||(l.date===t&&(jTimes(i).arr!=null||!!pingArr(i)))}
 function madeIt(i){
  const l=LEGS[i],jt=jTimes(i),p=jt.arr==null?pingArr(i):null,z=l.pts[l.pts.length-1].tz;
  const t=[];if(jt.left!=null)t.push("Left "+fmtMin(jt.left));
@@ -1210,7 +1212,7 @@ async function fetchPings(force){
  }
  PERR=err;
  await loadNow(force);
- drawCar();renderAll();updateStatus();
+ drawCar();renderAll();updateStatus();if(!J.busy)renderJournal();
 }
 async function loadNow(force){
  NOW=null;const p=PINGS[PINGS.length-1];if(!p)return;
@@ -1345,11 +1347,12 @@ async function jSaveTimes(left,arr){
  J.busy=false;renderJournal(true);if(!LOADING)renderAll();
 }
 const PAW='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16.2" rx="5.2" ry="4.4"/><ellipse cx="5.2" cy="10.6" rx="2.1" ry="2.7" transform="rotate(-20 5.2 10.6)"/><ellipse cx="9.4" cy="6.2" rx="2.1" ry="2.8"/><ellipse cx="14.6" cy="6.2" rx="2.1" ry="2.8"/><ellipse cx="18.8" cy="10.6" rx="2.1" ry="2.7" transform="rotate(20 18.8 10.6)"/></svg>';
-async function jSaveIzzy(v){
+async function jSaveIzzy(v,n){
  const day=SEL+1;J.busy=true;setMsg("info","Saving Izzy's rating...");
  try{await jUpdate(m=>{const d=jday(m,day);d.izzy=v;d.tupd=new Date().toISOString()});J.msg={kind:"ok",text:"Izzy's rating saved. "+JNOTE}}
  catch(e){J.msg={kind:"bad",text:e.message||"Could not save the rating."}}
  J.busy=false;renderJournal(true);
+ const b=$("#journal .paw:nth-child("+n+")");if(b&&b.focus)b.focus();
 }
 async function jDelPhoto(path){
  const day=SEL+1;J.busy=true;J.del=null;setMsg("info","Removing photo...");
@@ -1375,15 +1378,14 @@ function renderJournal(force){
   E("div",{class:"jby",text:"Day "+day+" \u00b7 written by Carina and Rox"}));
  const leg=LEGS[SEL];
  if(!d.text&&!d.photos.length&&!J.edit){
-  const fut=LEGS[SEL].date>ymd(new Date());
-  const now=LEGS[SEL].date===ymd(new Date());
-  card.append(E("p",{class:"jempty",text:fut?"Day "+day+" hasn't happened yet. Check back that evening.":now?(leg.rest?"Resting up\u2026 check back tonight \uD83D\uDC3E":"On the road\u2026 check back tonight \uD83D\uDE90"):"No journal entry for Day "+day+"."}));
+  const td=tripYmd(SEL),fut=leg.date>td,now=leg.date===td;
+  card.append(E("p",{class:"jempty",text:fut?"Day "+day+" hasn't happened yet. Check back that evening.":now?(leg.rest?"Resting up\u2026 check back tonight \uD83D\uDC3E":dayDone(SEL)?"Made it! Check back tonight \uD83C\uDF89":"On the road\u2026 check back tonight \uD83D\uDE90"):"No journal entry for Day "+day+"."}));
  }
  const iz=d.izzy||0;
- if(leg.date<=ymd(new Date())&&(iz||(signed&&!J.edit))){
+ if(leg.date<=tripYmd(SEL)&&(iz||(signed&&!J.edit))){
   const paws=E("div",{class:"paws"+(signed?" can":""),role:signed?"group":"img","aria-label":"Izzy's rating: "+(iz?iz+" of 5 paws":"not rated yet")});
   for(let n=1;n<=5;n++){const on=n<=iz;
-   paws.append(signed?E("button",{class:"paw"+(on?" on":""),type:"button","aria-label":n+" paw"+(n>1?"s":""),"aria-pressed":on?"true":"false",disabled:J.busy?"":null,onclick:()=>jSaveIzzy(n===iz?0:n)}):E("span",{class:"paw"+(on?" on":""),"aria-hidden":"true"}));paws.lastChild.innerHTML=PAW}
+   paws.append(signed?E("button",{class:"paw"+(on?" on":""),type:"button","aria-label":n+" paw"+(n>1?"s":""),"aria-pressed":on?"true":"false",disabled:J.busy?"":null,onclick:()=>jSaveIzzy(n===iz?0:n,n)}):E("span",{class:"paw"+(on?" on":""),"aria-hidden":"true"}));paws.lastChild.innerHTML=PAW}
   card.append(E("div",{class:"izrow"},[E("small",{text:"Izzy's rating"}),paws]));
  }
  if(J.edit){
