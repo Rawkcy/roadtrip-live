@@ -82,13 +82,6 @@ h1{font-size:17px}
 .phpin span{font-size:13px}.phpin.sel{background:#1d5fa8;color:#fff}
 .nowarr{margin-top:8px;font-size:16px;font-weight:700;color:var(--accent)}.nowarr small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
 .xb{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:var(--infobg);border:1px solid var(--line)}.xb b{display:block;font-size:16px}.xb span{display:block;font-size:14px;color:var(--mute);margin-top:2px}.xb .xw{color:var(--ink);font-weight:600}.xb a{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--accent)}
-.wrap-up h3{font:600 32px/1 Caveat,cursive;color:var(--accent);margin:0 0 2px}
-.wstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 4px}
-.wstat{padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}.wstat small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.wstat b{display:block;font-size:20px;font-weight:700;margin-top:2px}.wstat span{display:block;font-size:13px;color:var(--mute)}
-.wst{margin:8px 0 0;font-size:14px;color:var(--mute)}
-details.wph{margin:14px 0 0}details.wph>summary{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:600;color:var(--info);list-style:none;cursor:pointer}details.wph>summary::-webkit-details-marker{display:none}details.wph[open]>summary{margin-bottom:4px}
-.wthumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin:6px 0 0}
-.wthumb{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--bg);cursor:pointer}.wthumb img{display:block;width:100%;height:100%;object-fit:cover}.wthumb small{position:absolute;left:4px;bottom:4px;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:700 11px/16px system-ui}
 .tripmeta{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:12.5px;margin-top:6px}
 /* day card */
 .eyebrow{font-size:13px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -313,7 +306,7 @@ html[data-wx~="snow"] body{background-image:linear-gradient(rgba(225,238,252,.4)
 </header>
 <div class="wrap">
 <section class="card hero" aria-label="Where they are now"><div id="nowcard"></div><div class="trail" id="trail" aria-hidden="true"></div><div class="tripmeta" id="tripmeta"></div><div id="progress"></div></section>
-<div id="wrapup"></div>
+
 <section class="card day" id="day"><div id="dhead"></div><div id="map" role="img" aria-label="Route map with weather"></div><div id="dfun"></div><div id="dborder"></div></section>
 <section id="journal"></section>
 <section class="card" id="extras"><div class="label">Road trip playlist</div><iframe title="Road trip playlist" style="border-radius:12px;border:0;width:100%;display:block" src="https://open.spotify.com/embed/playlist/5eNXsOG83mOkcU5B3yiGV1?utm_source=generator" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="small" style="margin:6px 0 16px">Made for us by our friends</div><div class="label">Trip photos</div><div class="links"><a href="https://photos.google.com/share/AF1QipO4lLsUXjFVOOn9V-ig7TRqpz22KIbm4Q4ThbRgnMRk4ufKUo4lYQ4Ig9bc4p6FLw?key=LTIzNy13N3YyRF9nRDNiZUR2Sm1mWUtQdXNLbjN3" target="_blank" rel="noopener">Open our shared album in Google Photos</a></div></section>
@@ -891,31 +884,6 @@ function renderBorder(){
  kids.push(E("a",{href:CBSA_PAGE,target:"_blank",rel:"noopener",text:"Official border wait times"}));
  el.textContent="";el.append(E("div",{class:"xb"},kids));
 }
-// Wrap-up card: only once the last leg's date has passed or its arrival time is logged.
-let WRAPSIG="";
-function tripDone(){const n=LEGS.length-1;return LEGS[n].date<tripYmd(n)||jTimes(n).arr!=null}
-function renderWrap(){
- const el=$("#wrapup");if(!el)return;
- if(!tripDone()){if(WRAPSIG){WRAPSIG="";el.textContent=""}return}
- const L0=LEGS[0],LN=LEGS[LEGS.length-1],miles=LEGS.reduce((a,l)=>a+(l.miles||0),0),nights=daysBetween(L0.date,LN.date);
- const sts=[...new Set(LEGS.flatMap(l=>l.pts.map(p=>p.st)))],prov=sts.filter(x=>x==="ON"),nst=sts.length-prov.length;
- const rated=LEGS.map((_,i)=>(J.m.days[String(i+1)]||{}).izzy||0).filter(v=>v>0),avg=rated.length?rated.reduce((a,b)=>a+b,0)/rated.length:0;
- const thumbs=LEGS.map((_,i)=>{const k=String(i+1),ph=(J.m.days[k]||{}).photos||[];return ph.length?{k,day:i+1,path:ph[0].path,alt:ph[0].caption||"Day "+(i+1)+" photo"}:null}).filter(Boolean);
- const sig=JSON.stringify([miles,nights,sts,avg,rated.length,thumbs.map(t=>t.path)]);if(sig===WRAPSIG)return;WRAPSIG=sig;
- const stat=(l,v,sub)=>E("div",{class:"wstat"},[E("small",{text:l}),E("b",{text:v}),sub?E("span",{text:sub}):null]);
- const card=E("section",{class:"card wrap-up","aria-label":"Trip wrap-up"},[
-  E("h3",{text:"We made it!"}),
-  E("div",{class:"small",text:town(L0.from)+" to "+town(LN.to)+" · "+fmtDate(L0.date)+" to "+fmtDate(LN.date)}),
-  E("div",{class:"wstats"},[
-   stat("Miles",miles.toLocaleString("en-US"),Math.round(miles*1.609).toLocaleString("en-US")+" km"),
-   stat("Nights",String(nights),"on the road"),
-   stat("Passed through",nst+" state"+(nst===1?"":"s"),prov.length?"and "+prov.length+" province"+(prov.length>1?"s":""):""),
-   rated.length?stat("Izzy's rating",avg.toFixed(1)+" / 5","average over "+rated.length+" rated day"+(rated.length>1?"s":"")):null]),
-  E("p",{class:"wst",text:sts.map(x=>STATES[x]?STATES[x].n:x).join(", ")})]);
- if(thumbs.length)card.append(E("details",{class:"wph"},[E("summary",{text:"Photos from the road ("+thumbs.length+" days)"}),
-  E("div",{class:"wthumbs"},thumbs.map(t=>E("button",{class:"wthumb",type:"button","aria-label":"Open Day "+t.day+" photos",onclick:()=>openLB(t.k,0)},[E("img",{src:J.blobs[t.path]||t.path,alt:t.alt,loading:"lazy",decoding:"async"}),E("small",{text:"Day "+t.day})])))]));
- el.textContent="";el.append(card);
-}
 function setWx(kinds){
  const key=kinds.join(" ");if(key===WXKEY)return;WXKEY=key;
  document.documentElement.dataset.wx=key;
@@ -1099,7 +1067,7 @@ function renderAll(){
  renderLive(leg,dayN,isToday);
  $("#nowcard").innerHTML=nowBlock();
  if(ready){setWx(dayWx(an));WXSEL=SEL}else if(WXSEL!==SEL)setWx([]);
- updateStatus();renderWrap();renderBorder();
+ updateStatus();renderBorder();
  $("#jump").onclick=()=>{SEL=todayIdx();go(false)};
  drawMap(rows);
 }
@@ -1360,7 +1328,7 @@ async function loadManifest(){
  const sig=()=>JSON.stringify(jTimes(SEL)),before=sig();
  try{const r=await fetch("journal/index.json?t="+Date.now(),{cache:"no-store"});if(r.ok)jmerge(jclean(await r.json()))}catch(e){}
  if(!J.busy)renderJournal();
- renderWrap();drawPhotos();
+ drawPhotos();
  if(sig()!==before&&!LOADING&&typeof renderAll==="function")renderAll();
 }
 function setMsg(kind,text){J.msg=text?{kind,text}:null;renderJournal(true)}
@@ -1572,7 +1540,7 @@ go(false);
 renderAdmin();loadManifest();loadPlans();
 fetchPings();
 setInterval(()=>{fetchPings();loadManifest();loadPlans();if(!LOADING){const my=SEL;loadLeg(my,false).then(d=>{if(my!==SEL||LOADING||d.date!==LEGS[SEL].date)return;const bad=d.pts.some(x=>x&&x.err)||(d.alerts&&d.alerts.fails>0);if(bad&&DATA&&DATA.date===d.date)return;DATA=d;renderAll()}).catch(()=>{if(my!==SEL)return})}},10*60*1000);
-setInterval(()=>{updateStatus();$("#nowcard").innerHTML=nowBlock();renderWrap()},60*1000);
+setInterval(()=>{updateStatus();$("#nowcard").innerHTML=nowBlock()},60*1000);
 // In the owner's browser, save every finished day's weather record once, even days nobody opens.
 async function freezeAll(){if(!J.tok)return;for(let i=0;i<LEGS.length;i++){const l=LEGS[i];if(l.date>=ymd(new Date())||!settled(l.date))continue;const c=lsGet("rt1past:"+l.date);if(c&&c.frozen&&c.key===ptsKey(l))continue;try{await loadPast(i)}catch(e){}}}
 setTimeout(freezeAll,8000);setInterval(freezeAll,60*60*1000);
