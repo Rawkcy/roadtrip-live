@@ -877,36 +877,16 @@ function renderProgress(){
  el.innerHTML=h;
 }
 let WXKEY=null,WXSEL=-1;
-// Border crossing card on the leg that enters Canada: town and highway only. The live wait comes from the CBSA
-// open-data CSV, but that server sends no CORS header today, so browsers block it; the wait line then stays hidden.
-const CBSA_CSV="https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-eng.csv",CBSA_PAGE="https://www.cbsa-asfc.gc.ca/bwt-taf/menu-eng.html";
-const BORDER={town:"Port Huron, MI to Sarnia, ON",road:"Blue Water Bridge, I-69/I-94 to ON-402",row:/^Blue Water Bridge$/i,loc:/Port Huron/i};
-let BW=null,BWT=0;
+// Border crossing card on the leg that enters Canada: town and highway only, plus the official wait-time page.
+// (The CBSA wait-time CSV sends no CORS header, so a browser cannot read it; we link to the official page instead.)
+const CBSA_PAGE="https://www.cbsa-asfc.gc.ca/bwt-taf/menu-eng.html";
+const BORDER={town:"Port Huron, MI to Sarnia, ON",road:"Blue Water Bridge, I-69/I-94 to ON-402"};
 function crossing(leg){return leg.pts.some((p,i)=>i>0&&p.st==="ON"&&leg.pts[i-1].st!=="ON")}
-// One CSV text to the Canada-bound traveller wait at the crossing, or null if missing, unreadable or older than 3 hours.
-function parseBW(txt,now){
- const row=txt.split(/\r?\n/).map(l=>l.split(";;").map(c=>c.replace(/^﻿/,"").trim())).find(c=>BORDER.row.test(c[0])&&BORDER.loc.test(c[1]||""));
- if(!row)return null;
- const m=/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d) (E[SD]T)$/.exec(row[2]||"");if(!m)return null;
- const ts=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])-(m[6]==="EDT"?-4:-5)*36e5;
- const w=row[5];if(!w||/^(--|not applicable)$/i.test(w)||now-ts>3*36e5||ts-now>36e5)return null;
- return {text:/^no delay$/i.test(w)?"no delay":w.toLowerCase(),at:+m[4]%12||12,min:m[5],ap:+m[4]>=12?"PM":"AM"};
-}
-async function fetchBW(){
- if(Date.now()-BWT<10*60e3)return;BWT=Date.now();
- try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
-  const r=await fetch(CBSA_CSV,{cache:"no-store",signal:c.signal});clearTimeout(t);
-  if(!r.ok)throw new Error("HTTP "+r.status);BW=parseBW(await r.text(),Date.now())}
- catch(e){BW=null}
- renderBorder();
-}
 function renderBorder(){
  const el=$("#dborder");if(!el)return;
  const leg=LEGS[SEL];
  if(SEL!==LEGS.length-1||!crossing(leg)){el.textContent="";return}
- const live=leg.date===tripYmd(SEL)&&!tripDone();if(live)fetchBW();
  const kids=[E("b",{text:"Border crossing: "+BORDER.town}),E("span",{text:BORDER.road})];
- if(live&&BW)kids.push(E("span",{class:"xw",text:"Canada-bound travellers: "+BW.text+" (reported "+BW.at+":"+BW.min+" "+BW.ap+" ET, from the Canada Border Services Agency)"}));
  kids.push(E("a",{href:CBSA_PAGE,target:"_blank",rel:"noopener",text:"Official border wait times"}));
  el.textContent="";el.append(E("div",{class:"xb"},kids));
 }
