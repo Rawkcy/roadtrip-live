@@ -77,6 +77,9 @@ h1{font-size:17px}
 .slept ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .slept li{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:600}
 .slept li::before{content:"\1F319";font-size:11px}.slept li small{color:var(--mute);font-weight:700}
+.phpin{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;width:40px;height:30px;border-radius:15px;background:#fff;color:#1b1b1b;border:2px solid #1d5fa8;box-shadow:0 1px 4px rgba(0,0,0,.35);font:700 12px/1 system-ui;cursor:pointer}
+.phpin::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-5px;border:5px solid transparent;border-top:7px solid #1d5fa8;border-bottom:0}
+.phpin span{font-size:13px}.phpin.sel{background:#1d5fa8;color:#fff}
 .nowarr{margin-top:8px;font-size:16px;font-weight:700;color:var(--accent)}.nowarr small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
 .xb{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:var(--infobg);border:1px solid var(--line)}.xb b{display:block;font-size:16px}.xb span{display:block;font-size:14px;color:var(--mute);margin-top:2px}.xb .xw{color:var(--ink);font-weight:600}.xb a{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--accent)}
 .wrap-up h3{font:600 32px/1 Caveat,cursive;color:var(--accent);margin:0 0 2px}
@@ -1197,7 +1200,7 @@ function initMap(){
  if(typeof L==="undefined"){$("#map").innerHTML='<div class="spin" style="padding:20px">Map failed to load (offline?). The stops below still work.</div>';return}
  MAP=L.map("map",{zoomControl:false,scrollWheelZoom:false,tap:true,attributionControl:true}).setView([40.5,-105],4);
  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'}).addTo(MAP);
- LAYERS=L.layerGroup().addTo(MAP);
+ LAYERS=L.layerGroup().addTo(MAP);PHL=L.layerGroup().addTo(MAP);
  // Zoom in, zoom out, and back to the whole day's route. Pinch and double-tap zoom also work.
  const ZC=L.Control.extend({options:{position:"topright"},onAdd(){
   const d=L.DomUtil.create("div","mzc"),b=(lab,html,fn)=>{const x=L.DomUtil.create("button","",d);x.type="button";x.setAttribute("aria-label",lab);x.title=lab;x.innerHTML=html;L.DomEvent.on(x,"click",e=>{L.DomEvent.stop(e);fn()});return x};
@@ -1208,7 +1211,19 @@ function initMap(){
  new ZC().addTo(MAP);
  if(window.ResizeObserver)new ResizeObserver(()=>{try{MAP.invalidateSize();fitLeg()}catch(e){}}).observe($("#map"));
 }
-let LASTB=null;
+let LASTB=null,PHL=null,PHSIG="";
+// Photo pins: one per day with photos, at the leg's midpoint town (the rest day: its town). Never a photo's own
+// or EXIF location. Coordinates are rounded to 2 decimals. Tapping a pin opens the photo lightbox.
+const r2=n=>Math.round(n*100)/100;
+function drawPhotos(){
+ if(!MAP||!PHL)return;
+ const pins=LEGS.map((l,i)=>{const k=String(i+1),n=((J.m.days[k]||{}).photos||[]).length,p=l.pts[l.rest?0:Math.floor(l.pts.length/2)];
+  return n?{k,n,day:i+1,sel:i===SEL,la:r2(p.la),lo:r2(p.lo),town:shortN(p.n).replace(/ [A-Z]{2}$/,"")}:null}).filter(Boolean);
+ const sig=JSON.stringify(pins);if(sig===PHSIG)return;PHSIG=sig;
+ PHL.clearLayers();
+ pins.forEach(q=>L.marker([q.la,q.lo],{icon:L.divIcon({className:"",html:'<div class="phpin'+(q.sel?" sel":"")+'"><span aria-hidden="true">&#128247;</span><b>'+q.n+'</b></div>',iconSize:[40,30],iconAnchor:[20,38]}),
+  title:"Day "+q.day+": "+q.n+" photo"+(q.n>1?"s":"")+" near "+q.town,alt:"Day "+q.day+" photos near "+q.town,zIndexOffset:300+(q.sel?100:0)}).on("click",()=>openLB(q.k,0)).addTo(PHL));
+}
 function fitLeg(){const leg=LEGS[SEL];if(LASTB)MAP.fitBounds(LASTB,{paddingTopLeft:[64,26],paddingBottomRight:[64,26]});else MAP.setView([leg.pts[0].la,leg.pts[0].lo],9)}
 function drawMap(rows){
  drawCar();
@@ -1232,6 +1247,7 @@ function drawMap(rows){
   else if(r.txt)pop+="<br>"+esc(r.txt);
   L.marker([r.p.la,r.p.lo],{icon:ic,title:r.p.n,zIndexOffset:r.dest?500:0}).bindPopup(pop).addTo(LAYERS);
  });
+ drawPhotos();
  LASTB=bounds;setTimeout(()=>{try{MAP.invalidateSize();if(FITTED!==SEL){FITTED=SEL;fitLeg()}}catch(e){}},50);
 }
 
@@ -1362,7 +1378,7 @@ async function loadManifest(){
  const sig=()=>JSON.stringify(jTimes(SEL)),before=sig();
  try{const r=await fetch("journal/index.json?t="+Date.now(),{cache:"no-store"});if(r.ok)jmerge(jclean(await r.json()))}catch(e){}
  if(!J.busy)renderJournal();
- renderWrap();
+ renderWrap();drawPhotos();
  if(sig()!==before&&!LOADING&&typeof renderAll==="function")renderAll();
 }
 function setMsg(kind,text){J.msg=text?{kind,text}:null;renderJournal(true)}
