@@ -939,15 +939,23 @@ function priorities(leg,d,an,al,cv){
 // Weather, gas and clocks in one or two sentences. Drive time and leave-by live in the stats row.
 function daySum(leg,an){
  const A=an.map((a,i)=>a?{a,p:leg.pts[i]}:null).filter(Boolean);
- const near=f=>[...new Set(A.filter(x=>f(x.a)).map(x=>shortN(x.p.n)))].slice(0,2).join(" and ");
+ // Where a condition holds, by position on the route (stops with no forecast count as gaps): every stop
+ // -> "the whole way"; three or more stops in a row -> "from first to last"; scattered -> "near X, Y and
+ // N more"; else "near X and Y". span=false keeps the town form (for morning-only conditions).
+ // Naming only the first two made all-day rain look local (Dec 6 2026).
+ const near=(f,span=true)=>{const k=leg.pts.map((p,i)=>an[i]&&f(an[i])?i:-1).filter(i=>i>=0);if(!k.length)return "";
+  const nm=i=>shortN(leg.pts[i].n),n=[...new Set(k.map(nm))];
+  if(span&&leg.pts.length>2&&k.length===leg.pts.length)return "the whole way";
+  if(n.length<=2)return "near "+n.join(" and ");
+  return span&&k[k.length-1]-k[0]===k.length-1?"from "+nm(k[0])+" to "+nm(k[k.length-1]):"near "+n[0]+", "+n[1]+" and "+(n.length-2)+" more"};
  const s=[];
  if(A.length){
   const w=[];let q;
-  if((q=near(a=>a.snow>=1||a.preSnow)))w.push("snow or ice possible near "+q);
-  else if((q=near(a=>a.ice>=1)))w.push("ice risk near "+q);
-  if((q=near(a=>a.frzFog&&!(a.snow>=1||a.preSnow||a.ice>=1))))w.push("freezing fog early near "+q);
-  if((q=near(a=>a.rainHrs>=2)))w.push("rain near "+q);
-  if((q=near(a=>a.wind>=1)))w.push("gusty near "+q);
+  if((q=near(a=>a.snow>=1||a.preSnow)))w.push("snow or ice possible "+q);
+  else if((q=near(a=>a.ice>=1)))w.push("ice risk "+q);
+  if((q=near(a=>a.frzFog&&!(a.snow>=1||a.preSnow||a.ice>=1),false)))w.push("freezing fog early "+q);
+  if((q=near(a=>a.rainHrs>=2)))w.push("rain "+q);
+  if((q=near(a=>a.wind>=1)))w.push("gusty "+q);
   const lo=Math.min(...A.map(x=>x.a.tmin)),hi=Math.max(...A.map(x=>x.a.tmax));
   const t=w.length?w.join("; "):(leg.rest?"Dry":"Dry the whole way");
   s.push(t.charAt(0).toUpperCase()+t.slice(1)+". "+tRange(lo,hi)+".");
