@@ -3,9 +3,10 @@
   "1": {
    "text": "First day success! We packed the car, drove away and made it to Oregon House right as the sun disappeared for the evening. The food around here is surprisingly good.",
    "updated": "2026-11-29T03:09:17.102Z",
-   "tupd": "2026-11-29T04:19:52.643Z",
+   "tupd": "2026-12-05T14:03:23.649Z",
    "left": "15:30",
    "arr": "18:20",
+   "izzy": 4,
    "photos": [
     {
      "path": "journal/day-1/1795921730877-0.jpg",
@@ -33,6 +34,7 @@
    "tupd": "2026-11-30T01:10:28.000Z",
    "left": "10:30",
    "arr": "16:00",
+   "izzy": 0,
    "photos": [
     {
      "path": "journal/day-2/1795920443869-0.jpg",
@@ -150,6 +152,7 @@
    "tupd": "2026-11-30T02:18:17.136Z",
    "left": "08:30",
    "arr": "15:30",
+   "izzy": 0,
    "photos": [
     {
      "path": "journal/day-3/1796005152616-0.jpg",
@@ -261,6 +264,7 @@
    "tupd": "2026-12-01T02:46:49.835Z",
    "left": "09:30",
    "arr": "13:00",
+   "izzy": 0,
    "photos": [
     {
      "path": "journal/day-4/1796093272064-0.jpg",
@@ -366,6 +370,7 @@
    "tupd": "2026-12-02T05:54:47.318Z",
    "left": "08:10",
    "arr": "15:30",
+   "izzy": 0,
    "photos": [
     {
      "path": "journal/day-5/1796190902603-0.jpg",
@@ -465,6 +470,7 @@
    "tupd": "",
    "left": "",
    "arr": "",
+   "izzy": 0,
    "photos": [
     {
      "path": "journal/day-6/1796276009901-0.jpg",
@@ -552,6 +558,7 @@
    "tupd": "2026-12-04T00:05:04.198Z",
    "left": "08:30",
    "arr": "16:30",
+   "izzy": 0,
    "photos": [
     {
      "path": "journal/day-7/1796343000483-0.jpg",
@@ -609,6 +616,7 @@
    "tupd": "2026-12-05T00:16:20.390Z",
    "left": "10:00",
    "arr": "14:00",
+   "izzy": 0,
    "photos": [
     {
      "path": "journal/day-8/1796429749493-0.jpg",
