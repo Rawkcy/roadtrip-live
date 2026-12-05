@@ -86,6 +86,7 @@ h1{font-size:17px}
 .wstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 4px}
 .wstat{padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}.wstat small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.wstat b{display:block;font-size:20px;font-weight:700;margin-top:2px}.wstat span{display:block;font-size:13px;color:var(--mute)}
 .wst{margin:8px 0 0;font-size:14px;color:var(--mute)}
+details.wph{margin:14px 0 0}details.wph>summary{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:600;color:var(--info);list-style:none;cursor:pointer}details.wph>summary::-webkit-details-marker{display:none}details.wph[open]>summary{margin-bottom:4px}
 .wthumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin:6px 0 0}
 .wthumb{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--bg);cursor:pointer}.wthumb img{display:block;width:100%;height:100%;object-fit:cover}.wthumb small{position:absolute;left:4px;bottom:4px;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:700 11px/16px system-ui}
 .tripmeta{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:12.5px;margin-top:6px}
@@ -911,8 +912,8 @@ function renderWrap(){
    stat("Passed through",nst+" state"+(nst===1?"":"s"),prov.length?"and "+prov.length+" province"+(prov.length>1?"s":""):""),
    rated.length?stat("Izzy's rating",avg.toFixed(1)+" / 5","average over "+rated.length+" rated day"+(rated.length>1?"s":"")):null]),
   E("p",{class:"wst",text:sts.map(x=>STATES[x]?STATES[x].n:x).join(", ")})]);
- if(thumbs.length)card.append(E("div",{class:"label",style:"margin:14px 0 0",text:"Photos from the road"}),
-  E("div",{class:"wthumbs"},thumbs.map(t=>E("button",{class:"wthumb",type:"button","aria-label":"Open Day "+t.day+" photos",onclick:()=>openLB(t.k,0)},[E("img",{src:J.blobs[t.path]||t.path,alt:t.alt,loading:"lazy",decoding:"async"}),E("small",{text:"Day "+t.day})]))));
+ if(thumbs.length)card.append(E("details",{class:"wph"},[E("summary",{text:"Photos from the road ("+thumbs.length+" days)"}),
+  E("div",{class:"wthumbs"},thumbs.map(t=>E("button",{class:"wthumb",type:"button","aria-label":"Open Day "+t.day+" photos",onclick:()=>openLB(t.k,0)},[E("img",{src:J.blobs[t.path]||t.path,alt:t.alt,loading:"lazy",decoding:"async"}),E("small",{text:"Day "+t.day})])))]));
  el.textContent="";el.append(card);
 }
 function setWx(kinds){
@@ -1198,11 +1199,11 @@ const r2=n=>Math.round(n*100)/100;
 function drawPhotos(){
  if(!MAP||!PHL)return;
  const pins=LEGS.map((l,i)=>{const k=String(i+1),n=((J.m.days[k]||{}).photos||[]).length,p=l.pts[l.rest?0:Math.floor(l.pts.length/2)];
-  return n?{k,n,day:i+1,sel:i===SEL,la:r2(p.la),lo:r2(p.lo),town:shortN(p.n).replace(/ [A-Z]{2}$/,"")}:null}).filter(Boolean);
+  return n?{k,n,day:i+1,sel:i===SEL,la:r2(p.la),lo:r2(p.lo)}:null}).filter(Boolean);
  const sig=JSON.stringify(pins);if(sig===PHSIG)return;PHSIG=sig;
  PHL.clearLayers();
  pins.forEach(q=>L.marker([q.la,q.lo],{icon:L.divIcon({className:"",html:'<div class="phpin'+(q.sel?" sel":"")+'"><span aria-hidden="true">&#128247;</span><b>'+q.n+'</b></div>',iconSize:[40,30],iconAnchor:[20,38]}),
-  title:"Day "+q.day+": "+q.n+" photo"+(q.n>1?"s":"")+" near "+q.town,alt:"Day "+q.day+" photos near "+q.town,zIndexOffset:300+(q.sel?100:0)}).on("click",()=>openLB(q.k,0)).addTo(PHL));
+  title:"Day "+q.day+": "+q.n+" photo"+(q.n>1?"s":""),alt:"Day "+q.day+" photos",zIndexOffset:-500}).on("click",()=>openLB(q.k,0)).addTo(PHL));
 }
 function fitLeg(){const leg=LEGS[SEL];if(LASTB)MAP.fitBounds(LASTB,{paddingTopLeft:[64,26],paddingBottomRight:[64,26]});else MAP.setView([leg.pts[0].la,leg.pts[0].lo],9)}
 function drawMap(rows){
@@ -1303,7 +1304,7 @@ function nowBlock(){
  if(NOW)h+='<div class="bigt">'+Math.round(NOW.temp)+'°F<small>'+C(NOW.temp)+'°C</small></div>';
  h+='</div>';
  const e=arriveEst();
- if(e)h+='<div class="nowarr">About '+esc(e.txt)+' to '+esc(e.to)+'<small>driving time from Google Maps</small></div>';
+ if(e)h+='<div class="nowarr">About '+esc(e.txt)+' to '+esc(e.to)+'<small>Google Maps drive time plus planned stops</small></div>';
  return h;
 }
 // How far along the leg's points a position is: f 0..1 by distance, off = miles from the route.
@@ -1317,7 +1318,7 @@ function alongLeg(leg,la,lo){
  }
  return best;
 }
-// Minutes left on today's leg, from the latest ping and the leg's Google time g. Null unless the ping is under
+// Minutes left on today's leg, from the latest ping, the leg's Google time g and the planned stops/waits still ahead. Null unless the ping is under
 // 30 minutes old, on today's route, and the day is not done (arrival logged or van at tonight's stop).
 function arriveEst(){
  const p=PINGS[PINGS.length-1];if(!p)return null;
@@ -1325,7 +1326,8 @@ function arriveEst(){
  const i=LEGS.findIndex((l,j)=>l.date===tripYmd(j));if(i<0)return null;
  const l=LEGS[i];if(l.rest||l.g==null||dayDone(i)||p.t<legStart(l))return null;
  const a=alongLeg(l,p.la,p.lo);if(!a||a.off>15||a.f<0.02)return null;
- const m=Math.max(5,Math.round((1-a.f)*l.g*60/5)*5);
+ const ahead=legEvents(l).filter(e=>e.f>a.f).reduce((s,e)=>s+e.min,0);
+ const m=Math.max(5,Math.round(((1-a.f)*l.g*60+ahead)/5)*5);
  return {min:m,to:town(l.to),txt:m<90?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"")};
 }
 function drawCar(){
