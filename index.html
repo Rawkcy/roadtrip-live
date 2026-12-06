@@ -42,6 +42,8 @@ h1{font-size:17px}
 .chip{position:relative;flex:0 0 auto;min-width:60px;min-height:46px;padding:5px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font:inherit;font-size:11.5px;text-align:center;cursor:pointer;line-height:1.2;transition:background-color .2s,border-color .2s}
 .chip b{display:block;font-size:14px;font-weight:700}
 .chip span{color:var(--mute)}
+.chip i{display:block;max-width:88px;margin-top:2px;font-style:normal;font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip i::before{content:"\1F319";font-size:9px;margin-right:2px}
 .chip.past:not(.sel){opacity:.55}
 .chip.today:not(.sel){border-color:var(--accent)}
 .chip.sel{border-color:var(--accent);background:var(--accent);color:var(--onacc)}
@@ -73,10 +75,6 @@ h1{font-size:17px}
 @keyframes flapl{0%,72%,100%{transform:none}78%{transform:rotate(30deg)}84%{transform:rotate(-8deg)}}
 @keyframes flapr{0%,72%,100%{transform:none}78%{transform:rotate(-30deg)}84%{transform:rotate(8deg)}}
 .miles{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:14.5px;color:var(--mute)}.miles b{color:var(--ink);font-weight:700}
-.slept{margin-top:10px}.slept .label{margin:0 0 6px;font-size:11px}
-.slept ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.slept li{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:600}
-.slept li::before{content:"\1F319";font-size:11px}.slept li small{color:var(--mute);font-weight:700}
 .phpin{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;width:40px;height:30px;border-radius:15px;background:#fff;color:#1b1b1b;border:2px solid #1d5fa8;box-shadow:0 1px 4px rgba(0,0,0,.35);font:700 12px/1 system-ui;cursor:pointer}
 .phpin::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-5px;border:5px solid transparent;border-top:7px solid #1d5fa8;border-bottom:0}
 .phpin span{font-size:13px}.phpin.sel{background:#1d5fa8;color:#fff}
@@ -798,7 +796,8 @@ function renderDays(){
  $("#days").innerHTML=LEGS.map((l,i)=>{
   const d=fmtDate(l.date).split(", ");
   const cls="chip"+(i===SEL?" sel":"")+(i===t?" today":"")+(l.date<today?" past":"");
-  return '<button class="'+cls+'" data-i="'+i+'" aria-label="Day '+(i+1)+', '+esc(d[1])+(l.rest?", rest day":"")+'"><b>'+(l.rest?"Rest":"Day "+(i+1))+'</b><span>'+esc(d[1])+'</span></button>';
+  const bed=dayDone(i)?town(l.to):"";
+  return '<button class="'+cls+'" data-i="'+i+'" aria-label="Day '+(i+1)+', '+esc(d[1])+(l.rest?", rest day":"")+(bed?", slept in "+esc(bed):"")+'"><b>'+(l.rest?"Rest":"Day "+(i+1))+'</b><span>'+esc(d[1])+'</span>'+(bed?'<i>'+esc(bed)+'</i>':'')+'</button>';
  }).join("");
  $("#days").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{SEL=+b.dataset.i;go(false)});
  const s=$("#days .sel");if(s&&s.scrollIntoView)s.scrollIntoView({inline:"center",block:"nearest"});
@@ -859,15 +858,13 @@ function renderTrail(){
  if(tm)tm.innerHTML='<span>'+(today<LEGS[0].date?"Starts "+esc(fmtDate(LEGS[0].date)):today>LEGS[n].date?"Trip complete":"Day "+(t+1)+" of "+LEGS.length)+'</span><span>Nov 27 to Dec 8</span>';
  renderProgress();
 }
-// Miles driven and the towns we slept in, from finished days only.
+// Miles driven, from finished days only. The towns we slept in show on the day chips.
 function renderProgress(){
  const el=$("#progress");if(!el)return;
  if(ymd(new Date())<LEGS[0].date){el.innerHTML="";return}
  const done=LEGS.map((_,i)=>dayDone(i)),tot=LEGS.reduce((a,l)=>a+(l.miles||0),0),dn=LEGS.reduce((a,l,i)=>a+(done[i]?l.miles||0:0),0);
- const f=n=>n.toLocaleString("en-US"),beds=[];
- LEGS.forEach((l,i)=>{if(!done[i])return;const t=town(l.to),b=beds[beds.length-1];if(b&&b.t===t)b.n++;else beds.push({t,n:1})});
+ const f=n=>n.toLocaleString("en-US");
  let h='<div class="miles"><b>'+f(dn)+' mi</b> down'+(tot>dn?', <b>'+f(tot-dn)+'</b> to go':', all done!')+'</div>';
- if(beds.length)h+='<div class="slept"><div class="label">Where we slept</div><ol>'+beds.map(b=>'<li>'+esc(b.t)+(b.n>1?' <small>&times;'+b.n+'</small>':'')+'</li>').join("")+'</ol></div>';
  el.innerHTML=h;
 }
 let WXKEY=null,WXSEL=-1;
@@ -979,8 +976,9 @@ function tripYmd(i){return new Date(Date.now()+LEGS[i].pts[LEGS[i].pts.length-1]
 // First ping on the leg's date within 5 mi of tonight's stop, or null (Lincoln is 11 mi from Roca).
 function pingArr(i){const l=LEGS[i];if(l.rest)return null;const z=l.pts[l.pts.length-1],t0=legStart(l);
  return PINGS.find(p=>p.t>=t0&&p.t<t0+864e5&&hav(p.la,p.lo,z.la,z.lo)<5)||null}
-// A driving day is done once it is in the past, an arrival time is logged, or the van has pinged near tonight's stop.
-function dayDone(i){const l=LEGS[i],t=tripYmd(i);return l.date<t||(l.date===t&&(jTimes(i).arr!=null||!!pingArr(i)))}
+// A day is done once it is in the past or the tracker has pinged near tonight's stop. A typed arrival
+// time does not count: it can be filled in ahead of time, and "Made it" must wait for the tracker (Rox 2026-12-05).
+function dayDone(i){const l=LEGS[i],t=tripYmd(i);return l.date<t||(l.date===t&&!!pingArr(i))}
 function madeIt(i){
  const l=LEGS[i],jt=jTimes(i),p=jt.arr==null?pingArr(i):null,z=l.pts[l.pts.length-1].tz;
  const t=[];if(jt.left!=null)t.push("Left "+fmtMin(jt.left));
@@ -1295,12 +1293,12 @@ function alongLeg(leg,la,lo){
  return best;
 }
 // Minutes left on today's leg, from the latest ping, the leg's Google time g and the planned stops/waits still ahead. Null unless the ping is under
-// 30 minutes old, on today's route, and the day is not done (arrival logged or van at tonight's stop).
+// 30 minutes old, on today's route, and the day is not done (van at tonight's stop) and no arrival time is typed in.
 function arriveEst(){
  const p=PINGS[PINGS.length-1];if(!p)return null;
  const age=Date.now()-p.t;if(age>30*6e4||age<-5*6e4)return null;
  const i=LEGS.findIndex((l,j)=>l.date===tripYmd(j));if(i<0)return null;
- const l=LEGS[i];if(l.rest||l.g==null||dayDone(i)||p.t<legStart(l))return null;
+ const l=LEGS[i];if(l.rest||l.g==null||dayDone(i)||jTimes(i).arr!=null||p.t<legStart(l))return null;
  const a=alongLeg(l,p.la,p.lo);if(!a||a.off>15||a.f<0.02)return null;
  const ahead=legEvents(l).filter(e=>e.f>a.f).reduce((s,e)=>s+e.min,0);
  const m=Math.max(5,Math.round(((1-a.f)*l.g*60+ahead)/5)*5);
