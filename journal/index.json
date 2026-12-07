@@ -704,7 +704,7 @@
   },
   "10": {
    "text": "Longer drive today in all day rain. Our crowdsourced playlist from friends got us through the day. We cannot tell the difference in scenery between Illinois and Iowa. Tomorrow Carina flies into YYZ and I have a pit stop at Flint before finally also crossing the border into the great north! Can't believe we did all this just so our little doggo don't have to fly cargo. We love our little furbabies!\n\nJust in as of 9:20pm local time, I'm staying at Flushings instead of Flint tomorrow night due to fierce protectiveness from family for me to stay in an affluent safe neighborhood instead. Especially since it's the last night and I'll be alone. Probably good call.",
-   "updated": "2026-12-07T03:21:48.395Z",
+   "updated": "2026-12-07T22:28:08.288Z",
    "tupd": "2026-12-06T23:04:34.629Z",
    "left": "11:00",
    "arr": "15:30",
@@ -757,16 +757,29 @@
      "w": 1600,
      "h": 1293,
      "caption": ""
+    },
+    {
+     "path": "journal/day-10/1796682484594-0.jpg",
+     "w": 1600,
+     "h": 1291,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-10/1796682486386-1.jpg",
+     "w": 1210,
+     "h": 1600,
+     "caption": ""
     }
    ]
   },
   "11": {
    "text": "",
    "updated": "",
-   "photos": [],
+   "tupd": "2026-12-07T22:27:27.640Z",
    "left": "08:45",
    "arr": "16:30",
-   "tupd": "2026-12-07T22:27:27.640Z"
+   "izzy": 0,
+   "photos": []
   }
  }
 }
