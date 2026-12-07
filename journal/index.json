@@ -704,12 +704,61 @@
   },
   "10": {
    "text": "",
-   "updated": "",
+   "updated": "2026-12-07T00:33:44.364Z",
    "tupd": "2026-12-06T23:04:34.629Z",
    "left": "11:00",
    "arr": "15:30",
    "izzy": 3,
-   "photos": []
+   "photos": [
+    {
+     "path": "journal/day-10/1796603587279-0.jpg",
+     "w": 1210,
+     "h": 1600,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-10/1796603592854-1.jpg",
+     "w": 1210,
+     "h": 1600,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-10/1796603597251-2.jpg",
+     "w": 1600,
+     "h": 1291,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-10/1796603601275-3.jpg",
+     "w": 1600,
+     "h": 1293,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-10/1796603605142-4.jpg",
+     "w": 1600,
+     "h": 1293,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-10/1796603608919-5.jpg",
+     "w": 1600,
+     "h": 1012,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-10/1796603613972-6.jpg",
+     "w": 1600,
+     "h": 1293,
+     "caption": ""
+    },
+    {
+     "path": "journal/day-10/1796603619040-7.jpg",
+     "w": 1600,
+     "h": 1293,
+     "caption": ""
+    }
+   ]
   }
  }
 }
