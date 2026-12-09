@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road Trip Wrapped</title>
+<meta name="claude:search" content="A year-end-recap style page for a twelve-day cross-country road trip by van with a dog, from San Francisco to Markham, Ontario. It shows the route drawn as a line of stops, trip totals, each traveller's top moments with photos, the dog's daily ratings and weather extremes. Bold colour bands, big numbers, like a music-streaming year in review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a joyful recap for two people and a dog, loud colour, few words
+   IDEA a year-in-review story deck, each band one card turned sideways into a page
+   PICTURE the real route drawn from town coordinates, yellow line on pine, every stop marked
+   COLOUR pine #10362a, van yellow #ffd23f, coral #ff6a4d, sky #b9e1ff, ink #121212 (one palette both themes)
+   TYPE Archivo 900 for figures and titles, Archivo 500 for text
+   LAYOUT laptop: title row over full-width route, then alternating bands of text beside photos; phone: everything stacks title, picture, text */
+:root{color-scheme:dark;--pine:#10362a;--yel:#ffd23f;--coral:#ff6a4d;--sky:#b9e1ff;--ink:#121212;--cream:#fff8e8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--pine);color:var(--cream);font:500 17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(36px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-weight:900;letter-spacing:-.02em;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,84px)}
+h2{font-size:clamp(32px,5vw,52px);margin-bottom:24px}
+p{margin:0 0 12px;max-width:62ch}
+.small{font-size:14px;opacity:.8}
+.yel{background:var(--yel);color:var(--ink)}
+.coral{background:var(--coral);color:var(--ink)}
+.sky{background:var(--sky);color:var(--ink)}
+.ink{background:var(--ink);color:var(--cream)}
+.hero-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-bottom:20px}
+.miles{text-align:right}
+.miles .big{font-size:clamp(56px,10vw,128px);color:var(--yel)}
+.fig{position:relative;height:clamp(200px,34vw,420px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:700 14px Archivo,sans-serif;paint-order:stroke;stroke:var(--pine);stroke-width:5px;fill:var(--cream)}
+.rt{stroke-dasharray:1;animation:road 2.6s cubic-bezier(.5,0,.3,1) both}
+@keyframes road{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.fig .end{fill:var(--yel);font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:28px 24px}
+.stat .big{font-size:clamp(44px,6vw,72px);white-space:nowrap}
+.wx{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wx .big{font-size:clamp(36px,4.2vw,56px)}
+@media(max-width:420px){.wx{grid-template-columns:minmax(0,1fr)}}
+.stat div:last-child{font-weight:700}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:28px 32px}
+.cmp .big{font-size:clamp(40px,5vw,60px);white-space:nowrap;margin-bottom:6px}
+.cmp p{font-size:16px;margin:0}
+.note .big{font-size:clamp(72px,12vw,150px)}
+.note h3{font-size:28px;font-weight:900;margin:8px 0 6px}
+.tub svg{width:100%;height:100%;display:block}
+.steam{animation:rise 3s ease-in-out infinite}
+@keyframes rise{0%,100%{transform:translateY(4px);opacity:.6}50%{transform:translateY(-6px);opacity:.95}}
+.maplink{display:inline-block;margin-top:6px;padding:12px 20px;border-radius:999px;background:var(--yel);color:var(--ink);font-weight:900;text-decoration:none}
+.maplink.dark{background:var(--ink);color:var(--cream)}
+.maplink:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.ph{border-radius:18px;overflow:hidden;box-shadow:0 0 0 6px currentColor}
+.ph img{width:100%;height:100%;object-fit:cover}
+.rank{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.rank figure{margin:0}
+.rank .ph{aspect-ratio:4/5}
+.rank .n{font-weight:900;font-size:clamp(48px,6vw,72px);line-height:1;margin-top:14px}
+.rank h3{font-size:24px;font-weight:900;margin:4px 0 6px;line-height:1.1}
+.dest{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+.dest figure{margin:0}
+.dest .ph{aspect-ratio:4/3}
+.dest h3{font-size:clamp(28px,3.4vw,40px);font-weight:900;margin:14px 0 4px;line-height:1.05}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.2em;gap:12px;align-items:center}
+.bar .t{height:30px;background:rgba(18,18,18,.12);border-radius:8px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--ink);border-radius:8px;transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.bar.top .t i{background:var(--coral)}
+.bar b{font-weight:900;text-align:right;white-space:nowrap}
+.bar span{font-weight:700;font-size:15px;white-space:nowrap}
+@keyframes grow{from{transform:scaleX(0)}}
+.legs{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:0 32px}
+.leg{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,248,232,.2);align-items:baseline}
+.leg .d{white-space:nowrap;font-weight:900;color:var(--yel)}
+.leg .m{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.quote{font-size:clamp(34px,6vw,72px);font-weight:900;line-height:1.05;letter-spacing:-.02em;max-width:16ch;margin:0 0 28px}
+.mile{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.mile figure{margin:0}
+.mile .ph{aspect-ratio:1}
+.mile figcaption{margin-top:12px;font-weight:700}
+.mile figcaption b{display:block;font-weight:900;font-size:20px}
+@media(max-width:820px){.mile{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.two,.dest{grid-template-columns:minmax(0,1fr)}.rank{grid-template-columns:minmax(0,1fr)}.rank .ph{aspect-ratio:4/3}.hero-top{grid-template-columns:minmax(0,1fr)}.miles{text-align:left}}
+@media(prefers-reduced-motion:reduce){.bar .t i,.steam,.rt{animation:none}}
+</style>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap">
+ <div class="hero-top">
+  <div>
+   <h1>Our Road Trip, Wrapped</h1>
+   <p style="margin-top:14px;font-size:19px">San Francisco to Markham. Twelve days, two humans, one van, one Izzy.</p>
+   <p><a class="maplink" href="../?map">See the live trip map</a></p>
+  </div>
+  <div class="miles"><div class="big" id="odo">3,048</div><div style="font-weight:700">miles driven &middot; 4,904 km</div></div>
+ </div>
+ <div class="fig" id="route" role="img" aria-label="Route map: San Francisco, Oregon House, Winnemucca, American Fork, Eden, Estes Park, Broken Bow, Roca, Winterset, North Utica, Flushing, Markham"><svg id="rs"></svg></div>
+</div>
+</section>
+
+<section class="band yel">
+<div class="wrap">
+ <h2>By the numbers, in real life</h2>
+ <div class="cmp">
+  <div class="c"><div class="big">3,048 mi</div><p><b>Farther than San Francisco to New York.</b> That drive is about 2,900 miles. Ours was an eighth of the way around the Earth.</p></div>
+  <div class="c"><div class="big">52.7 h</div><p><b>26 movies back to back.</b> Or a whole weekend, Friday dinner to Sunday night.</p></div>
+  <div class="c"><div class="big">277 mi</div><p><b>LA to Las Vegas, every driving day, eleven days running.</b> That's the daily average.</p></div>
+  <div class="c"><div class="big">383 mi</div><p><b>San Francisco to LA in one go.</b> The longest day: Winnemucca to American Fork.</p></div>
+  <div class="c"><div class="big">42 days</div><p><b>How long it would take on foot,</b> walking nonstop, day and night, at 3 mph.</p></div>
+  <div class="c"><div class="big">1 in 5</div><p><b>US states crossed:</b> ten of fifty, plus Ontario. Four time zones, and three hours of sleep lost on the way east.</p></div>
+  <div class="c"><div class="big">123</div><p><b>Photos, about ten a day.</b> Izzy is in most of the good ones.</p></div>
+  <div class="c"><div class="big">3</div><p><b>Questions at the Canadian border.</b> Nobody asked for Izzy's papers.</p></div>
+ </div>
+ <p class="small" style="margin-top:28px">CA, NV, UT, WY, CO, NE, IA, IL, IN, MI and ON. Drive time is the planned route time; comparison distances are typical driving routes, rounded.</p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+ <h2>Top destinations</h2>
+ <div class="dest">
+  <figure><div class="ph" style="color:var(--yel)"><img src="img/cover.jpg" alt="Rox, Carina and Izzy at a summit above Estes Park" loading="lazy"></div>
+   <h3>#1 Estes Park, CO</h3><p>Everyone's favourite. A rest day, a 4-mile hike, elk on the road and Izzy's only five-star day.</p></figure>
+  <figure><div class="ph" style="color:var(--coral)"><img src="img/sunset.jpg" alt="Glamping tent at sunset in the Nevada desert" loading="lazy"></div>
+   <h3>#2 Winnemucca, NV</h3><p>Carina's other favourite. Glamping in the middle of nowhere, and the sunset to prove it.</p></figure>
+ </div>
+</div>
+</section>
+
+<section class="band coral">
+<div class="wrap">
+ <h2>Carina's top 3</h2>
+ <div class="rank">
+  <figure><div class="ph"><img src="img/kale.jpg" alt="Kale salad night" loading="lazy"></div><div class="n">1</div><h3>Kale salad</h3><p>The dinner that made the list.</p></figure>
+  <figure><div class="ph tub" role="img" aria-label="Drawing of a steaming hot tub under mountains at night"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"><rect width="400" height="500" fill="#10362a"/><circle cx="310" cy="90" r="30" fill="#fff8e8"/><path d="M0 300 L90 190 L160 260 L240 150 L330 250 L400 200 V500 H0Z" fill="#1d5a45"/><path d="M240 150 L262 176 L250 172 L240 184 L228 172 L218 176Z" fill="#fff8e8"/><rect x="40" y="330" width="320" height="130" rx="22" fill="#8a5a33"/><rect x="40" y="330" width="320" height="18" rx="9" fill="#b5793f"/><rect x="60" y="348" width="280" height="40" fill="#4fb6d8"/><g fill="none" stroke="#fff8e8" stroke-width="7" stroke-linecap="round" opacity=".85" class="steam"><path d="M120 320 q-18 -30 0 -60 q18 -30 0 -60"/><path d="M200 315 q-18 -30 0 -60 q18 -30 0 -60"/><path d="M280 320 q-18 -30 0 -60 q18 -30 0 -60"/></g></svg></div><div class="n">2</div><h3>Hot tub at Estes Park</h3><p>Steaming water, cold mountain air, December.</p></figure>
+  <figure><div class="ph"><img src="img/park.jpg" alt="Izzy on a leash in a grassy park" loading="lazy"></div><div class="n">3</div><h3>Random stops along the way</h3><p>Park breaks for Izzy in towns we'd never heard of.</p></figure>
+ </div>
+</div>
+</section>
+
+<section class="band ink">
+<div class="wrap">
+ <h2>Things Carina noticed</h2>
+ <div class="two">
+  <div class="note"><div class="big" style="color:var(--yel)">3 : 1</div><h3>Cows</h3><p>Cattle to people in Nebraska, about three for every one of us. You see it from the highway.</p></div>
+  <figure style="margin:0"><div class="ph" style="aspect-ratio:16/9;color:var(--coral)"><img src="img/trucks.jpg" alt="A truck on I-80 in Utah" loading="lazy"></div><h3 style="font-size:24px;font-weight:900;margin:14px 0 4px">Trucks on I-80</h3><p>I-80 carries freight coast to coast, and most of it was beside us.</p></figure>
+ </div>
+</div>
+</section>
+
+<section class="band sky">
+<div class="wrap">
+ <h2>Rox's top 3</h2>
+ <div class="rank">
+  <figure><div class="ph"><img src="img/elk.jpg" alt="A bull elk at Estes Park" loading="lazy"></div><div class="n">1</div><h3>Estes Park</h3><p>Snow on the peaks, elk at the roadside, nowhere to be.</p></figure>
+  <figure><div class="ph"><img src="img/bb.jpg" alt="BB gun selfie in the desert at Winnemucca" loading="lazy"></div><div class="n">2</div><h3>BB guns at Winnemucca</h3><p>Desert target practice, Nevada style.</p></figure>
+  <figure><div class="ph"><img src="img/hosp.jpg" alt="Cozy living room with Izzy" loading="lazy"></div><div class="n">3</div><h3>Midwestern hospitality</h3><p>No checkout chores, and a tray of coffee and biscuits waiting.</p></figure>
+ </div>
+</div>
+</section>
+
+<section class="band yel">
+<div class="wrap two">
+ <div>
+  <h2>Izzy's Wrapped</h2>
+  <p>Average daily rating <b>3.6 out of 5</b>, across 11 rated days. Best day: the Estes Park rest day. Toughest: snow, then rain, all the way to Nebraska.</p>
+  <div class="bars" id="bars" style="margin-top:20px"></div>
+  <p class="small" style="margin-top:12px">Arrival day in Markham is not rated yet. Judging by the couch, it's a five.</p>
+ </div>
+ <div class="ph" style="aspect-ratio:3/4;color:var(--ink)"><img src="img/izzy.jpg" alt="Izzy close up above Estes Park" loading="lazy"></div>
+</div>
+</section>
+
+<section class="band ink">
+<div class="wrap two">
+ <div class="ph" style="aspect-ratio:4/3;color:var(--sky)"><img src="img/snow.jpg" alt="Snowy mountain road" loading="lazy"></div>
+ <div>
+  <h2>The weather had opinions</h2>
+  <div class="stats wx">
+   <div class="stat"><div class="big" style="color:var(--sky)">20°F</div><div>coldest, Wyoming (−7°C): 17° colder than inside your fridge</div></div>
+   <div class="stat"><div class="big" style="color:var(--coral)">59 mph</div><div>strongest gust, Wyoming, Dec 1: highway speed, and storm force on the sailors' scale</div></div>
+   <div class="stat"><div class="big" style="color:var(--yel)">7,227 ft</div><div>Donner Summit: five Empire State Buildings stacked</div></div>
+   <div class="stat"><div class="big">5 days</div><div>of rain, Colorado to Michigan</div></div>
+  </div>
+  <p class="small" style="margin-top:20px">From the forecasts saved each morning, not measured on the road. Also crossed: Parleys Summit, Elk Mountain and Big Thompson Canyon.</p>
+ </div>
+</div>
+</section>
+
+<section class="band coral">
+<div class="wrap">
+ <h2>Milestones</h2>
+ <div class="mile">
+  <figure><div class="ph"><img src="img/start.jpg" alt="Car selfie with Izzy at the start" loading="lazy"></div><figcaption><b>Day 1</b>Rolling out of San Francisco</figcaption></figure>
+  <figure><div class="ph"><img src="img/nebraska.jpg" alt="Welcome to Nebraska, the good life, road sign in the snow" loading="lazy"></div><figcaption><b>Day 7</b>Halfway, and into Central time</figcaption></figure>
+  <figure><div class="ph"><img src="img/timmys.jpg" alt="Tim Hortons storefront" loading="lazy"></div><figcaption><b>Day 11</b>First solo day; Tim Hortons in Michigan</figcaption></figure>
+  <figure><div class="ph"><img src="img/border.jpg" alt="Bridge to Canada highway sign" loading="lazy"></div><figcaption><b>Day 12</b>Into Canada at Sarnia: three questions, done</figcaption></figure>
+ </div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+ <h2>Every leg</h2>
+ <div class="legs" id="legs"></div>
+</div>
+</section>
+
+<section class="band sky">
+<div class="wrap two">
+ <div>
+  <p class="quote">"What an odyssey. Everyone's together again!"</p>
+  <p>Day 12, Markham. Everyone, under one roof.</p>
+  <p style="margin-top:20px"><a class="maplink dark" href="../?map">Back to the trip map</a></p>
+ </div>
+ <div class="ph" style="aspect-ratio:4/3;color:var(--ink)"><img src="img/family.jpg" alt="Everyone together in the living room in Markham, Izzy in the dog bed" loading="lazy"></div>
+</div>
+</section>
+
+<script>
+{
+const stops=[["San Francisco",-122.42,37.77,"Nov 27"],["Oregon House",-121.28,39.36,"Nov 27"],["Winnemucca",-117.74,40.97,"Nov 28"],["American Fork",-111.80,40.38,"Nov 29"],["Eden",-109.43,42.05,"Nov 30"],["Estes Park",-105.52,40.38,"Dec 1"],["Broken Bow",-99.64,41.40,"Dec 3"],["Roca",-96.66,40.66,"Dec 4"],["Winterset",-94.01,41.33,"Dec 5"],["North Utica",-88.99,41.34,"Dec 6"],["Flushing",-83.85,43.06,"Dec 7"],["Markham",-79.34,43.86,"Dec 8"]];
+const lab=[['d','start',-8],['r','start',12],['u','middle',0],['d','middle',0],['u','middle',0],['d','middle',0],['u','middle',0],['d','middle',0],['u','middle',0],['d','middle',0],['d','middle',0],['u','end',8]];
+const key=new Set(["San Francisco","Winnemucca","Estes Park","Markham"]);
+const s=document.getElementById('rs');
+const k=Math.cos(41*Math.PI/180);
+const xs=stops.map(p=>p[1]*k),ys=stops.map(p=>-p[2]);
+const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+let drawn=false;
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const m={l:W<520?20:40,r:W<520?20:40,t:44,b:44};
+ const sc=Math.min((W-m.l-m.r)/(x1-x0),(H-m.t-m.b)/(y1-y0));
+ const ox=m.l+((W-m.l-m.r)-(x1-x0)*sc)/2,oy=m.t+((H-m.t-m.b)-(y1-y0)*sc)/2;
+ const P=stops.map((p,i)=>[ox+(xs[i]-x0)*sc,oy+(ys[i]-y0)*sc]);
+ const d=P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ const small=W<620;
+ let out=`<path d="${d}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" transform="translate(3 5)" pathLength="1" class="${drawn?'':'rt'}"/><path d="${d}" fill="none" stroke="var(--yel)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" pathLength="1" class="${drawn?'':'rt'}"/>`;
+ P.forEach((p,i)=>{
+  const n=stops[i][0],big=key.has(n);
+  out+=`<circle cx="${p[0]}" cy="${p[1]}" r="${big?9:5.5}" fill="${big?'var(--coral)':'var(--cream)'}" stroke="var(--pine)" stroke-width="3"/>`;
+  if(small&&!big)return;
+  const L=lab[i];
+  out+=`<text x="${p[0]+L[2]}" y="${p[1]+(L[0]==='u'?-16:L[0]==='r'?5:28)}" text-anchor="${L[1]}" class="${big?'end':''}">${n}</text>`;
+ });
+ s.innerHTML=out;drawn=true;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+const odo=document.getElementById('odo');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/2600),e=1-(1-k)**3;odo.textContent=Math.round(3048*e).toLocaleString('en-US');if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+const iz=[[1,"Nov 27",4],[2,"Nov 28",4],[3,"Nov 29",4],[4,"Nov 30",4],[5,"Dec 1",3],[6,"Dec 2",5],[7,"Dec 3",2],[8,"Dec 4",4],[9,"Dec 5",4],[10,"Dec 6",3],[11,"Dec 7",3]];
+document.getElementById('bars').innerHTML=iz.map(r=>`<div class="bar${r[2]===5?' top':''}"><span>Day ${r[0]}</span><div class="t"><i style="width:${r[2]*20}%"></i></div><b>${r[2]}</b></div>`).join('');
+
+const legs=[["Nov 27","Oregon House, CA",151],["Nov 28","Winnemucca, NV",282],["Nov 29","American Fork, UT",383],["Nov 30","Eden, WY",240],["Dec 1","Estes Park, CO",346],["Dec 2","Rest day, Estes Park",0],["Dec 3","Broken Bow, NE",370],["Dec 4","Roca, NE",186],["Dec 5","Winterset, IA",194],["Dec 6","North Utica, IL",293],["Dec 7","Flushing, MI",337],["Dec 8","Markham, ON",266]];
+document.getElementById('legs').innerHTML=legs.map(l=>`<div class="leg"><span class="d">${l[0]}</span><span>${l[1]}</span><span class="m">${l[2]?l[2]+' mi':'—'}</span></div>`).join('');
+}
+</script>
+</body>
+</html>
