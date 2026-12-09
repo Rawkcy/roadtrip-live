@@ -71,20 +71,20 @@ p{margin:0;max-width:60ch}
 .mile figcaption{margin-top:12px;font-weight:700}
 .mile b{display:block;font-weight:900;font-size:20px}
 .quote{font-size:clamp(34px,6vw,72px);font-weight:900;line-height:1.05;letter-spacing:-.02em;max-width:16ch;margin:0 0 20px}
-.close{position:fixed;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:9;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:var(--cream);color:var(--ink);font:900 30px/1 Archivo,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.hero{position:relative}.close{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:9;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:var(--cream);color:var(--ink);font:900 30px/1 Archivo,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .close:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 .maplink{display:inline-block;margin-top:20px;padding:12px 20px;border-radius:999px;background:var(--yel);color:var(--ink);font-weight:900;text-decoration:none}
 .maplink.dark{background:var(--ink);color:var(--cream)}
 .maplink:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 @media(max-width:900px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.two,.rank,.mile{grid-template-columns:minmax(0,1fr)}.rank .ph,.mile .ph{aspect-ratio:4/3}.hero-top{grid-template-columns:minmax(0,1fr)}.miles{text-align:left}.also{grid-template-columns:minmax(0,1fr)}.wx{grid-template-columns:minmax(0,1fr)}.close{width:40px;height:40px;font-size:24px}}
+@media(max-width:700px){.two,.rank,.mile{grid-template-columns:minmax(0,1fr)}.rank .ph,.mile .ph{aspect-ratio:4/3}.hero-top{grid-template-columns:minmax(0,1fr)}.miles{text-align:left}.also{grid-template-columns:minmax(0,1fr)}.wx{grid-template-columns:minmax(0,1fr)}.close{width:40px;height:40px;font-size:24px}.hero h1{padding-right:48px}}
 @media(prefers-reduced-motion:reduce){.rt{animation:none}}
 </style>
 </head>
 <body>
 
 <!--map--><a class="close" href="../?map" aria-label="Close Wrapped and go to the trip map">&times;</a><!--/map-->
-<section class="band">
+<section class="band hero">
 <div class="wrap">
  <div class="hero-top">
   <div>
@@ -102,10 +102,10 @@ p{margin:0;max-width:60ch}
 <div class="wrap">
  <h2>The numbers</h2>
  <div class="nums">
-  <div><div class="big">⅛</div><p>of the way around the planet. Without leaving the car.</p></div>
-  <div><div class="big">52.7 h</div><p>at the wheel. That's 26 movies back to back.</p></div>
+  <div><div class="big">⅛</div><p>of the way around the planet. In a van, with a dog.</p></div>
+  <div><div class="big">52.7 h</div><p>of driving. That's 26 movies back to back.</p></div>
   <div><div class="big">277 mi</div><p>a day on average. LA to Vegas, eleven days running.</p></div>
-  <div><div class="big">3 h</div><p>of sleep lost to four time zones. Worth it.</p></div>
+  <div><div class="big">3 h</div><p>handed back to the clock across time zones.</p></div>
  </div>
  <p class="small">Drive time from the route plan; comparisons rounded.</p>
 </div>
@@ -115,7 +115,7 @@ p{margin:0;max-width:60ch}
 <div class="wrap">
  <h2>Carina's top 3</h2>
  <div class="rank">
-  <figure><div class="ph"><img src="img/kale.jpg" alt="Kale salad dinner" loading="lazy"></div><div class="n">1</div><h3>Kale salad</h3><p>Yes, a salad. She stands by it.</p></figure>
+  <figure><div class="ph"><img src="img/kale.jpg" alt="Kale salad dinner" loading="lazy"></div><div class="n">1</div><h3>Kale salad</h3><p>Yes, a salad. Top of the list.</p></figure>
   <figure><div class="ph"><img src="img/cabin.jpg" alt="The Estes Park cabin and its deck" loading="lazy"></div><div class="n">2</div><h3>Hot tub at Estes Park</h3><p>Cold mountain air, hot water, zero plans.</p></figure>
   <figure><div class="ph"><img src="img/park.jpg" alt="Izzy on a leash in a grassy park" loading="lazy"></div><div class="n">3</div><h3>Park breaks for Izzy</h3><p>Any patch of grass in any town. Izzy approved.</p></figure>
  </div>
@@ -154,11 +154,11 @@ p{margin:0;max-width:60ch}
 <div class="wrap">
  <h2>The weather had opinions</h2>
  <div class="wx">
-  <div><div class="big" style="color:var(--sky)">20°F</div><p>Wyoming. 17° colder than your fridge.</p></div>
-  <div><div class="big" style="color:var(--coral)">59 mph</div><p>Wyoming again. A gust doing highway speed.</p></div>
+  <div><div class="big" style="color:var(--sky)">20°F</div><p>Overnight in Eden, Wyoming. 17° colder than your fridge.</p></div>
+  <div><div class="big" style="color:var(--coral)">59 mph</div><p>A gust at Estes Park. Highway speed, no car needed.</p></div>
   <div><div class="big" style="color:var(--yel)">7,227 ft</div><p>Donner Summit. Five Empire State Buildings up.</p></div>
  </div>
- <p class="small">From the morning forecasts.</p>
+ <p class="small">Forecast figures, not measured.</p>
 </div>
 </section>
 
